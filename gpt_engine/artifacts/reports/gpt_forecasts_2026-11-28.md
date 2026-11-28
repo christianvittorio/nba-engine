@@ -9,30 +9,30 @@ Found 5 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 
 | Game | GPT predicted score | GPT win probability | GPT total | Claude predicted score | Claude win probability |
 |---|---:|---:|---:|---:|---:|
-| ORL @ WAS | 114-112 | 42.7% home | 225.4 | — | — home |
-| BKN @ CHA | 110-115 | 70.3% home | 224.9 | — | — home |
-| IND @ CHI | 114-117 | 61.4% home | 231.3 | — | — home |
-| OKC @ MIL | 117-110 | 26.4% home | 227.5 | — | — home |
-| PHI @ HOU | 112-116 | 65.0% home | 228.5 | — | — home |
+| ORL @ WAS | 114-112 | 42.7% home | 225.4 | 113-109 | 39.6% home |
+| BKN @ CHA | 110-115 | 70.3% home | 224.9 | 102-110 | 70.9% home |
+| IND @ CHI | 114-117 | 61.4% home | 231.3 | 116-118 | 55.2% home |
+| OKC @ MIL | 117-110 | 26.4% home | 227.5 | 116-105 | 24.0% home |
+| PHI @ HOU | 112-116 | 65.0% home | 228.5 | 108-114 | 66.7% home |
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 34
-- Win Brier score: 0.2316
-- Win log-loss: 0.6528
-- Winner accuracy: 55.9%
-- Margin MAE: 9.39 points
-- Total MAE: 17.59 points
+- Graded games: 45
+- Win Brier score: 0.2321
+- Win log-loss: 0.6526
+- Winner accuracy: 55.6%
+- Margin MAE: 9.31 points
+- Total MAE: 17.50 points
 
 ## Fair head-to-head on matched completed games
 
-Matched games (both forecasts pre-tip): 34
+Matched games (both forecasts pre-tip): 45
 
 | Metric | GPT challenger | Claude existing |
 |---|---:|---:|
-| Win log-loss (lower better) | 0.6528 | 0.6861 |
-| Winner accuracy | 55.9% | 52.9% |
-| Margin MAE (lower better) | 9.39 | 9.79 |
-| Total MAE (lower better) | 17.59 | 16.85 |
+| Win log-loss (lower better) | 0.6526 | 0.6881 |
+| Winner accuracy | 55.6% | 53.3% |
+| Margin MAE (lower better) | 9.31 | 9.71 |
+| Total MAE (lower better) | 17.50 | 16.75 |
 
 For a fair head-to-head, compare the same completed games, forecast lead times, and consistent pregame injury/lineup information. This report is informational, not a betting recommendation.
