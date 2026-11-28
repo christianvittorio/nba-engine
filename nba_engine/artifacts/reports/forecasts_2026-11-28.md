@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-11-28
-Data refresh: last successful run 2026-11-28T17:25:12Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-11-28T21:31:28Z UTC. Model nbaengine-0.1.0.
 
 - ORL at WAS (game 401910046): P(home) sim 0.396 / Elo 0.449; mean score 109.0-113.3 (total 222.3); margin 50% [-14.0, 6.3], 80% [-23.0, 15.3]; total 80% [198.7, 246.4]; P(OT) 0.047; projected final ORL 113 - WAS 109 (the average outcome, not a single exact score).
   - betting line: WAS margin -3.5, total 218.5; our simulator -4.3 (differs by -0.8); line-centred P(home) 0.400.
