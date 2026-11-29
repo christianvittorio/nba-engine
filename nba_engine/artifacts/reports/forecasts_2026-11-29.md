@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-11-29
-Data refresh: last successful run 2026-11-29T17:29:01Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-11-29T21:34:52Z UTC. Model nbaengine-0.1.0.
 
 - MIA at CLE (game 401910054): P(home) sim 0.574 / Elo 0.588; mean score 119.7-116.7 (total 236.4); margin 50% [-7.1, 13.1], 80% [-16.2, 22.2]; total 80% [211.6, 261.4]; P(OT) 0.051; projected final CLE 120 - MIA 117 (the average outcome, not a single exact score).
   - betting line: CLE margin +1.5, total 241.5; our simulator +3.0 (differs by +1.5); line-centred P(home) 0.550.
