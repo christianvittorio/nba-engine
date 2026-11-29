@@ -191,6 +191,7 @@ jobs:
           python - <<'PY'
           import json
           import sqlite3
+          from collections import Counter
           from pathlib import Path
           report=json.loads(Path("/tmp/gpt-v2-market-asof-latest.json").read_text())
           graded=json.loads(Path("/tmp/gpt-v2-market-evaluation-latest.json").read_text())
@@ -292,9 +293,26 @@ jobs:
              } for l in best["legs"]] if best else []),
              "status_note":"UNCALIBRATED_RESEARCH_NOT_AN_ACTIONABLE_PICK",
           }))
+          # A successfully captured ESPN price can still be unusable
+          # because the archived first-issue forecast predates retrieval.
+          # Log just the failure category, NEVER the raw provider odds.
+          exclusion_counts=Counter(
+              x.get("reason","UNKNOWN") for x in report.get("excluded",[])
+          )
+          raw_count=report["raw_quote_count"]
+          eligible_count=report["usable_asof_quote_count"]
+          assert 0 <= eligible_count <= raw_count
+          pricing_state=(
+              "NO_PROVIDER_QUOTES_CAPTURED" if raw_count == 0
+              else "ZERO_QUOTES_ELIGIBLE_AT_IMMUTABLE_FORECAST_CUTOFF"
+              if eligible_count == 0 else "CUTOFF_ELIGIBLE_QUOTES_EXIST"
+          )
           print("PRIVATE_MARKET_RUN",json.dumps({
              "slate_games":len(report["games"]),
-             "price_observations_before_cutoff":report["usable_asof_quote_count"],
+             "provider_quotes_captured":raw_count,
+             "price_observations_before_cutoff":eligible_count,
+             "price_evidence_status":pricing_state,
+             "quote_exclusion_reasons":dict(sorted(exclusion_counts.items())),
              "graded_games":graded["calibration"]["settled_game_count"],
              "provisional_status":"UNCALIBRATED_RESEARCH"
           }))
