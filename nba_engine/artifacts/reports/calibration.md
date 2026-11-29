@@ -1,6 +1,6 @@
 # Calibration report
 
-Generated 2026-11-28T21:31:39Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
+Generated 2026-11-29T17:29:15Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
 
 ## 1. Team layer on past games
 
@@ -53,38 +53,38 @@ Margin slope 1.33 +/- 0.09 and total slope 1.17 +/- 0.11 over the last 600 games
 
 ## 3. Team layer on the live season
 
-210 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
+215 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
 
 | metric | value |
 |---|---|
-| n | 210.000 |
-| sim_log_loss | 0.618 |
-| elo_log_loss | 0.614 |
-| sim_brier | 0.216 |
-| margin_bias | 0.173 |
-| margin_mae | 11.086 |
-| total_bias | -2.673 |
-| total_bias_se | 1.349 |
-| total_mae | 15.522 |
-| margin_cov80 | 0.786 |
-| total_cov80 | 0.767 |
+| n | 215.000 |
+| sim_log_loss | 0.623 |
+| elo_log_loss | 0.619 |
+| sim_brier | 0.218 |
+| margin_bias | 0.254 |
+| margin_mae | 11.210 |
+| total_bias | -2.608 |
+| total_bias_se | 1.327 |
+| total_mae | 15.478 |
+| margin_cov80 | 0.777 |
+| total_cov80 | 0.772 |
 | ot_pred | 0.022 |
-| ot_actual | 0.048 |
-| home_win_pred | 0.537 |
-| home_win_actual | 0.519 |
+| ot_actual | 0.047 |
+| home_win_pred | 0.536 |
+| home_win_actual | 0.521 |
 
-**Total score:** live games are totalling -2.7 points versus the projection (standard error 1.3). Part of this is that the scoring-level correction learned at the end of 2025-26 (about +6 points) was carried into the new season while scoring dropped. From 2026-11-04 the level restarts at 0 each season and tracks faster for the first 60 games (walk-forward history shows no loss from this: total MAE 14.773 vs 14.774 for all games; forecasts already stored are not touched).
+**Total score:** live games are totalling -2.6 points versus the projection (standard error 1.3). Part of this is that the scoring-level correction learned at the end of 2025-26 (about +6 points) was carried into the new season while scoring dropped. From 2026-11-04 the level restarts at 0 each season and tracks faster for the first 60 games (walk-forward history shows no loss from this: total MAE 14.773 vs 14.774 for all games; forecasts already stored are not touched).
 
 Variants on the same live games (each only for games that had that variant stored):
 
 | model | n | log_loss | margin_mae |
 |---|---|---|---|
-| sim_mc | 210.0 | 0.6181 | 11.09 |
-| sim_mc_rest | 189.0 | 0.6144 | 10.84 |
-| sim_mc_sit | 174.0 | 0.6127 | 10.84 |
-| sim_mc_inj | 189.0 | 0.6216 | 11.18 |
-| sim_mc_full | 189.0 | 0.6234 | 11.15 |
-| sim_mc_all | 174.0 | 0.6166 | 11.03 |
+| sim_mc | 215.0 | 0.6231 | 11.21 |
+| sim_mc_rest | 194.0 | 0.6216 | 11.01 |
+| sim_mc_sit | 179.0 | 0.6206 | 11.03 |
+| sim_mc_inj | 194.0 | 0.6250 | 11.27 |
+| sim_mc_full | 194.0 | 0.6287 | 11.27 |
+| sim_mc_all | 179.0 | 0.6226 | 11.16 |
 
 ## 4. Player layer
 
@@ -108,23 +108,23 @@ Variants on the same live games (each only for games that had that variant store
 
 Per-player means are unbiased (bias is a few hundredths of a unit). Coverage of the discrete stats (steals, blocks, turnovers, threes) reads high because counts take whole values and a range edge on a whole number counts as inside; points, minutes and points+rebounds+assists are the informative rows, and they sit at or slightly above nominal. In the last fifth of the season points were under-projected by about 0.25 per player (+3%), a drift worth watching.
 
-### Live 2026-27 (174 games, 4166 player rows)
+### Live 2026-27 (179 games, 4285 player rows)
 
 | stat | n | mean_forecast | mean_actual | bias | mae | cov50 | cov80 | cov90 |
 |---|---|---|---|---|---|---|---|---|
-| min | 4166 | 18.50 | 19.38 | +0.885 | 6.52 | 58.2% | 86.1% | 94.7% |
-| pts | 4166 | 9.19 | 9.09 | -0.095 | 4.72 | 63.8% | 88.6% | 95.8% |
-| reb | 4166 | 3.39 | 3.50 | +0.110 | 1.93 | 68.9% | 90.0% | 96.1% |
-| ast | 4166 | 2.13 | 2.14 | +0.012 | 1.33 | 74.9% | 91.8% | 96.8% |
-| stl | 4166 | 0.64 | 0.63 | -0.003 | 0.64 | 85.5% | 94.5% | 96.9% |
-| blk | 4166 | 0.38 | 0.39 | +0.013 | 0.46 | 86.1% | 94.7% | 97.3% |
-| tov | 4166 | 1.10 | 1.12 | +0.018 | 0.86 | 79.9% | 93.7% | 97.3% |
-| tpm | 4166 | 1.07 | 1.08 | +0.018 | 0.88 | 80.1% | 93.6% | 96.9% |
-| fgm | 4166 | 3.31 | 3.26 | -0.050 | 1.78 | 69.8% | 91.5% | 96.7% |
-| fga | 4166 | 7.06 | 7.08 | +0.016 | 3.04 | 66.6% | 90.7% | 96.8% |
-| ftm | 4166 | 1.50 | 1.49 | -0.012 | 1.26 | 77.2% | 92.0% | 95.8% |
-| fta | 4166 | 1.92 | 1.90 | -0.020 | 1.53 | 73.1% | 91.3% | 95.8% |
-| pra | 4166 | 14.70 | 14.73 | +0.028 | 6.51 | 61.2% | 87.1% | 95.5% |
+| min | 4285 | 18.49 | 19.37 | +0.876 | 6.58 | 57.8% | 85.7% | 94.4% |
+| pts | 4285 | 9.18 | 9.09 | -0.095 | 4.73 | 63.6% | 88.4% | 95.7% |
+| reb | 4285 | 3.39 | 3.49 | +0.106 | 1.94 | 68.7% | 89.8% | 96.1% |
+| ast | 4285 | 2.13 | 2.14 | +0.016 | 1.34 | 74.6% | 91.6% | 96.7% |
+| stl | 4285 | 0.64 | 0.63 | -0.009 | 0.64 | 85.5% | 94.6% | 96.9% |
+| blk | 4285 | 0.38 | 0.39 | +0.010 | 0.46 | 86.2% | 94.7% | 97.3% |
+| tov | 4285 | 1.10 | 1.11 | +0.012 | 0.87 | 79.9% | 93.7% | 97.4% |
+| tpm | 4285 | 1.07 | 1.09 | +0.019 | 0.88 | 80.0% | 93.6% | 96.8% |
+| fgm | 4285 | 3.31 | 3.26 | -0.049 | 1.78 | 69.6% | 91.3% | 96.6% |
+| fga | 4285 | 7.06 | 7.07 | +0.012 | 3.05 | 66.4% | 90.5% | 96.8% |
+| ftm | 4285 | 1.50 | 1.48 | -0.016 | 1.26 | 77.2% | 92.0% | 95.8% |
+| fta | 4285 | 1.92 | 1.89 | -0.025 | 1.53 | 73.2% | 91.2% | 95.8% |
+| pra | 4285 | 14.70 | 14.72 | +0.027 | 6.56 | 60.7% | 86.8% | 95.4% |
 
 ## 5. What this does not cover
 
