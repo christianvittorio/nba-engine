@@ -9,6 +9,7 @@ market snapshots; never recompute a historical forecast from future data.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
@@ -135,6 +136,22 @@ def render_master_report(
         alt_ticket=None
     source_names=sorted({x["book"] for x in market_report.get("markets",[])
                          if x.get("game_id") in matchups and x.get("book")})
+    # The free provider can return real prices for games with older immutable
+    # forecasts. Never backdate late-retrieved odds or call an empty comparison
+    # "no prices offered": distinguish captured vs. cutoff-eligible evidence.
+    captured_quotes=int(market_report.get("raw_quote_count",0))
+    eligible_asof_quotes=int(market_report.get("usable_asof_quote_count",0))
+    scoped_reasons=Counter(
+        str(x.get("reason") or "UNSPECIFIED")
+        for x in market_report.get("excluded",[])
+        if x.get("game_id") in matchups
+    )
+    pricing_state=(
+        "NO_PROVIDER_QUOTES_CAPTURED" if not captured_quotes else
+        "ZERO_QUOTES_ELIGIBLE_AT_IMMUTABLE_FORECAST_CUTOFF"
+        if not eligible_asof_quotes else
+        "CUTOFF_ELIGIBLE_QUOTES_EXIST"
+    )
     coverage=next((x for x in alt_report.get("defense_coverage",[])
                    if x.get("asof_date_eastern")==day),None)
     freshness=[x for x in alt_report.get("prior_final_freshness",[])
@@ -163,6 +180,15 @@ def render_master_report(
         f"- **Actual named bookmakers in this date's quote evidence:** "
         f"{', '.join(source_names) if source_names else 'none'} "
         "(does not imply all markets or alternate props are available).",
+        f"- **Odds-feed coverage status:** **{pricing_state}**.",
+        f"- **Real source quotes captured this run (ALL checked dates):** "
+        f"{captured_quotes}; **recovered before frozen forecast cutoffs:** "
+        f"{eligible_asof_quotes}.",
+        f"- **Excluded quote evidence for this Eastern date (by reason):** "
+        + (", ".join(f"{k}: {v}" for k,v in sorted(scoped_reasons.items()))
+           if scoped_reasons else "none recorded") + ".",
+        "  Captured quotations from AFTER the original forecast cutoff "
+        "remain ineligible; no post-hoc pricing is substituted.",
         f"- **Eligible high-hit single-game research markets:** {len(singles)}.",
         f"- **Positive-value parlay candidates screened for THIS date:** "
         f"{filtered_board['candidate_tickets_screened']}.",
