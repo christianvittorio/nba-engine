@@ -244,3 +244,38 @@ def test_empty_odds_provider_is_distinguished_from_unusable_quotes():
     )
     assert "NO_PROVIDER_QUOTES_CAPTURED" in result
     assert "Real source quotes captured this run" in result
+
+
+def test_cumulative_frozen_game_calibration_appears_without_sportsbook_quotes():
+    markets,parlay,alt,grade,names=data()
+    markets["raw_quote_count"]=0
+    markets["usable_asof_quote_count"]=0
+    markets["markets"]=[]
+    grade["calibration"]={
+        "settled_game_count":46,
+        "model_brier":0.2478,
+        "model_log_loss":0.6999,
+        "sample_large_enough_for_public_accuracy_claim":False,
+    }
+    report=render_master_report(
+        DATE,daily(),markets,parlay,alt,grade,names,
+        generated_at_utc=NOW
+    )
+    assert "46; **raw model Brier score:** 0.2478" in report
+    assert "**raw model log loss:** 0.6999" in report
+    assert "INSUFFICIENT_SAMPLE (46/200 graded games)" in report
+    assert "NO_PROVIDER_QUOTES_CAPTURED" in report
+    assert "do NOT demonstrate edge" in report
+
+
+def test_no_settled_game_calibration_is_explicit_not_fabricated():
+    markets,parlay,alt,grade,names=data()
+    grade["calibration"]={
+        "settled_game_count":0,"model_brier":None,"model_log_loss":None
+    }
+    report=render_master_report(
+        DATE,daily(),markets,parlay,alt,grade,names,
+        generated_at_utc=NOW
+    )
+    assert "no verified finished pregame forecasts graded yet" in report
+    assert "0.2478" not in report
