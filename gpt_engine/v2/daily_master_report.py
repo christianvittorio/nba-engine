@@ -317,6 +317,32 @@ def render_master_report(
             "**NOT** approved as a bet."
         )
     lines+=["","## Postgame settlement and backtesting status",""]
+    # Game-level outcome calibration is independent of bookmaker quotes:
+    # show the actual cumulative forward audit even when no eligible
+    # sportsbook price exists. Never describe <200 games as validated.
+    calibration=evaluation.get("calibration") or {}
+    settled=int(calibration.get("settled_game_count") or 0)
+    brier=calibration.get("model_brier")
+    log_loss=calibration.get("model_log_loss")
+    if settled and brier is not None and log_loss is not None:
+        lines += [
+            f"- **Cumulative frozen pretip games with verified final scores:** "
+            f"{settled}; **raw model Brier score:** {float(brier):.4f}; "
+            f"**raw model log loss:** {float(log_loss):.4f}.",
+            "- Lower Brier and log loss are better, but these figures alone "
+            "do NOT demonstrate edge, good calibration or improvement "
+            "versus a bookmaker; no comparable bookmaker baseline "
+            "may be available.",
+            "- **Forward validation gate:** "
+            + ("200+ games observed; independent calibration and benchmarks "
+               "still required." if settled>=200 else
+               f"INSUFFICIENT_SAMPLE ({settled}/200 graded games)."),
+        ]
+    else:
+        lines.append(
+            "- **Cumulative model calibration:** no verified finished "
+            "pregame forecasts graded yet."
+        )
     per_day_grades=[
         x for x in evaluation.get("graded_markets",[])
         if x.get("game_id") in matchups
