@@ -204,3 +204,78 @@ def test_writes_repo_ready_archive_file_to_same_reports_folder(tmp_path):
     assert "Memphis Grizzlies" not in master
     assert "NO QUALIFYING GAME PARLAY" in master
     assert "Hashtag Basketball" in master
+
+
+def test_no_usable_odds_even_when_provider_capture_exists_is_explained():
+    """Price feed can work while all quote times are after immutable cutoff."""
+    markets,parlay,alt,grade,names=data()
+    markets["raw_quote_count"]=24
+    markets["usable_asof_quote_count"]=0
+    markets["markets"]=[]
+    markets["excluded"]=[
+        {"game_id":GID1,"book":"Fixture Book",
+         "reason":"QUOTE_NOT_AVAILABLE_AT_FORECAST_CUTOFF"},
+        {"game_id":GID1,"book":"Fixture Book",
+         "reason":"QUOTE_NOT_AVAILABLE_AT_FORECAST_CUTOFF"},
+        {"game_id":"unrelated-next-day","book":"Fixture Book",
+         "reason":"NO_IMMUTABLE_FORECAST"},
+    ]
+    result=render_master_report(
+        DATE,daily(),markets,parlay,alt,grade,names,
+        generated_at_utc=NOW
+    )
+    assert "ZERO_QUOTES_ELIGIBLE_AT_IMMUTABLE_FORECAST_CUTOFF" in result
+    assert "24; **recovered before frozen forecast cutoffs:** 0" in result
+    assert "QUOTE_NOT_AVAILABLE_AT_FORECAST_CUTOFF: 2" in result
+    assert "NO_IMMUTABLE_FORECAST: 1" not in result
+    assert "NO QUALIFYING GAME PARLAY" in result
+    assert "Captured quotations from AFTER the original forecast cutoff" in result
+
+
+def test_empty_odds_provider_is_distinguished_from_unusable_quotes():
+    markets,parlay,alt,grade,names=data()
+    markets["markets"]=[]
+    markets["raw_quote_count"]=0
+    markets["usable_asof_quote_count"]=0
+    markets["excluded"]=[]
+    result=render_master_report(
+        DATE,daily(),markets,parlay,alt,grade,names,
+        generated_at_utc=NOW
+    )
+    assert "NO_PROVIDER_QUOTES_CAPTURED" in result
+    assert "Real source quotes captured this run" in result
+
+
+def test_cumulative_frozen_game_calibration_appears_without_sportsbook_quotes():
+    markets,parlay,alt,grade,names=data()
+    markets["raw_quote_count"]=0
+    markets["usable_asof_quote_count"]=0
+    markets["markets"]=[]
+    grade["calibration"]={
+        "settled_game_count":46,
+        "model_brier":0.2478,
+        "model_log_loss":0.6999,
+        "sample_large_enough_for_public_accuracy_claim":False,
+    }
+    report=render_master_report(
+        DATE,daily(),markets,parlay,alt,grade,names,
+        generated_at_utc=NOW
+    )
+    assert "46; **raw model Brier score:** 0.2478" in report
+    assert "**raw model log loss:** 0.6999" in report
+    assert "INSUFFICIENT_SAMPLE (46/200 graded games)" in report
+    assert "NO_PROVIDER_QUOTES_CAPTURED" in report
+    assert "do NOT demonstrate edge" in report
+
+
+def test_no_settled_game_calibration_is_explicit_not_fabricated():
+    markets,parlay,alt,grade,names=data()
+    grade["calibration"]={
+        "settled_game_count":0,"model_brier":None,"model_log_loss":None
+    }
+    report=render_master_report(
+        DATE,daily(),markets,parlay,alt,grade,names,
+        generated_at_utc=NOW
+    )
+    assert "no verified finished pregame forecasts graded yet" in report
+    assert "0.2478" not in report
