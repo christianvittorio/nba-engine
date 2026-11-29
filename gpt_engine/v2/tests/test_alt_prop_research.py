@@ -272,3 +272,36 @@ def test_not_yet_completed_tip_does_not_count_as_stale_final():
     assert report["exclusion_counts"].get(
        "UNSETTLED_PRIOR_GAME_MISSING_FINAL_BOXSCORE",0
     )==0
+
+
+def test_no_nba_game_day_has_full_safe_schema_and_does_not_break_daily_audit():
+    """Regression for the actual Nov 26 scheduled-run KeyError: actionable."""
+    from gpt_engine.v2.alt_prop_research import render_markdown
+    db=bare_db()
+    result=build_alt_prop_research(
+        db,now_utc=NOW,date_eastern="2026-11-26"
+    )
+    assert result["status"]=="NO_UPCOMING_PRETIP_GAMES"
+    assert result["research_only"] is True
+    assert result["actionable"] is False
+    assert result["betting_recommendation"] is None
+    assert result["games_reviewed"]==0
+    assert result["season_hit_threshold"]==0.9
+    assert result["minimum_season_games"]==12
+    assert result["generated_at_utc"]==NOW
+    assert result["candidates"]==[]
+    assert result["defense_coverage"]==[]
+    assert result["prior_final_freshness"]==[]
+    assert result["exclusion_counts"]=={}
+    assert result["priced_alternate_legs"]==[]
+    assert result["same_book_parlay"] is None
+    assert result["missing_requirements"]==["NO_UPCOMING_PRETIP_GAMES"]
+    assert "NO SOURCE-VERIFIED ALTERNATE-PROP PARLAY" in render_markdown(result)
+
+
+def test_no_upcoming_games_default_window_is_not_runtime_exception():
+    db=bare_db()
+    result=build_alt_prop_research(db,now_utc="2026-07-01T12:00:00Z")
+    assert result["actionable"] is False
+    assert result["betting_recommendation"] is None
+    assert result["status"]=="NO_UPCOMING_PRETIP_GAMES"
