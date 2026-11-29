@@ -1,6 +1,56 @@
 # GPT v2 — sportsbook market value research lane
 
 
+## November 29 internal reliability audit and patches
+
+The daily pipeline was audited after an actual GitHub scheduled failure on
+November 26, 2026 (U.S. Eastern Thanksgiving, **zero NBA games**):
+the early no-game branch of the high-usage DvP alt-prop scanner returned
+a partial JSON schema without `actionable`. The next workflow audit
+accessed `alt["actionable"]` and raised `KeyError: actionable`, although
+the original day's game forecasts and unified Markdown had rendered.
+That was a **pipeline bug**, not a defective sports prediction.
+
+The scanner now returns the same fail-closed output contract for game and
+no-game slates: `research_only=true`, `actionable=false`,
+`betting_recommendation=null`, full metadata, empty candidate/price/parlay
+arrays, and `NO_UPCOMING_PRETIP_GAMES`. Regression tests exercise the
+NBA holiday date and offseason as well as Markdown rendering. A legitimate
+no-game day remains a successful run, not a forced parlay.
+
+The live ESPN capture has also demonstrated a different state:
+**24 source bookmaker quotes captured, zero quote observations available
+before the immutable forecast cutoff**, and no priced parlay. The
+point-in-time rule is deliberate: provider prices observed *after*
+a frozen prediction must never be silently retroactive inputs.
+Rather than weaken this check, the daily audit log and each public
+unified Markdown now distinguish the following source coverage states:
+
+- `NO_PROVIDER_QUOTES_CAPTURED`: genuinely no quotes returned.
+- `ZERO_QUOTES_ELIGIBLE_AT_IMMUTABLE_FORECAST_CUTOFF`: some real
+  quotes were captured but cannot be paired with original frozen forecasts.
+- `CUTOFF_ELIGIBLE_QUOTES_EXIST`: as-of quotes exist, even if there
+  are no positively screened selections.
+
+The private workflow prints only **counts and exclusion-reason categories**
+such as `QUOTE_NOT_AVAILABLE_AT_FORECAST_CUTOFF`, never the original
+bookmaker line/price feed. The public dated Markdown reports source
+coverage and per-day reason counts as transparency. Historical snapshots
+are never rewritten to solve missing odds, and zero qualified market
+prices are not confused with zero actual sportsbook products.
+
+**Model quality is already independently graded on verified completed
+games** (latest inspected run: 46 source-backed finals), but was not
+exposed in the unified Markdown. We now display cumulative frozen
+home-win probability Brier score and log loss from that existing
+outcome audit whether or not sportsbook quotes are available, always
+stating the sample count and minimum 200-game review gate.
+These numbers are research evaluation only and should be compared with
+a contemporaneous bookmaker baseline before any claim of model
+superiority or profitability. No automatic retraining/promotion.
+
+---
+
 ## Archived unified daily Markdown (new default)
 
 The daily V2 workflow already writes a dated detailed game-simulation Markdown:
