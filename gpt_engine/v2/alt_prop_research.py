@@ -323,12 +323,30 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
         valid_dates={today.isoformat(),(today+timedelta(days=1)).isoformat()}
         games=[g for g in games if g["game_date_eastern"] in valid_dates]
     if not games:
+        # A genuine empty slate (holidays, offseason, or all games already
+        # tipped) is a valid research result, not a partial JSON schema.
+        # The scheduled workflow requires the same fail-closed audit fields
+        # present on an ordinary slate. Never mark this as actionable.
         return {
-            "version":VERSION,"research_only":True,
-            "status":"NO_UPCOMING_PRETIP_GAMES","candidates":[],
-            "priced_alternate_legs":[],"same_book_parlay":None,
+            "version":VERSION,"research_only":True,"actionable":False,
+            "betting_recommendation":None,"generated_at_utc":iso(now),
+            "games_reviewed":0,
+            "season_hit_threshold":0.9,
+            "minimum_season_games":minimum_season_games,
+            "usage_filter":{"minimum_usage_percent":minimum_usage_percent,
+                            "max_team_usage_rank":max_team_usage_rank},
+            "position_scope":"published_G_F_C_only_no_invented_PG_SG_SF_PF",
+            "dvp_rank_direction":"1=most_position_group_stats_allowed_per_48",
+            "defense_coverage":[],"prior_final_freshness":[],
+            "candidates":[],"priced_alternate_legs":[],
+            "same_book_parlay":None,"exclusion_counts":{},
+            "status":"NO_UPCOMING_PRETIP_GAMES",
             "missing_requirements":["NO_UPCOMING_PRETIP_GAMES"],
-            "limitations":["No bets or calibrated predictions."],
+            "limitations":[
+                "No pretip scheduled regular-season games in requested Eastern window.",
+                "No qualified odds, candidate props or parlay is inferred.",
+                "Research-only and uncalibrated; no bets or staking suggestions."
+            ],
         }
     forecast_by_game={x["game_id"]:x for x in (forecasts or [])}
     candidates=[]
