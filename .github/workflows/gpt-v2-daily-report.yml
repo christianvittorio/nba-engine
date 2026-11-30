@@ -177,6 +177,32 @@ jobs:
             "status":"UNVALIDATED_RESEARCH_ONLY"
           })
           PY
+            # Re-screen actual same-book game lines against the NEW late
+            # as-of ledger, not against day-old original forecasts.
+            LATE_ET_DATE=$(TZ=America/New_York date +%F)
+            python -m gpt_engine.v2.parlay_research \
+              --asof-report /tmp/gpt-v2-late-market-asof-latest.json \
+              --date "${LATE_ET_DATE}" \
+              --output-json /tmp/gpt-v2-late-parlay-research.json \
+              --output-md /tmp/gpt-v2-late-parlay-research.md
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          b=json.loads(Path("/tmp/gpt-v2-late-parlay-research.json").read_text())
+          best=b["best_research_combination"]
+          print("LATE_HIGH_HIT_GAME_PARLAY_RESEARCH",json.dumps({
+              "status":b["status"],"eligible_legs":b["eligible_single_legs"],
+              "screened":b["candidate_tickets_screened"],
+              "game_ids":[x["game_id"] for x in best["legs"]] if best else [],
+              "model_probabilities":[round(x["model_probability"],4)
+                                     for x in best["legs"]] if best else [],
+              "full_win_probability_independent":(
+                  round(best["full_win_probability_independent"],4)
+                  if best else None),
+              "research_only":True,
+              "never_claims_calibration_or_real_edge":True,
+          }))
+          PY
           else
             echo "No late predictions yet: source-priced comparison pending"
           fi
