@@ -410,11 +410,12 @@ jobs:
               assert "Niche situation and streaks" in source
               assert "venue/rest/last-result/relative" in source.lower()
               assert "streaks" in source.lower()
-          for shadow in learning:
-              date=shadow.stem.replace("shadow_","")
+          for niche in niches:
+              date=niche.stem.replace("niche_","")
+              shadow=REPORTS/f"shadow_{date}.md"
+              late=REPORTS/f"late_{date}.md"
+              assert shadow.is_file() and late.is_file()
               assert "Verified historical niche and matchup streaks" in shadow.read_text()
-              assert (REPORTS/f"niche_{date}.md").is_file()
-          for late in REPORTS.glob("late_*.md"):
               assert "Source-backed niche and matchup streaks" in late.read_text()
           late=list(REPORTS.glob("late_*.md"))
           assert learning,"Expected prospective learning shadow Markdown"
