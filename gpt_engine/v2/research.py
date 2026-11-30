@@ -35,6 +35,14 @@ LATE_VERSION="gpt-v2-research-late-shadow-0.1"
 # before independently verified tip-off. Never overwrite the first issue.
 LATE_MIN_MINUTES=15
 LATE_MAX_MINUTES=240
+
+
+def late_window(tip_utc:str,cutoff_utc:str)->bool:
+    """Exact local test; no backfilled/after-tip or >4h pseudo-late forecast."""
+    gap=(utc(tip_utc)-utc(cutoff_utc)).total_seconds()/60
+    return LATE_MIN_MINUTES<=gap<=LATE_MAX_MINUTES
+
+
 ROOT=Path(__file__).resolve().parents[2]
 REPORTS=ROOT/"gpt_engine"/"v2"/"artifacts"/"reports"
 
@@ -140,8 +148,7 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         if only_game_ids is not None and row["game_id"] not in only_game_ids:
             continue
         if stage=="late":
-            minutes_to_tip=(utc(row["tip_utc"])-utc(now)).total_seconds()/60
-            if not LATE_MIN_MINUTES<=minutes_to_tip<=LATE_MAX_MINUTES:
+            if not late_window(row["tip_utc"],now):
                 continue
             output=REPORTS/("late_"+day+"_"+row["game_id"].replace(":","-")+".json")
             if output.exists():
