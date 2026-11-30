@@ -602,11 +602,11 @@ def render_markdown(report: dict) -> str:
          f"Status: **{report['status']}**.",
          f"Games reviewed: {report.get('games_reviewed',0)}.",
          "",
-         "## High-usage players vs top-{report.get('max_opponent_defense_rank',5)} defenses at VERIFIED G/F/C role",
+         f"## High-usage players vs top-{report.get('max_opponent_defense_rank',5)} defenses at VERIFIED G/F/C role",
          "",
          "| Player | Game | Role | Stat | Hypothetical alt over | "
          "Season hit | Last 5 | Defense rank | DvP tier | Est. usage |",
-         "|---|---|---|---:|---:|---:|---:|---|---:|"]
+         "|---|---|---|---|---:|---:|---:|---:|---|---:|"]
     for x in report.get("candidates",[]):
         out.append(
             f"| {x['player']} | {x['game_id']} | {x['position_group']} | "
