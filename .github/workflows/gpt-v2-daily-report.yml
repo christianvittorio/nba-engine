@@ -4,7 +4,9 @@ on:
   schedule:
     - cron: "30 10 * * *"      # Early US morning, ahead of weekend early tips
     - cron: "30 17 * * *"      # Midday ET follow-up for not-yet-logged games
-    - cron: "30 22 * * 1-5"    # Weekday evening, after Claude's pretip injury refresh
+    - cron: "30 19 * * *"      # Bridge NBA early-evening tip windows
+    - cron: "30 22 * * *"      # Daily evening, after latest pretip injury refresh
+    - cron: "30 0 * * *"       # Late Western US tips, 15m–4h cutoff window
   workflow_dispatch:
     inputs:
       date:
