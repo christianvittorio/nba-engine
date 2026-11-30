@@ -246,19 +246,20 @@ def render_master_report(
         ]
 
     lines += [
-        "## High-usage / bottom-five-position / 90%-season-hit alt props",
+        "## High-usage / top-ten DvP / 90%-season-hit alt props",
         "",
-        "Only qualified position evidence (currently **G/F/C**) is allowed. "
+        "Only qualified G/F/C defense ranks **1–10 of 30** are allowed; "
+        "ranks 1–5 are the higher-priority mismatch tier. "
         "A player with 90% historical hits is NOT necessarily 90% likely "
         "to hit tonight. **Alt-over thresholds below are historical "
         "statistical levels, NOT confirmed sportsbook offerings.**",
         "",
         "| Player | Game | Position group | Stat | Historical alt OVER | "
-        "Season hits | Last 5 | Opp defense rank (most allowed) | Usage | Availability |",
-        "|---|---|---|---|---:|---:|---:|---:|---:|---|",
+        "Season hits | Last 5 | Opp defense rank (most allowed) | Tier | Usage | Availability |",
+        "|---|---|---|---:|---:|---:|---:|---|---:|---|",
     ]
     if not alt:
-        lines.append("| No fully verified 90%-season-history candidate | — | — | — | — | — | — | — | — | — |")
+        lines.append("| No fully verified 90%-season-history candidate | — | — | — | — | — | — | — | — | — | — |")
     for x in alt:
         lines.append(
             f"| {_safe(x['player'])} | {_safe(_market_label(x,matchups))} | "
@@ -268,6 +269,7 @@ def render_master_report(
             f"({_p(x['raw_season_hit_rate'])}) | "
             f"{x['last_five_hits']}/5 | "
             f"{x['opponent_defense']['rank_most_allowed']}/30 | "
+            f"{_safe(x.get('defense_mismatch_tier','UNSPECIFIED'))} | "
             f"{x['estimated_usage_percent']:.1f}% "
             f"(team #{x['team_usage_rank']}) | "
             f"{_safe(x['availability'])} |"
