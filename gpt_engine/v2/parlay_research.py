@@ -16,6 +16,7 @@ import json
 from math import isfinite, prod
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import sqlite3
 
 from .contracts import iso, utc
 
@@ -278,6 +279,46 @@ def build_parlay_board(report: dict, *, date_eastern: str | None = None,
     }
 
 
+def fail_closed_on_missing_prior_finals(report:dict,
+                                        con:sqlite3.Connection, *,
+                                        date_eastern:str,
+                                        now_utc:str|None=None)->tuple[dict,list[str]]:
+    """Reject sourced-priced game legs whose opponent/own previous game
+    is >4h posttip and missing a verified complete NBA final box score.
+
+    Historical same-book prices are insufficient when simulation features
+    silently skip yesterday's game. Preserve raw source report unchanged;
+    only the candidate board is filtered.
+    """
+    from .niche_streaks import missing_prior_finals, _tid
+    datetime.strptime(date_eastern,"%Y-%m-%d")
+    source_gaps=missing_prior_finals(
+        con,date_eastern,now_utc=now_utc
+    )
+    ineligible=[]
+    for game in report.get("games",[]):
+        tip=utc(game["tip_utc"])
+        if tip.astimezone(EASTERN).date().isoformat()!=date_eastern:
+            continue
+        gid=game["game_id"]
+        db_game=con.execute(
+            "SELECT home_team_id,away_team_id,tip_utc FROM games WHERE game_id=?",
+            (gid,)
+        ).fetchone()
+        if db_game is None or utc(db_game[2])!=tip or any(
+            source_gaps.get(_tid(tid))
+            for tid in (game["home_team_id"],game["away_team_id"])
+        ):
+            ineligible.append(gid)
+    blocked=set(ineligible)
+    filtered={
+        **report,
+        "markets":[row for row in report.get("markets",[])
+                   if row.get("game_id") not in blocked],
+    }
+    return filtered,sorted(blocked)
+
+
 def render_markdown(board: dict) -> str:
     out = ["# NBA Engine — High-Hit Singles + Parlay of the Day (RESEARCH ONLY)", "",
            "**Not a betting recommendation. Live model is not calibrated.**", "",
@@ -342,13 +383,26 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--asof-report", required=True, type=Path)
     ap.add_argument("--date", default=None, help="US Eastern slate YYYY-MM-DD")
+    ap.add_argument("--nba-db",type=Path,default=None,
+                    help="Verified warehouse: withhold games with missing prior final scores")
     ap.add_argument("--output-json", required=True, type=Path)
     ap.add_argument("--output-md", required=True, type=Path)
     ap.add_argument("--max-legs", type=int, default=3)
     args = ap.parse_args(argv)
     report = json.loads(args.asof_report.read_text(encoding="utf-8"))
+    excluded=[]
+    if args.nba_db is not None:
+        if not args.date:
+            raise ValueError("--nba-db requires explicit --date, so a stale "
+                             "game cannot escape the source-freshness gate")
+        with sqlite3.connect(args.nba_db) as con:
+            report,excluded=fail_closed_on_missing_prior_finals(
+                report,con,date_eastern=args.date
+            )
     board = build_parlay_board(report, date_eastern=args.date,
                                max_legs=args.max_legs)
+    board["missing_prior_final_excluded_games"]=excluded
+    board["source_freshness_gate"]="ON" if args.nba_db is not None else "NOT_RUN"
     args.output_json.parent.mkdir(parents=True, exist_ok=True)
     args.output_md.parent.mkdir(parents=True, exist_ok=True)
     args.output_json.write_text(
@@ -365,6 +419,8 @@ def main(argv=None):
             if board["best_research_single"] else None
         ),
         "screened_tickets": board["candidate_tickets_screened"],
+        "missing_prior_final_excluded_games":board["missing_prior_final_excluded_games"],
+        "source_freshness_gate":board["source_freshness_gate"],
         "has_validation_backed_review": (
             board["best_forward_validated_review"] is not None
         ),
