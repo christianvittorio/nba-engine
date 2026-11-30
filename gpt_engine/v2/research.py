@@ -19,7 +19,7 @@ import sqlite3
 
 import pandas as pd
 
-from .contracts import GameContext, Prediction, FeatureSnapshot, display_tip, iso
+from .contracts import GameContext, Prediction, FeatureSnapshot, display_tip, iso, utc
 from .features import build_team_features
 from .players import estimate_player,allocate_minutes
 from .simulation import TeamSettings,Matchup,simulate_game
@@ -30,6 +30,11 @@ from .shared_availability import (
 )
 
 VERSION="gpt-v2-research-0.1"
+LATE_VERSION="gpt-v2-research-late-shadow-0.1"
+# Only issue a separately versioned late forecast in [15 minutes, 4 hours]
+# before independently verified tip-off. Never overwrite the first issue.
+LATE_MIN_MINUTES=15
+LATE_MAX_MINUTES=240
 ROOT=Path(__file__).resolve().parents[2]
 REPORTS=ROOT/"gpt_engine"/"v2"/"artifacts"/"reports"
 
@@ -91,8 +96,12 @@ def estimate_rotation(hist,team,day,season,status,rostered_ids=None):
     return allocate_minutes(parts)
 
 def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
-            skip_game_ids:set[str]|None=None):
+            skip_game_ids:set[str]|None=None, *,
+            stage:str="early", only_game_ids:set[str]|None=None):
+    if stage not in ("early","late"):
+        raise ValueError("Only early and late immutable forecast stages supported")
     now=iso(datetime.now(timezone.utc))
+    current_version=VERSION if stage=="early" else LATE_VERSION
     con=connect(db_path)
     games=con.execute("SELECT * FROM games WHERE game_date_eastern=? "
                       "AND status='scheduled' AND tip_utc>? ORDER BY tip_utc,game_id",
@@ -103,7 +112,8 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
     player_data=history_frame(con,"player")
     if team_data.empty or player_data.empty:
         raise ValueError("Missing source-backed game/player history")
-    save_model_version(con,VERSION,"possession_events_experimental",{
+    save_model_version(con,current_version,"possession_events_experimental",{
+        "forecast_stage":stage,
         "calibration":"not_yet_holdout_calibrated",
         "availability":"asof_or_unknown",
         "mc_target":10000
@@ -127,6 +137,16 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
     for row in games:
         if row["game_id"] in (skip_game_ids or set()):
             continue
+        if only_game_ids is not None and row["game_id"] not in only_game_ids:
+            continue
+        if stage=="late":
+            minutes_to_tip=(utc(row["tip_utc"])-utc(now)).total_seconds()/60
+            if not LATE_MIN_MINUTES<=minutes_to_tip<=LATE_MAX_MINUTES:
+                continue
+            output=REPORTS/("late_"+day+"_"+row["game_id"].replace(":","-")+".json")
+            if output.exists():
+                # Reruns cannot rewrite a previously issued late model.
+                continue
         gc=GameContext(row["game_id"],int(row["season"]),row["game_date_eastern"],
                        row["tip_utc"],row["home_team_id"],row["away_team_id"],
                        bool(row["neutral_site"]))
@@ -186,6 +206,23 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         )
         sim=simulate_game(match,hp,ap,n=n,seed=seed,
                           include_market_distributions=True)
+        conditional=[]
+        if stage=="late":
+            # Reuse the existing explicitly conditional injury runner:
+            # one OUT scenario per sourced questionable/doubtful participant,
+            # capped to 2 players to bound cost. Never guess event odds.
+            from .scenarios import conditional_scenarios
+            uncertain=[p for p in hp+ap if p.availability in
+                       ("questionable","doubtful") and p.minutes>=5]
+            for p in sorted(uncertain,key=lambda x:-x.minutes)[:2]:
+                conditional += conditional_scenarios(
+                    match,hp,ap,[{
+                        "label":"IF_OUT_"+p.player_id,
+                        "availability":{p.player_id:"out"},
+                        "source_timestamp":now,
+                        "source_id":"source_observed_player_availability",
+                    }],n=max(50,min(250,n)),seed=seed
+                )
         quality=list(snap.quality_flags)+source_quality+[
             "UNVALIDATED_RESEARCH_MODEL",
             "recent_participants_not_confirmed_lineup",
@@ -195,7 +232,8 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         else:
             quality.append("unconfirmed_lineup_status_scenarios_needed")
         sid=save_snapshot(con,snap,generated_at_utc=now)
-        pred=Prediction(gc.game_id,sid,VERSION,now,now,"recent_participants_conditional",{
+        pred=Prediction(gc.game_id,sid,current_version,now,now,
+                        "recent_participants_conditional_"+stage,{
             "home_win_probability":sim["home_win_probability"],
             "expected_home_score":sim["expected_home_score"],
             "expected_away_score":sim["expected_away_score"],
@@ -212,13 +250,18 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
             "simulation_count,batch_size,parameters_json,summary_json,"
             "sample_error_json,created_at_utc) VALUES(?,?,?,?,?,?,?,?,?)",
             (pid+":sim",pid,seed,n,500,
-             json.dumps({"scenario":"recent_participants_conditional"}),
+             json.dumps({"scenario":"recent_participants_conditional_"+stage}),
              json.dumps({k:v for k,v in sim.items() if k!="player_statistics"}),
              json.dumps(sim["mc_sampling_error"]),now)
         )
         con.commit()
         REPORTS.mkdir(parents=True,exist_ok=True)
-        report=REPORTS/(day+"_"+gc.game_id.replace(":","-")+".json")
+        report=REPORTS/(
+            ("late_" if stage=="late" else "")+
+            day+"_"+gc.game_id.replace(":","-")+".json"
+        )
+        if report.exists():
+            raise FileExistsError("Never overwrite an immutable "+stage+" forecast: "+str(report))
         source_team_for_player={}
         if imported_shared_source:
             for tid in (gc.home_team_id,gc.away_team_id):
@@ -234,8 +277,10 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
             "game_date_eastern":gc.game_date_eastern,
             "home_team_id":gc.home_team_id,
             "away_team_id":gc.away_team_id,
-            "cutoff_utc":now,"model_version":VERSION,"prediction_id":pid,
+            "cutoff_utc":now,"model_version":current_version,
+            "forecast_stage":stage,"prediction_id":pid,
             "result":sim,"quality_flags":quality,
+            "conditional_out_scenarios":conditional,
             "availability_reports":[{
                 "player_id":r["player_id"],
                 "team_id":source_team_for_player.get(r["player_id"]),
