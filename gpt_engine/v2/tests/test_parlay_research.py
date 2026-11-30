@@ -286,3 +286,80 @@ def test_parlay_only_combines_games_from_same_eastern_slate_day():
     result=build_parlay_board(report,now_utc=NOW,date_eastern=None)
     assert result["eligible_single_legs"]==2
     assert result["best_research_combination"] is None
+
+
+def test_late_parlay_blocks_any_game_with_unverified_previous_final():
+    import sqlite3
+    from gpt_engine.v2.parlay_research import fail_closed_on_missing_prior_finals
+    con=sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE games(game_id TEXT,season INTEGER,game_date_eastern TEXT,
+        tip_utc TEXT,home_team_id TEXT,away_team_id TEXT,status TEXT,
+        game_type TEXT);
+    CREATE TABLE team_game_stats(game_id TEXT,team_id TEXT);
+    """)
+    for idx in (1,2):
+        con.execute("INSERT INTO games VALUES (?,?,?,?,?,?,?,?)",(
+            f"game:nba:{idx}",2027,"2026-11-21",TIP,
+            f"team:nba:home-{idx}",f"team:nba:away-{idx}",
+            "scheduled","regular_season"))
+    con.execute("INSERT INTO games VALUES (?,?,?,?,?,?,?,?)",(
+        "game:nba:missing-prior",2027,"2026-11-20",
+        "2026-11-20T01:00:00Z","team:nba:home-1","team:nba:opponent",
+        "scheduled","regular_season"))
+    report={"research_only":True,
+            "games":[{
+                "game_id":f"game:nba:{i}",
+                "tip_utc":TIP,
+                "home_team_id":f"team:nba:home-{i}",
+                "away_team_id":f"team:nba:away-{i}",
+            } for i in (1,2)],
+            "markets":[quote(1,p=.61),quote(2,p=.62)]}
+    original=deepcopy(report)
+    safe,excluded=fail_closed_on_missing_prior_finals(
+        report,con,date_eastern="2026-11-21",now_utc=NOW
+    )
+    assert excluded==["game:nba:1"]
+    assert report==original  # Do not mutate original source
+    assert len(safe["markets"])==1
+    candidate=build_parlay_board(
+        safe,date_eastern="2026-11-21",now_utc=NOW
+    )
+    assert candidate["best_research_combination"] is None
+    assert candidate["status"]=="NO_QUALIFYING_PARLAY"
+    # Once the missing previous source becomes properly verified,
+    # the candidate can be examined again, not backfilled into history.
+    con.execute("UPDATE games SET status='final' WHERE game_id=?",(
+        "game:nba:missing-prior",))
+    for tid in ("team:nba:home-1","team:nba:opponent"):
+        con.execute("INSERT INTO team_game_stats VALUES (?,?)",(
+            "game:nba:missing-prior",tid))
+    clean,now_excluded=fail_closed_on_missing_prior_finals(
+        report,con,date_eastern="2026-11-21",now_utc=NOW
+    )
+    assert now_excluded==[]
+    assert len(clean["markets"])==2
+    con.close()
+
+
+def test_late_parlay_rejects_game_without_verified_official_identity():
+    import sqlite3
+    from gpt_engine.v2.parlay_research import fail_closed_on_missing_prior_finals
+    con=sqlite3.connect(":memory:")
+    con.executescript("""
+    CREATE TABLE games(game_id TEXT,season INTEGER,game_date_eastern TEXT,
+        tip_utc TEXT,home_team_id TEXT,away_team_id TEXT,status TEXT,
+        game_type TEXT);
+    CREATE TABLE team_game_stats(game_id TEXT,team_id TEXT);
+    """)
+    report={"research_only":True,"markets":[quote(1)],
+            "games":[{"game_id":"game:nba:1",
+                      "tip_utc":TIP,
+                      "home_team_id":"team:nba:H",
+                      "away_team_id":"team:nba:A"}]}
+    clean,excluded=fail_closed_on_missing_prior_finals(
+        report,con,date_eastern="2026-11-21",now_utc=NOW
+    )
+    assert excluded==["game:nba:1"]
+    assert clean["markets"]==[]
+    con.close()
