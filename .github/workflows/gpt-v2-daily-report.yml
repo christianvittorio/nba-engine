@@ -32,6 +32,10 @@ on:
       - "gpt_engine/v2/alt_prop_research.py"
       - "gpt_engine/v2/daily_master_report.py"
       - "gpt_engine/v2/tests/test_daily_master_report.py"
+      - "gpt_engine/v2/adaptive_review.py"
+      - "gpt_engine/v2/late_publish.py"
+      - "gpt_engine/v2/scenarios.py"
+      - "gpt_engine/v2/tests/test_adaptive_review.py"
       - "gpt_engine/v2/tests/test_alt_prop_research.py"
       - "gpt_engine/v2/tests/test_parlay_research.py"
       - "gpt_engine/v2/market_grade.py"
@@ -116,6 +120,18 @@ jobs:
             python -m gpt_engine.v2.daily_publish \
               --db /tmp/gpt-v2-daily.sqlite --n "$SIMS"
           fi
+      - name: Issue separately versioned late pretip forecasts and conditional injury scenarios
+        env:
+          GPT_REPORT_DATE: ${{ inputs.date }}
+          GPT_REPORT_SIMS: ${{ inputs.simulations }}
+        run: |
+          ARGS=()
+          if [ -n "${GPT_REPORT_DATE}" ]; then
+            ARGS=(--date "${GPT_REPORT_DATE}")
+          fi
+          python -m gpt_engine.v2.late_publish \
+            --db /tmp/gpt-v2-daily.sqlite \
+            --n "${GPT_REPORT_SIMS:-1000}" "${ARGS[@]}"
       - name: Compare frozen forecasts with captured sportsbook prices
         run: |
           python -m gpt_engine.v2.market_run \
@@ -124,6 +140,28 @@ jobs:
             --odds-ledger /tmp/gpt-v2-odds-log.jsonl \
             --output-json /tmp/gpt-v2-market-asof-latest.json \
             --output-md /tmp/gpt-v2-market-asof-latest.md
+      - name: Compare actual source prices with separately versioned late pretip predictions
+        run: |
+          if [ -s gpt_engine/v2/artifacts/late_forecast_log.jsonl ]; then
+            python -m gpt_engine.v2.market_run \
+              --forecast-ledger gpt_engine/v2/artifacts/late_forecast_log.jsonl \
+              --root . \
+              --odds-ledger /tmp/gpt-v2-odds-log.jsonl \
+              --output-json /tmp/gpt-v2-late-market-asof-latest.json \
+              --output-md /tmp/gpt-v2-late-market-asof-latest.md
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("/tmp/gpt-v2-late-market-asof-latest.json").read_text())
+          print("LATE_QUOTE_MATCH_RESEARCH_ONLY",{
+            "frozen_late_games":len(r["games"]),
+            "quotes_eligible_at_late_cutoff":r["usable_asof_quote_count"],
+            "status":"UNVALIDATED_RESEARCH_ONLY"
+          })
+          PY
+          else
+            echo "No late predictions yet: source-priced comparison pending"
+          fi
       - name: Render private five-book side-by-side comparison
         run: |
           python -m gpt_engine.v2.five_book_board \
@@ -170,6 +208,21 @@ jobs:
             --odds-ledger /tmp/gpt-v2-odds-log.jsonl \
             --finals-json /tmp/gpt-v2-market-finals.json \
             --output /tmp/gpt-v2-market-evaluation-latest.json
+      - name: Learn only from verified prior finals; publish non-promoted scoring shadow and weekly errors
+        env:
+          GPT_REPORT_DATE: ${{ inputs.date }}
+        run: |
+          ARGS=()
+          if [ -n "${GPT_REPORT_DATE}" ]; then
+            ARGS=(--date "${GPT_REPORT_DATE}")
+          fi
+          python -m gpt_engine.v2.adaptive_review \
+            --forecast-ledger gpt_engine/v2/artifacts/forecast_log.jsonl \
+            --late-ledger gpt_engine/v2/artifacts/late_forecast_log.jsonl \
+            --root . \
+            --finals /tmp/gpt-v2-market-finals.json \
+            --report-dir gpt_engine/v2/artifacts/reports \
+            "${ARGS[@]}"
       - name: Assemble and archive unified daily research Markdown (no raw provider odds)
         env:
           GPT_REPORT_DATE: ${{ inputs.date }}
@@ -327,6 +380,23 @@ jobs:
           forecasts=read_ledger()
           found=list(REPORTS.glob("daily_*.md"))
           unified=list(REPORTS.glob("research_*.md"))
+          learning=list(REPORTS.glob("shadow_*.md"))
+          late=list(REPORTS.glob("late_*.md"))
+          assert learning,"Expected prospective learning shadow Markdown"
+          assert late,"Expected separately versioned late forecast Markdown"
+          weekly=REPORTS/"weekly_latest.md"
+          assert weekly.is_file(),"Missing rolling weekly postmortem"
+          assert "forecast postmortem" in weekly.read_text()
+          for shadow in learning:
+              body=shadow.read_text()
+              assert "RESEARCH SHADOW ONLY" in body
+              assert "UNCHANGED" in body or "No still-untipped" in body
+          from gpt_engine.v2.late_publish import read_late_ledger
+          for issued in read_late_ledger():
+              doc=json.loads(Path(issued["file"]).read_text())
+              assert doc["forecast_stage"]=="late"
+              assert utc(issued["parent_cutoff_utc"])<utc(doc["cutoff_utc"])<utc(doc["tip_utc"])
+              assert doc["model_version"]!=forecasts[0]["model_version"] if forecasts else True
           assert found,"Expected a daily Markdown file even when there are no scheduled games"
           assert unified,"Expected consolidated daily research Markdown"
           for path in unified:
@@ -369,6 +439,9 @@ jobs:
           if [ -f gpt_engine/v2/artifacts/forecast_log.jsonl ]; then
             git add -f gpt_engine/v2/artifacts/forecast_log.jsonl
           fi
+          if [ -f gpt_engine/v2/artifacts/late_forecast_log.jsonl ]; then
+            git add -f gpt_engine/v2/artifacts/late_forecast_log.jsonl
+          fi
           if git diff --cached --quiet; then
             echo "No GPT v2 reports to publish"
             exit 0
@@ -390,4 +463,5 @@ jobs:
           path: |
             gpt_engine/v2/artifacts/reports/
             gpt_engine/v2/artifacts/forecast_log.jsonl
+            gpt_engine/v2/artifacts/late_forecast_log.jsonl
           if-no-files-found: error
