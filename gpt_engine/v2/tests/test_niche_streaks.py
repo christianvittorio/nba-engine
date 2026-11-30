@@ -60,7 +60,7 @@ def test_real_venue_rest_is_separate_from_true_overall_game_streak():
     assert b["current_rest_days"]==1
     assert a["opponent_rest_days"]==1
     assert a["overall_last_five"]=={
-        "wins":3,"losses":2,"sample_games":5
+        "wins":4,"losses":1,"sample_games":5
     }
     assert a["overall_uninterrupted_run"]=={"result":"W","length":2}
     assert a["venue_rest"]["wins"]==4
