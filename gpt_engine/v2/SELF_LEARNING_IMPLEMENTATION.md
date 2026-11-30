@@ -1,3 +1,34 @@
+## December 1 source-freshness fix: niche streaks must match TODAY'S real rest
+
+The original November 30 Eastern daily NBA report erroneously marked
+several teams that **played November 29** (including Denver, Detroit,
+Lakers, Boston, San Antonio, New Orleans and Sacramento) as having
+one or more rest days. Historical box scores from those games had
+not been materialized into the game-history archive. The old code
+simply used the last archived game to compute today's rest condition,
+misapplying valid conditional historical records to an INELIGIBLE date.
+This is a source-freshness failure, not evidence a 1–10 rest pattern
+predicts the upcoming game.
+
+The daily original and niche reports now query the **official scheduled
+games in the current NBA warehouse**. If an earlier regular-season game
+is at least 4 hours past source tip-off, but its final state and full
+two-team box score are absent, that participating team's historical
+niche results are marked **UNAVAILABLE — MISSING PRIOR FINALS**.
+The other unaffected team can still have its venue/rest record shown;
+all *relative rest* and defensive assertions involving the stale
+opponent are explicitly withheld. The original game prediction remains
+immutable, but the daily text warns that its feature history may
+be outdated. Even a genuine three-season winning streak must not be
+described as 'today's qualifying condition' until this source gate passes.
+
+Do not silently fill the historical feature set using today's online
+knowledge of final scores. Backfill and validate their timestamped
+source in the normal warehouse ingest path first. The sourced missing
+final gate is independently tested using a last-game-yesterday fixture
+and incomplete one-team box score.
+
+---
 # NBA Engine V2: Guarded continuous learning and genuine second pretip forecasts
 
 ## Purpose

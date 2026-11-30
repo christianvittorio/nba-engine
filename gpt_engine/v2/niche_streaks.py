@@ -19,7 +19,7 @@ matching dates/results and the denominator are always rendered.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime,timedelta
+from datetime import datetime,timedelta,timezone
 from pathlib import Path
 import json
 
@@ -28,6 +28,7 @@ import pandas as pd
 from .situational_streaks import (
     add_finished_game_context, rest_bucket, season_from_eastern_date
 )
+from .contracts import utc
 
 VERSION="gpt-v2-niche-streaks-0.1"
 LOOKBACK=3
@@ -36,6 +37,42 @@ MIN_REASONABLE=10
 
 def _tid(team_id:str)->str:
     return str(team_id).split(":")[-1]
+
+
+def missing_prior_finals(con, day: str, *, now_utc: str | None = None,
+                         minimum_hours_past_tip: float = 4.0) -> dict[str,list[str]]:
+    """Fail closed when sourced schedule has a finished-eligible game but
+    no verified complete pair of team box scores.
+
+    Otherwise yesterday's game vanishes from the history, so the apparent
+    'exactly two rest days' is NOT today's real rest condition. This must
+    be checked separately from a team's previous *recorded* final.
+    """
+    if minimum_hours_past_tip < 0:
+        raise ValueError("minimum_hours_past_tip must be >=0")
+    now=utc(now_utc) if now_utc else datetime.now(timezone.utc)
+    season=season_from_eastern_date(day)
+    sql=(
+        "SELECT g.game_id,g.tip_utc,g.home_team_id,g.away_team_id,"
+        "g.status,COUNT(DISTINCT t.team_id) FROM games g "
+        "LEFT JOIN team_game_stats t ON t.game_id=g.game_id "
+        "WHERE g.game_type='regular_season' AND g.season=? "
+        "AND g.game_date_eastern<? AND g.tip_utc IS NOT NULL "
+        "GROUP BY g.game_id,g.tip_utc,g.home_team_id,g.away_team_id,g.status"
+    )
+    missing={}
+    for gid,tip,h,a,status,count in con.execute(sql,(season,day)):
+        elapsed=(now-utc(tip)).total_seconds()/3600
+        if elapsed<minimum_hours_past_tip:
+            continue
+        if status=="final" and count==2:
+            continue
+        for tid in (_tid(h),_tid(a)):
+            missing.setdefault(tid,[]).append(str(gid))
+    return {k:sorted(set(v)) for k,v in sorted(missing.items())}
+
+
+
 
 
 def prepare(finished:pd.DataFrame)->pd.DataFrame:
@@ -247,11 +284,13 @@ def _format_record(result:dict)->str:
 
 
 def render_snapshot(snapshot:dict,*,away_name:str|None=None,
-                    home_name:str|None=None)->list[str]:
+                    home_name:str|None=None,
+                    missing_prior:dict[str,list[str]]|None=None)->list[str]:
     """Short factual Markdown, shared by daily, shadow and late reports."""
     game=snapshot["game"]
     a,h=game["away_team_id"],game["home_team_id"]
     names={a:away_name or a,h:home_name or h}
+    missing_prior=missing_prior or {}
     lines=[
         f"### {names[a]} @ {names[h]} — niche situational streaks",
         "",
@@ -259,8 +298,29 @@ def render_snapshot(snapshot:dict,*,away_name:str|None=None,
         "runs skip other games**; overall streaks never do.",
         "",
     ]
+    if any(missing_prior.get(tid) for tid in (a,h)):
+        lines+= [
+            "**SOURCE FRESHNESS WARNING:** At least one previously scheduled "
+            "game is 4+ hours past tip without its verified final two-team "
+            "box score. Previous-result, real rest, and conditional-streak "
+            "claims are WITHHELD for affected teams. Relative rest is "
+            "WITHHELD for both teams until sources are complete.",
+            "",
+        ]
     for tid in (a,h):
         d=snapshot["team_niches"][tid]
+        if missing_prior.get(tid):
+            lines.extend([
+                f"**{names[tid]} ({d['venue']})**",
+                "",
+                f"- **UNAVAILABLE — MISSING PRIOR FINALS:** "
+                f"{len(missing_prior[tid])} previously scheduled "
+                "completed-eligible game(s) have no verified full source "
+                "box score. No last-five, real rest-day, or qualifying "
+                "streak for this team is asserted.",
+                "",
+            ])
+            continue
         last=d["overall_last_five"]
         run=d["overall_uninterrupted_run"]
         lines += [
@@ -276,7 +336,10 @@ def render_snapshot(snapshot:dict,*,away_name:str|None=None,
             +_format_record(d["venue_after_result"])+".",
             f"- **Venue + opponent rest comparison** "
             f"({d['venue_rest_edge']['definition']}): "
-            +_format_record(d["venue_rest_edge"])+".",
+            +(_format_record(d["venue_rest_edge"])
+              if not missing_prior.get(h if tid==a else a)
+              else "WITHHELD: opponent has an unverified prior final; "
+                   "the actual rest differential is unknown")+".",
             f"- **Head-to-head versus {names[h if tid==a else a]}:** "
             +_format_record(d["head_to_head"])+".",
         ]
@@ -305,9 +368,11 @@ def render_snapshot(snapshot:dict,*,away_name:str|None=None,
 
 
 def render_daily_niches(source:pd.DataFrame, day:str,docs:list[dict],
-                        team_names:dict[str,str]|None=None)->str:
+                        team_names:dict[str,str]|None=None,
+                        missing_prior:dict[str,list[str]]|None=None)->str:
     prepared=prepare(source)
     team_names=team_names or {}
+    missing_prior=missing_prior or {}
     lines=[
         f"# NBA Engine — Niche situation and streaks — {day} (US Eastern)",
         "",
@@ -325,7 +390,8 @@ def render_daily_niches(source:pd.DataFrame, day:str,docs:list[dict],
         lines.extend(render_snapshot(
             snapshot,
             away_name=team_names.get(d["away_team_id"]),
-            home_name=team_names.get(d["home_team_id"])
+            home_name=team_names.get(d["home_team_id"]),
+            missing_prior=missing_prior
         ))
         found+=1
     if not found:
@@ -353,18 +419,21 @@ def main(argv=None):
     con=sqlite3.connect(args.db)
     lookup={str(r[0]):str(r[1]) for r in con.execute(
         "SELECT team_id,current_name FROM teams")}
+    missing={day:missing_prior_finals(con,day) for day in days}
     con.close()
     all_docs=_load_saved_details(ledger)
     for day in days:
         season=season_from_eastern_date(day)
         years=list(range(max(2020,season-LOOKBACK+1),season+1))
         source=add_finished_game_context(load_teams(years))
-        md=render_daily_niches(source,day,all_docs,lookup)
+        md=render_daily_niches(source,day,all_docs,lookup,
+                              missing_prior=missing[day])
         args.report_dir.mkdir(parents=True,exist_ok=True)
         dest=args.report_dir/f"niche_{day}.md"
         dest.write_text(md,encoding="utf-8")
         print(json.dumps({
             "date_eastern":day,"file":str(dest),"research_only":True,
+            "teams_with_unverified_prior_finals":len(missing[day]),
             "niche_conditions":["venue_rest","venue_after_result",
                                 "venue_rest_edge","head_to_head","scoring_runs"],
         },sort_keys=True))

@@ -143,3 +143,86 @@ def test_rest_unknown_first_current_season_game_not_assumed():
     assert snapshot["team_niches"]["B"]["current_rest_days"] is None
     assert snapshot["team_niches"]["A"]["current_rest_days"] is None
     assert snapshot["team_niches"]["B"]["venue_rest"]["sample_games"]==0
+
+
+def test_missing_previous_nba_final_blocks_fabricated_current_rest():
+    import sqlite3
+    from gpt_engine.v2.niche_streaks import missing_prior_finals
+    db=sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE games(
+            game_id TEXT,season INT,game_date_eastern TEXT,tip_utc TEXT,
+            home_team_id TEXT,away_team_id TEXT,status TEXT,game_type TEXT
+        );
+        CREATE TABLE team_game_stats(
+            game_id TEXT,team_id TEXT,stats_json TEXT,source_id TEXT
+        );
+    """)
+    db.execute("INSERT INTO games VALUES (?,?,?,?,?,?,?,?)",(
+        "game:nba:missing-yesterday",2027,"2026-11-29",
+        "2026-11-30T00:30:00Z","team:nba:A","team:nba:B",
+        "scheduled","regular_season"
+    ))
+    # Earlier archive may mistakenly say last game was Nov 27.
+    # No fabricated 'two rest days' despite yesterday's missing final.
+    holes=missing_prior_finals(
+        db,"2026-11-30",now_utc="2026-11-30T22:00:00Z"
+    )
+    assert holes=={
+        "A":["game:nba:missing-yesterday"],
+        "B":["game:nba:missing-yesterday"],
+    }
+    # The presence of one of two team box scores is still incomplete.
+    db.execute("INSERT INTO team_game_stats VALUES (?,?,?,?)",(
+        "game:nba:missing-yesterday","team:nba:A","{}","nba"
+    ))
+    db.execute("UPDATE games SET status='final'")
+    assert missing_prior_finals(
+        db,"2026-11-30",now_utc="2026-11-30T22:00:00Z"
+    )==holes
+    db.execute("INSERT INTO team_game_stats VALUES (?,?,?,?)",(
+        "game:nba:missing-yesterday","team:nba:B","{}","nba"
+    ))
+    assert missing_prior_finals(
+        db,"2026-11-30",now_utc="2026-11-30T22:00:00Z"
+    )=={}
+    db.close()
+
+
+def test_niche_stale_team_and_relative_rest_fails_closed_but_clean_team_kept():
+    snap=_snapshot()
+    md="\n".join(render_snapshot(
+        snap,away_name="B Team",home_name="A Team",
+        missing_prior={"A":["game:nba:missing-yesterday"]},
+    ))
+    assert "SOURCE FRESHNESS WARNING" in md
+    assert "A Team (home)" in md
+    assert "A Team" in md and "UNAVAILABLE — MISSING PRIOR FINALS" in md
+    assert "B Team (away)" in md
+    assert "WITHHELD: opponent has an unverified prior final" in md
+    # Stale A source 4–2 home rest cannot be asserted as today's valid condition.
+    assert "4–2" not in md
+
+
+def test_no_completed_eligible_game_before_cutoff_does_not_trigger_false_block():
+    import sqlite3
+    from gpt_engine.v2.niche_streaks import missing_prior_finals
+    db=sqlite3.connect(":memory:")
+    db.executescript("""
+        CREATE TABLE games(
+            game_id TEXT,season INT,game_date_eastern TEXT,tip_utc TEXT,
+            home_team_id TEXT,away_team_id TEXT,status TEXT,game_type TEXT
+        );
+        CREATE TABLE team_game_stats(
+            game_id TEXT,team_id TEXT,stats_json TEXT,source_id TEXT
+        );
+    """)
+    db.execute("INSERT INTO games VALUES (?,?,?,?,?,?,?,?)",(
+        "game:nba:scheduled",2027,"2026-11-29",
+        "2026-11-30T22:15:00Z","team:nba:A","team:nba:B",
+        "scheduled","regular_season"
+    ))
+    assert missing_prior_finals(
+        db,"2026-11-30",now_utc="2026-11-30T22:20:00Z"
+    )=={}
+    db.close()
