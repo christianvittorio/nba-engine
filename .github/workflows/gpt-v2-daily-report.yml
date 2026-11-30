@@ -182,6 +182,7 @@ jobs:
             LATE_ET_DATE=$(TZ=America/New_York date +%F)
             python -m gpt_engine.v2.parlay_research \
               --asof-report /tmp/gpt-v2-late-market-asof-latest.json \
+              --nba-db /tmp/gpt-v2-daily.sqlite \
               --date "${LATE_ET_DATE}" \
               --output-json /tmp/gpt-v2-late-parlay-research.json \
               --output-md /tmp/gpt-v2-late-parlay-research.md
@@ -192,6 +193,8 @@ jobs:
           best=b["best_research_combination"]
           print("LATE_HIGH_HIT_GAME_PARLAY_RESEARCH",json.dumps({
               "status":b["status"],"eligible_legs":b["eligible_single_legs"],
+              "source_freshness_gate":b["source_freshness_gate"],
+              "missing_prior_final_excluded_game_ids":b["missing_prior_final_excluded_games"],
               "screened":b["candidate_tickets_screened"],
               "same_book":best["book"] if best else None,
               "legs":[{
