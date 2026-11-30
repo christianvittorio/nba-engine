@@ -165,6 +165,18 @@ def publish_late(db_path:str, dates:list[str], *,
                     "- No eligible questionable/doubtful 5+ minute player "
                     "in this current sourced roster snapshot."
                 )
+        niche=report_folder/f"niche_{day}.md"
+        lines += ["","## Source-backed niche and matchup streaks",""]
+        if niche.is_file():
+            lines += [
+                line if not line.startswith("#") else "##"+line.lstrip("#")
+                for line in niche.read_text(encoding="utf-8").splitlines()
+            ]
+        else:
+            lines.append(
+                "No audited niche file for this slate; historical "
+                "conditions are not being fabricated."
+            )
         lines += [
             "",
             "## Interpretation",
