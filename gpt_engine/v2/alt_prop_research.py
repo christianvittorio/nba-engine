@@ -295,6 +295,7 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
                             minimum_season_games: int = 12,
                             minimum_usage_percent: float = 24,
                             max_team_usage_rank: int = 2,
+                            max_defense_rank: int = 10,
                             min_defense_games: int = 10,
                             minimum_recent_minutes: float = 20,
                             odds_quotes: list[dict] | None = None,
@@ -306,6 +307,8 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
         raise ValueError("Minimum season sample is ten and usage threshold valid")
     if not 1<=max_team_usage_rank<=5 or min_defense_games<1:
         raise ValueError("Invalid usage ranking or defense sample")
+    if not 1<=max_defense_rank<=30:
+        raise ValueError("Defense position rank limit must be 1..30")
     now=utc(now_utc) if now_utc else datetime.now(timezone.utc)
     if date_eastern:
         datetime.strptime(date_eastern,"%Y-%m-%d")
@@ -333,6 +336,7 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
             "games_reviewed":0,
             "season_hit_threshold":0.9,
             "minimum_season_games":minimum_season_games,
+            "max_opponent_defense_rank":max_defense_rank,
             "usage_filter":{"minimum_usage_percent":minimum_usage_percent,
                             "max_team_usage_rank":max_team_usage_rank},
             "position_scope":"published_G_F_C_only_no_invented_PG_SG_SF_PF",
@@ -469,8 +473,8 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
                 if definfo is None:
                     excluded["DVP_RANK_UNVERIFIED"]+=1
                     continue
-                if definfo["rank_most_allowed"]>5:
-                    excluded["OPPONENT_NOT_BOTTOM_FIVE"]+=1
+                if definfo["rank_most_allowed"]>max_defense_rank:
+                    excluded["OPPONENT_OUTSIDE_POSITION_RANK_LIMIT"]+=1
                     continue
                 values=[_num(r["stats"].get(stat)) for r in records]
                 if any(v is None for v in values):
@@ -498,6 +502,10 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
                     "availability":"UNCONFIRMED" if source_status=="unknown"
                         else source_status,
                     "opponent_defense":definfo,
+                    "defense_mismatch_tier":(
+                        "TOP_5_MOST_ALLOWED" if definfo["rank_most_allowed"]<=5
+                        else "RANKS_6_TO_10" if definfo["rank_most_allowed"]<=10
+                        else "LOWER_DEFENSE_TIER"),
                     "alt_over_line":ladder["line"],
                     "season_hits":ladder["hits"],
                     "season_games":ladder["games"],
@@ -512,6 +520,7 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
                     "actionable":False,
                 })
     candidates.sort(key=lambda x:(
+        x["opponent_defense"]["rank_most_allowed"]>5,
         -x["raw_season_hit_rate"],-x["estimated_usage_percent"],
         x["opponent_defense"]["rank_most_allowed"],
         -x["alt_over_line"],x["game_id"],x["player_id"],x["stat"]
@@ -543,7 +552,9 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
     ))
     missing=[]
     if not candidates:
-        missing.append("NO_VERIFIED_BOTTOM5_HIGH_USAGE_90PCT_HIT_COMBINATION")
+        missing.append("NO_VERIFIED_TOP10_HIGH_USAGE_90PCT_HIT_COMBINATION"
+                       if max_defense_rank==10 else
+                       "NO_VERIFIED_RANK_LIMIT_HIGH_USAGE_90PCT_HIT_COMBINATION")
     if not priced:
         missing.append("NO_SOURCE_VERIFIED_ALT_PLAYER_PROP_ODDS_AND_MODEL_PRICE_MATCH")
     if not evaluated:
@@ -553,6 +564,7 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
         "betting_recommendation":None,"generated_at_utc":iso(now),
         "games_reviewed":len(games),
         "season_hit_threshold":0.9,"minimum_season_games":minimum_season_games,
+        "max_opponent_defense_rank":max_defense_rank,
         "usage_filter":{"minimum_usage_percent":minimum_usage_percent,
                         "max_team_usage_rank":max_team_usage_rank},
         "position_scope":"published_G_F_C_only_no_invented_PG_SG_SF_PF",
@@ -571,7 +583,8 @@ def build_alt_prop_research(con: sqlite3.Connection, *,
             "90% is in-sample season hit frequency, NOT 90% future win probability.",
             "Wilson lower bound illustrates uncertainty; selection over many alt lines increases optimistic bias.",
             "Only broad published G/F/C categories; not actual defensive assignments.",
-            "Bottom-five is stat-specific positional allowed per 48 role minutes, not an individual opponent defender.",
+            "Top-ten is stat-specific positional allowed per 48 role minutes, not an individual opponent defender.",
+            "Ranks 1-5 remain a stronger DvP tier; ranks 6-10 are a separate exploratory tier.",
             "Teams with unfinished/missing boxscores from tips at least four hours ago are excluded from 90% claims.",
             "The defensive leaderboard can still lag when other teams' past final boxes are missing.",
             "No game day / future results or after-cutoff pricing used.",
@@ -589,11 +602,11 @@ def render_markdown(report: dict) -> str:
          f"Status: **{report['status']}**.",
          f"Games reviewed: {report.get('games_reviewed',0)}.",
          "",
-         "## High-usage players vs bottom-5 defenses at VERIFIED G/F/C role",
+         f"## High-usage players vs top-{report.get('max_opponent_defense_rank',5)} defenses at VERIFIED G/F/C role",
          "",
          "| Player | Game | Role | Stat | Hypothetical alt over | "
-         "Season hit | Last 5 | Defense rank | Est. usage |",
-         "|---|---|---|---|---:|---:|---:|---:|---:|"]
+         "Season hit | Last 5 | Defense rank | DvP tier | Est. usage |",
+         "|---|---|---|---|---:|---:|---:|---:|---|---:|"]
     for x in report.get("candidates",[]):
         out.append(
             f"| {x['player']} | {x['game_id']} | {x['position_group']} | "
@@ -602,10 +615,11 @@ def render_markdown(report: dict) -> str:
             f"({x['raw_season_hit_rate']:.1%}) | "
             f"{x['last_five_hits']}/5 | "
             f"{x['opponent_defense']['rank_most_allowed']}/30 "
-            f"(most allowed) | {x['estimated_usage_percent']:.1f}% |"
+            f"(most allowed) | {x.get('defense_mismatch_tier', 'UNKNOWN')} | "
+            f"{x['estimated_usage_percent']:.1f}% |"
         )
     if not report.get("candidates"):
-        out.append("| No sourced statistical watchlist candidates | — | — | — | — | — | — | — | — |")
+        out.append("| No sourced statistical watchlist candidates | — | — | — | — | — | — | — | — | — |")
     out.extend(["",
         "These alt numbers are derived from previous box scores; they are "
         "**NOT confirmed quoted sportsbook lines**.",
@@ -634,6 +648,7 @@ def main(argv=None):
     ap=argparse.ArgumentParser()
     ap.add_argument("--db",required=True,type=Path)
     ap.add_argument("--date",default=None)
+    ap.add_argument("--max-defense-rank",type=int,default=10)
     ap.add_argument("--odds-ledger",type=Path,default=None)
     ap.add_argument("--forecast-ledger",type=Path,default=None)
     ap.add_argument("--root",type=Path,default=Path("."))
@@ -651,7 +666,8 @@ def main(argv=None):
     with sqlite3.connect(args.db) as con:
         con.row_factory=sqlite3.Row
         report=build_alt_prop_research(
-            con,date_eastern=args.date,odds_quotes=odds,forecasts=forecasts
+            con,date_eastern=args.date,odds_quotes=odds,forecasts=forecasts,
+            max_defense_rank=args.max_defense_rank
         )
     args.output_json.parent.mkdir(parents=True,exist_ok=True)
     args.output_md.parent.mkdir(parents=True,exist_ok=True)
@@ -661,6 +677,11 @@ def main(argv=None):
         "alt_prop_research":True,"status":report["status"],
         "games":report.get("games_reviewed",0),
         "watchlist_candidates":len(report["candidates"]),
+        "max_opponent_defense_rank":report["max_opponent_defense_rank"],
+        "top_five_candidates":sum(
+            c["defense_mismatch_tier"]=="TOP_5_MOST_ALLOWED"
+            for c in report["candidates"]
+        ),
         "priced_alt_legs":len(report["priced_alternate_legs"]),
         "priced_parlay_exists":report["same_book_parlay"] is not None,
         "missing":report["missing_requirements"],

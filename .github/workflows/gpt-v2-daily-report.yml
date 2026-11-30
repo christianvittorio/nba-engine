@@ -177,6 +177,37 @@ jobs:
             "status":"UNVALIDATED_RESEARCH_ONLY"
           })
           PY
+            # Re-screen actual same-book game lines against the NEW late
+            # as-of ledger, not against day-old original forecasts.
+            LATE_ET_DATE=$(TZ=America/New_York date +%F)
+            python -m gpt_engine.v2.parlay_research \
+              --asof-report /tmp/gpt-v2-late-market-asof-latest.json \
+              --date "${LATE_ET_DATE}" \
+              --output-json /tmp/gpt-v2-late-parlay-research.json \
+              --output-md /tmp/gpt-v2-late-parlay-research.md
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          b=json.loads(Path("/tmp/gpt-v2-late-parlay-research.json").read_text())
+          best=b["best_research_combination"]
+          print("LATE_HIGH_HIT_GAME_PARLAY_RESEARCH",json.dumps({
+              "status":b["status"],"eligible_legs":b["eligible_single_legs"],
+              "screened":b["candidate_tickets_screened"],
+              "same_book":best["book"] if best else None,
+              "legs":[{
+                  "game_id":x["game_id"],
+                  "market_type":x["market_type"],
+                  "selection":x["selection"],
+                  "line":x.get("line"),
+                  "model_probability_uncalibrated":round(x["model_probability"],4),
+              } for x in best["legs"]] if best else [],
+              "full_win_probability_independent":(
+                  round(best["full_win_probability_independent"],4)
+                  if best else None),
+              "research_only":True,
+              "never_claims_calibration_or_real_edge":True,
+          }))
+          PY
           else
             echo "No late predictions yet: source-priced comparison pending"
           fi
@@ -287,10 +318,15 @@ jobs:
           # Never say the 90% retrospective sample is 90% predictive certainty.
           assert all(row["raw_season_hit_rate"] >= 0.9 and
                      row["season_games"] >= alt["minimum_season_games"] and
-                     row["opponent_defense"]["rank_most_allowed"] <= 5 and
+                     row["opponent_defense"]["rank_most_allowed"] <= alt["max_opponent_defense_rank"] and
                      row["position_group"] in ("G","F","C") for row in alt["candidates"])
           print("PRIVATE_USAGE_DVP_ALT_PROP_WATCHLIST",json.dumps({
              "status":alt["status"],
+             "maximum_defense_rank":alt["max_opponent_defense_rank"],
+             "top_five_tier_candidates":sum(
+                 c["defense_mismatch_tier"]=="TOP_5_MOST_ALLOWED"
+                 for c in alt["candidates"]
+             ),
              "games_reviewed":alt.get("games_reviewed",0),
              "coverage":alt.get("defense_coverage",[]),
              "prior_final_freshness":alt.get("prior_final_freshness",[]),
@@ -307,6 +343,7 @@ jobs:
                  "season_hits":c["season_hits"],
                  "season_games":c["season_games"],
                  "defense_stat_rank_most_allowed":c["opponent_defense"]["rank_most_allowed"],
+                 "defense_mismatch_tier":c["defense_mismatch_tier"],
                  "same_opponent_games":c["same_opponent_games"],
                  "availability":c["availability"],
              } for c in alt["candidates"][:15]],
