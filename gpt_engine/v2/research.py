@@ -147,6 +147,12 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
             continue
         if only_game_ids is not None and row["game_id"] not in only_game_ids:
             continue
+        # Direct research smoke runs do not always supply a ledger skip set.
+        # Never overwrite a first-issue report already tracked in GitHub.
+        if stage=="early" and (REPORTS/(
+                day+"_"+row["game_id"].replace(":","-")+".json"
+        )).exists():
+            continue
         if stage=="late":
             if not late_window(row["tip_utc"],now):
                 continue
