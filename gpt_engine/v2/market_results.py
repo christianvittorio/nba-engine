@@ -119,6 +119,9 @@ def extract_final_outcomes(connection: sqlite3.Connection, *,
             entry = {"status": "unknown"}
             if minutes is not None and minutes > 0:
                 entry["status"] = "played"
+                # Source-backed minutes enable a real rotation-error audit.
+                # Missing minutes are never silently treated as zero/DNP.
+                entry["minutes"] = float(minutes)
                 for key in COUNTING_STATS:
                     value = _stat_value(stats,key)
                     if value is not None:
