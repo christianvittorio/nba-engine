@@ -25,6 +25,7 @@ import pandas as pd
 from .contracts import iso, utc, display_tip
 from .feature_ablation import load_teams
 from .research import ROOT, REPORTS, VERSION, run_day
+from .niche_streaks import prepare as prepare_niche, matchup_snapshot, render_snapshot
 from .situational_streaks import (
     add_finished_game_context, matchup_record_asof, current_matching_run,
     last_qualifying_games_asof, overall_streak_asof,
@@ -263,6 +264,7 @@ def render_report(day:str,docs:list[dict],*,team_names:dict[str,str],
             ""]
     if finished is None:
         finished=pd.DataFrame()
+    niche_source=prepare_niche(finished) if not finished.empty else None
     for doc in sorted_docs:
         home=doc["home_team_id"];away=doc["away_team_id"]
         a=team_names.get(away,_short_id(away));h=team_names.get(home,_short_id(home))
@@ -303,6 +305,11 @@ def render_report(day:str,docs:list[dict],*,team_names:dict[str,str],
                 +_situation(finished,home,day,season,"home"),
                 "",
             ]
+        if niche_source is not None:
+            lines.extend(render_snapshot(
+                matchup_snapshot(niche_source,day,away,home),
+                away_name=a,home_name=h
+            ))
         lines+=["**Source-observed player availability:**",""]
         for team_id,code in ((away,a),(home,h)):
             lines.append(f"- **{code}:** "+_injuries(doc,team_id,player_names))
