@@ -1,3 +1,26 @@
+## December 1 2026 — top-10 defense-versus-position high-hit research
+
+The original high-usage 90% season-hit scanner checked only the **five**
+defenses allowing the most position-group production. The Nov 30 Eastern /
+Dec 1 Philippines review requested widening this to the **ten** most permissive
+defenses, while retaining the five worst as a separately labeled priority tier.
+The live daily workflow now defaults to `max_defense_rank=10`; the CLI flag
+`--max-defense-rank 5` reproduces the former stricter screen. Each row labels
+`TOP_5_MOST_ALLOWED` or `RANKS_6_TO_10`, with its exact 30-team stat-specific
+rank, sourced usage, 90%+ current-season historical hit frequency, last five
+and minutes/availability source limitations.
+
+This uses only published broad **G / F / C** role labels and source-backed
+defense allowed per-48 ranks. It does **not** invent PG/SG/SF/PF/C rankings,
+nor does it scrape/republish Hashtag Basketball's five-position data.
+The precise same-book, before-cutoff, TWO independent alt-prop-leg
+requirements remain unchanged. When exact sportsbook alternate lines and
+source prices cannot be verified, there is **NO SOURCE-VERIFIED PARLAY**.
+If any required prior finalized game box is missing, players on affected
+teams are excluded; a perfect-looking 18/18 earlier snapshot cannot be
+silently treated as complete after the next run detects missing prior finals.
+No money wagered, automated wagering or stake sizing.
+
 # GPT v2 — sportsbook market value research lane
 
 
