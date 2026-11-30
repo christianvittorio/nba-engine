@@ -287,10 +287,15 @@ jobs:
           # Never say the 90% retrospective sample is 90% predictive certainty.
           assert all(row["raw_season_hit_rate"] >= 0.9 and
                      row["season_games"] >= alt["minimum_season_games"] and
-                     row["opponent_defense"]["rank_most_allowed"] <= 5 and
+                     row["opponent_defense"]["rank_most_allowed"] <= alt["max_opponent_defense_rank"] and
                      row["position_group"] in ("G","F","C") for row in alt["candidates"])
           print("PRIVATE_USAGE_DVP_ALT_PROP_WATCHLIST",json.dumps({
              "status":alt["status"],
+             "maximum_defense_rank":alt["max_opponent_defense_rank"],
+             "top_five_tier_candidates":sum(
+                 c["defense_mismatch_tier"]=="TOP_5_MOST_ALLOWED"
+                 for c in alt["candidates"]
+             ),
              "games_reviewed":alt.get("games_reviewed",0),
              "coverage":alt.get("defense_coverage",[]),
              "prior_final_freshness":alt.get("prior_final_freshness",[]),
@@ -307,6 +312,7 @@ jobs:
                  "season_hits":c["season_hits"],
                  "season_games":c["season_games"],
                  "defense_stat_rank_most_allowed":c["opponent_defense"]["rank_most_allowed"],
+                 "defense_mismatch_tier":c["defense_mismatch_tier"],
                  "same_opponent_games":c["same_opponent_games"],
                  "availability":c["availability"],
              } for c in alt["candidates"][:15]],
