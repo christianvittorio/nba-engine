@@ -100,7 +100,7 @@ def test_walk_forward_evaluation_has_no_hindsight_and_no_auto_promotion():
     assert test["candidate_total_mae"]<test["raw_total_mae"]
     assert test["automatic_production_promotion"] is False
     # Cut off after early games: future outcomes not part of its validation.
-    early=walk_forward(obs,asof_utc=_stamp(15))
+    early=walk_forward(obs,asof_utc=_stamp(14,0))
     assert early["prequential_test_games"]==0
 
 
@@ -130,7 +130,7 @@ def test_shadow_report_uses_late_only_when_it_predates_tip_and_run():
     with pytest.raises(ValueError,match="prospective late"):
         shadow_markdown(
             [early],prior,date_eastern=early["game_date_eastern"],
-            asof_utc=_stamp(20,21),
+            asof_utc=_stamp(20,19),
             late_by_game={early["game_id"]:late}
         )
 
