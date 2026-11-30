@@ -207,3 +207,21 @@ def test_missing_data_is_not_filled_with_imaginary_matchups():
         n_scheduled=0)
     assert "No valid pre-tip GPT v2 forecasts recorded" in report
     assert "0 games" in report
+
+
+def test_daily_omits_stale_two_rest_day_claim_when_yesterday_box_missing():
+    evidence=_example_doc()
+    md=render_report(
+        "2026-11-21",[evidence],
+        team_names={"team:nba:1":"HOM","team:nba:2":"AWY"},
+        player_names={},player_team={},
+        finished=_teams(),generated_at_utc="2026-11-21T18:00:00Z",
+        missing_prior={"1":["game:nba:missing-yesterday"]},
+        n_scheduled=1,
+    )
+    assert "HOM: SOURCE FRESHNESS BLOCK" in md
+    assert "Forecast-data caveat" in md
+    assert "UNAVAILABLE — MISSING PRIOR FINALS" in md
+    assert "AWY" in md
+    # No stale rest/condition claim for the flagged home team.
+    assert "**HOM** (last" not in md
