@@ -33,6 +33,8 @@ on:
       - "gpt_engine/v2/parlay_research.py"
       - "gpt_engine/v2/alt_prop_research.py"
       - "gpt_engine/v2/daily_master_report.py"
+      - "gpt_engine/v2/niche_streaks.py"
+      - "gpt_engine/v2/tests/test_niche_streaks.py"
       - "gpt_engine/v2/tests/test_daily_master_report.py"
       - "gpt_engine/v2/adaptive_review.py"
       - "gpt_engine/v2/final_observations.py"
@@ -124,6 +126,18 @@ jobs:
             python -m gpt_engine.v2.daily_publish \
               --db /tmp/gpt-v2-daily.sqlite --n "$SIMS"
           fi
+      - name: Publish verified matchup niche streaks for both Eastern slates
+        env:
+          GPT_REPORT_DATE: ${{ inputs.date }}
+        run: |
+          ARGS=()
+          if [ -n "${GPT_REPORT_DATE}" ]; then
+            ARGS=(--date "${GPT_REPORT_DATE}")
+          fi
+          python -m gpt_engine.v2.niche_streaks \
+            --db /tmp/gpt-v2-daily.sqlite \
+            --report-dir gpt_engine/v2/artifacts/reports \
+            "${ARGS[@]}"
       - name: Issue separately versioned late pretip forecasts and conditional injury scenarios
         env:
           GPT_REPORT_DATE: ${{ inputs.date }}
@@ -389,6 +403,19 @@ jobs:
           found=list(REPORTS.glob("daily_*.md"))
           unified=list(REPORTS.glob("research_*.md"))
           learning=list(REPORTS.glob("shadow_*.md"))
+          niches=list(REPORTS.glob("niche_*.md"))
+          assert niches,"Expected source-backed niche pattern reports"
+          for niche in niches:
+              source=niche.read_text()
+              assert "Niche situation and streaks" in source
+              assert "venue/rest/last-result/relative" in source.lower()
+              assert "streaks" in source.lower()
+          for shadow in learning:
+              date=shadow.stem.replace("shadow_","")
+              assert "Verified historical niche and matchup streaks" in shadow.read_text()
+              assert (REPORTS/f"niche_{date}.md").is_file()
+          for late in REPORTS.glob("late_*.md"):
+              assert "Source-backed niche and matchup streaks" in late.read_text()
           late=list(REPORTS.glob("late_*.md"))
           assert learning,"Expected prospective learning shadow Markdown"
           assert late,"Expected separately versioned late forecast Markdown"
@@ -425,6 +452,7 @@ jobs:
               assert "raw provider odds" in md.lower()
               assert "## Detailed game-by-game forecasts" in md
           print("Consolidated daily research Markdown reports:",len(unified))
+          print("Verified niche-matchup reports:",len(niches))
           for f in forecasts:
               detail=json.loads(Path(f["file"]).read_text())
               assert utc(detail["cutoff_utc"])<utc(detail["tip_utc"])
