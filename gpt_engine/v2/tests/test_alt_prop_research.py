@@ -305,3 +305,60 @@ def test_no_upcoming_games_default_window_is_not_runtime_exception():
     assert result["actionable"] is False
     assert result["betting_recommendation"] is None
     assert result["status"]=="NO_UPCOMING_PRETIP_GAMES"
+
+
+def test_top_ten_rank_is_explicit_and_fails_closed_for_bad_ranks():
+    from gpt_engine.v2.alt_prop_research import render_markdown
+    db=bare_db()
+    result=build_alt_prop_research(
+        db,now_utc=NOW,date_eastern="2026-11-21"
+    )
+    assert result["max_opponent_defense_rank"]==10
+    assert "top-10 defenses" in render_markdown(result)
+    assert result["candidates"]==[]
+    assert result["same_book_parlay"] is None
+    for bad in (0,31):
+        with pytest.raises(ValueError,match="1..30"):
+            build_alt_prop_research(
+                db,now_utc=NOW,date_eastern="2026-11-21",
+                max_defense_rank=bad,
+            )
+
+
+def test_top_five_and_six_to_ten_separately_labeled_and_not_a_bet():
+    from gpt_engine.v2.alt_prop_research import render_markdown
+    db=bare_db()
+    base=build_alt_prop_research(
+        db,now_utc=NOW,date_eastern="2026-11-21",max_defense_rank=10
+    )
+    template={
+        "player":"Fixture Star","game_id":GID,"position_group":"G",
+        "stat":"pts","alt_over_line":11.5,
+        "season_hits":18,"season_games":18,
+        "raw_season_hit_rate":1.0,"last_five_hits":5,
+        "estimated_usage_percent":31.6,
+    }
+    base["candidates"]=[
+        {**template,
+         "opponent_defense":{"rank_most_allowed":2},
+         "defense_mismatch_tier":"TOP_5_MOST_ALLOWED"},
+        {**template,
+         "opponent_defense":{"rank_most_allowed":8},
+         "defense_mismatch_tier":"RANKS_6_TO_10"},
+    ]
+    text=render_markdown(base)
+    assert "2/30" in text and "8/30" in text
+    assert "TOP_5_MOST_ALLOWED" in text
+    assert "RANKS_6_TO_10" in text
+    assert "NO SOURCE-VERIFIED ALTERNATE-PROP PARLAY" in text
+    assert "NOT confirmed quoted sportsbook lines" in text
+
+
+def test_explicit_bottom_five_screen_still_supported_for_reproducibility():
+    db=bare_db()
+    result=build_alt_prop_research(
+        db,now_utc=NOW,date_eastern="2026-11-21",
+        max_defense_rank=5,
+    )
+    assert result["max_opponent_defense_rank"]==5
+    assert result["same_book_parlay"] is None
