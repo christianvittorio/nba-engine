@@ -398,10 +398,23 @@ def run(*,ledger:Path,root:Path,finals_file:Path,report_dir:Path,
     shadow_files=[]
     for day in dates:
         name=report_dir/f"shadow_{day}.md"
-        name.write_text(shadow_markdown(
+        rendered=shadow_markdown(
             early_docs,historical,date_eastern=day,asof_utc=asof_utc,
             late_by_game=extras
-        ),encoding="utf-8")
+        )
+        niche_file=report_dir/f"niche_{day}.md"
+        if niche_file.is_file():
+            rendered+=(
+                "\n## Verified historical niche and matchup streaks\n\n"
+                +niche_file.read_text(encoding="utf-8")
+            )
+        else:
+            rendered+=(
+                "\n## Historical niche streaks\n\n"
+                "No audited source-backed niche report available; "
+                "never infer a winning run from the learned scoring correction.\n"
+            )
+        name.write_text(rendered,encoding="utf-8")
         shadow_files.append(str(name))
     return {
         "research_only":True,"auto_promoted":False,
