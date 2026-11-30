@@ -193,9 +193,14 @@ jobs:
           print("LATE_HIGH_HIT_GAME_PARLAY_RESEARCH",json.dumps({
               "status":b["status"],"eligible_legs":b["eligible_single_legs"],
               "screened":b["candidate_tickets_screened"],
-              "game_ids":[x["game_id"] for x in best["legs"]] if best else [],
-              "model_probabilities":[round(x["model_probability"],4)
-                                     for x in best["legs"]] if best else [],
+              "same_book":best["book"] if best else None,
+              "legs":[{
+                  "game_id":x["game_id"],
+                  "market_type":x["market_type"],
+                  "selection":x["selection"],
+                  "line":x.get("line"),
+                  "model_probability_uncalibrated":round(x["model_probability"],4),
+              } for x in best["legs"]] if best else [],
               "full_win_probability_independent":(
                   round(best["full_win_probability_independent"],4)
                   if best else None),
