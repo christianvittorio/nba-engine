@@ -25,7 +25,10 @@ import pandas as pd
 from .contracts import iso, utc, display_tip
 from .feature_ablation import load_teams
 from .research import ROOT, REPORTS, VERSION, run_day
-from .niche_streaks import prepare as prepare_niche, matchup_snapshot, render_snapshot
+from .niche_streaks import (
+    prepare as prepare_niche,matchup_snapshot,render_snapshot,
+    missing_prior_finals
+)
 from .situational_streaks import (
     add_finished_game_context, matchup_record_asof, current_matching_run,
     last_qualifying_games_asof, overall_streak_asof,
@@ -224,7 +227,8 @@ def _top_player_lines(stats:dict,team_id:str,player_names:dict,
 def render_report(day:str,docs:list[dict],*,team_names:dict[str,str],
                   player_names:dict[str,str],player_team:dict[str,str],
                   finished:pd.DataFrame|None,
-                  generated_at_utc:str,skip_count:int=0,n_scheduled:int=0)->str:
+                  generated_at_utc:str,skip_count:int=0,n_scheduled:int=0,
+                  missing_prior:dict[str,list[str]]|None=None)->str:
     lines=[
         f"# GPT v2 NBA daily simulation report — {day} (US Eastern)",
         "",
@@ -264,6 +268,7 @@ def render_report(day:str,docs:list[dict],*,team_names:dict[str,str],
             ""]
     if finished is None:
         finished=pd.DataFrame()
+    missing_prior=missing_prior or {}
     niche_source=prepare_niche(finished) if not finished.empty else None
     for doc in sorted_docs:
         home=doc["home_team_id"];away=doc["away_team_id"]
@@ -298,17 +303,35 @@ def render_report(day:str,docs:list[dict],*,team_names:dict[str,str],
         if finished.empty:
             lines+=["- Historical streak source unavailable for this run.", ""]
         else:
-            lines+=[
-                f"- **{a}** ({_recent_form(finished,away,day)}): "
-                +_situation(finished,away,day,season,"away"),
-                f"- **{h}** ({_recent_form(finished,home,day)}): "
-                +_situation(finished,home,day,season,"home"),
+            for team_id,code,venue in ((away,a,"away"),(home,h,"home")):
+                missing_ids=missing_prior.get(_short_id(team_id),[])
+                if missing_ids:
+                    lines.append(
+                        f"- **{code}: SOURCE FRESHNESS BLOCK.** "
+                        f"{len(missing_ids)} previously scheduled game(s) "
+                        "lack a complete verified final box score. Last-five, "
+                        "true rest days and conditional streaks are WITHHELD; "
+                        "the archived prior game may not be the actual prior game."
+                    )
+                else:
+                    lines.append(
+                        f"- **{code}** ({_recent_form(finished,team_id,day)}): "
+                        +_situation(finished,team_id,day,season,venue)
+                    )
+            lines.append("")
+        if missing_prior.get(_short_id(away)) or missing_prior.get(_short_id(home)):
+            lines += [
+                "**Forecast-data caveat:** one or more prior games are "
+                "missing final box scores from the archived feature source. "
+                "Pregame model outputs can be stale; no false current-rest "
+                "streak is treated as today's qualified condition.",
                 "",
             ]
         if niche_source is not None:
             lines.extend(render_snapshot(
                 matchup_snapshot(niche_source,day,away,home),
-                away_name=a,home_name=h
+                away_name=a,home_name=h,
+                missing_prior=missing_prior
             ))
         lines+=["**Source-observed player availability:**",""]
         for team_id,code in ((away,a),(home,h)):
@@ -402,11 +425,12 @@ def publish(db_path:str,dates:list[str],*,simulations:int=1000,
         day_rows=[x for x in saved if x["game_date_eastern"]==day]
         docs=_load_saved_details(day_rows)
         skipped=max(0,len(schedule)-len(docs))
+        source_gaps=missing_prior_finals(con,day,now_utc=timestamp)
         markdown=render_report(
             day,docs,team_names=names,player_names=players,
             player_team=player_team,finished=finished,
             generated_at_utc=timestamp,skip_count=skipped,
-            n_scheduled=len(schedule))
+            n_scheduled=len(schedule),missing_prior=source_gaps)
         report_folder.mkdir(parents=True,exist_ok=True)
         target=report_folder/f"daily_{day}.md"
         # The view may be regenerated, but the forecast and its original
