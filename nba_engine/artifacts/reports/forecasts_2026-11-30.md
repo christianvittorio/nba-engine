@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-11-30
-Data refresh: last successful run 2026-11-30T22:02:05Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-01T04:25:51Z UTC. Model nbaengine-0.1.0.
 
 - WAS at CHA (game 401910061): P(home) sim 0.708 / Elo 0.740; mean score 112.7-104.7 (total 217.4); margin 50% [-2.1, 18.1], 80% [-11.2, 27.2]; total 80% [193.7, 242.4]; P(OT) 0.040; projected final CHA 113 - WAS 105 (the average outcome, not a single exact score).
   - betting line: CHA margin +3.5, total 213.5; our simulator +8.0 (differs by +4.5); line-centred P(home) 0.612.
