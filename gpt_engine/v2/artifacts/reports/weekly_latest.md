@@ -1,18 +1,18 @@
 # NBA Engine — Rolling weekly forecast postmortem — 2026-11-25 to 2026-12-01 ET
 
-**Generated (UTC):** 2026-12-02T08:10:27Z
+**Generated (UTC):** 2026-12-02T14:32:22Z
 **Method:** original immutable first-issue forecasts only, joined by NBA game ID to independently sourced verified finals.
 **Missing results remain UNGRADED**, not losses or wins.
 **Status:** research / not statistically validated.
 
 ## Weekly metrics
 
-- **Graded games:** 38.
-- **Correct winners:** 21/38 (55.3%).
-- **Total MAE:** 17.879 points; **signed total bias (pred minus actual):** 15.972 points.
-- **Margin MAE:** 10.154 points.
-- **Brier:** 0.2268; **log loss:** 0.6437.
-- **Actual minutes matched to earlier projected minutes:** 668; **minutes MAE:** 5.013.
+- **Graded games:** 50.
+- **Correct winners:** 26/50 (52.0%).
+- **Total MAE:** 17.598 points; **signed total bias (pred minus actual):** 14.792 points.
+- **Margin MAE:** 10.299 points.
+- **Brier:** 0.2446; **log loss:** 0.6814.
+- **Actual minutes matched to earlier projected minutes:** 871; **minutes MAE:** 4.918.
 
 ## Biggest forecast misses
 
@@ -21,13 +21,13 @@
 | 2026-11-27 | game:nba:0022600068 | 68.7% | away | NO | 234.8 | 173 | +61.8 | +10.1 |
 | 2026-11-29 | game:nba:0022600302 | 57.9% | away | NO | 241.5 | 198 | +43.5 | +10.9 |
 | 2026-11-27 | game:nba:0022600071 | 55.0% | home | YES | 236.6 | 195 | +41.6 | -1.5 |
+| 2026-12-01 | game:nba:0022600320 | 59.8% | home | NO | 240.0 | 200 | +40.0 | -10.0 |
 | 2026-11-27 | game:nba:0022600066 | 60.3% | away | YES | 234.8 | 198 | +36.8 | +19.6 |
+| 2026-12-01 | game:nba:0022600321 | 60.4% | home | YES | 238.5 | 205 | +33.5 | -0.1 |
 | 2026-11-25 | game:nba:0022600060 | 56.8% | away | NO | 231.8 | 201 | +30.8 | +9.6 |
+| 2026-12-01 | game:nba:0022600324 | 66.2% | away | NO | 227.2 | 198 | +29.2 | +17.1 |
+| 2026-11-30 | game:nba:0022600317 | 70.6% | home | NO | 229.4 | 257 | -27.6 | -16.7 |
 | 2026-11-25 | game:nba:0022600055 | 55.8% | home | YES | 241.9 | 215 | +26.9 | -5.2 |
-| 2026-11-25 | game:nba:0022600059 | 69.6% | home | YES | 238.6 | 212 | +26.6 | -9.0 |
-| 2026-11-27 | game:nba:0022600073 | 53.6% | away | NO | 234.2 | 209 | +25.2 | +2.9 |
-| 2026-11-29 | game:nba:0022600310 | 64.5% | home | YES | 230.7 | 208 | +22.7 | +4.4 |
-| 2026-11-27 | game:nba:0022600074 | 63.4% | home | YES | 232.7 | 210 | +22.7 | -15.5 |
 
 ## Evidence-driven error diagnosis
 
@@ -37,10 +37,10 @@
 
 ## Guarded online scoring-bias experiment
 
-- **Walk-forward games meeting the 12-prior-final gate:** 0.
-- **Raw → shadow total MAE:** None → None.
-- **Improvement in MAE:** None.
-- **Positive dates:** 0/0.
+- **Walk-forward games meeting the 12-prior-final gate:** 8.
+- **Raw → shadow total MAE:** 16.935 → 14.356.
+- **Improvement in MAE:** 2.579.
+- **Positive dates:** 1/1.
 - **Evidence gate:** NOT PASSED.
 - No automatic release of corrections, odds, player props or winner probabilities. Candidate evaluated strictly against games after each of its actual training-time cutoffs.
 
