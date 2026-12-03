@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-03
-Data refresh: last successful run 2026-12-03T11:02:06Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-03T16:16:39Z UTC. Model nbaengine-0.1.0.
 
 - WAS at MIA (game 401910086): P(home) sim 0.788 / Elo 0.858; mean score 122.0-110.9 (total 232.9); margin 50% [2.0, 21.1], 80% [-8.2, 30.2]; total 80% [208.6, 257.4]; P(OT) 0.041; projected final MIA 122 - WAS 111 (the average outcome, not a single exact score).
   - betting line: MIA margin +10.5, total 231.5; our simulator +11.2 (differs by +0.7); line-centred P(home) 0.775.

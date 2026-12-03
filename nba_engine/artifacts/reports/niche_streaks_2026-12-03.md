@@ -13,12 +13,12 @@ Each line is a situation that describes tonight's game for that team, the team's
 - **MIA**: has fallen short of the model's margin 9 straight when prev_result=won close and density=normal and record=middling (17-30 in 47 such games; chance of run 0.191%).
 
 ## CLE at CHI
-- **CLE**: has fallen short of the model's margin 9 straight when opp_rest=1d and proj_total=235+ and density=normal (15-17 in 32 such games; chance of run 0.191%).
+- **CLE**: has fallen short of the model's margin 9 straight when opp_rest=1d and next_day_game=no game tomorrow and density=normal (67-56 in 123 such games; chance of run 0.191%).
 - **CLE**: has seen the game total go over the projection 8 straight when opp_rest=1d and next_day_game=no game tomorrow (97-79 in 176 such games; chance of run 0.350%).
 - **CLE**: has scored under its projection 8 straight when favorite=pick'em and density=normal (73-56 in 129 such games; chance of run 0.422%).
 - **CHI**: has fallen short of the model's margin 8 straight when rest=1d and favorite=pick'em and record=middling (32-46 in 78 such games; chance of run 0.391%).
 - **CHI**: has lost 8 straight when rest_edge=equal rest and prev_result=won close (18-35 in 53 such games; chance of run 0.397%).
-- **CHI**: has seen the game total stay under the projection 8 straight when venue=home and rest_edge=equal rest and next_day_game=no game tomorrow (34-47 in 81 such games; chance of run 0.436%).
+- **CHI**: has seen the game total stay under the projection 8 straight when venue=home and opp_record=middling opp and next_day_game=no game tomorrow (22-31 in 53 such games; chance of run 0.436%).
 
 ## UTA at POR
 - **UTA**: has fallen short of the model's margin 12 straight when streak=no streak and record=middling (26-47 in 73 such games; chance of run 0.024%).
