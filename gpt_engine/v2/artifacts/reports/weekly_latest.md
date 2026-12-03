@@ -1,18 +1,18 @@
-# NBA Engine — Rolling weekly forecast postmortem — 2026-11-25 to 2026-12-01 ET
+# NBA Engine — Rolling weekly forecast postmortem — 2026-11-26 to 2026-12-02 ET
 
-**Generated (UTC):** 2026-12-02T21:57:40Z
+**Generated (UTC):** 2026-12-03T12:48:04Z
 **Method:** original immutable first-issue forecasts only, joined by NBA game ID to independently sourced verified finals.
 **Missing results remain UNGRADED**, not losses or wins.
 **Status:** research / not statistically validated.
 
 ## Weekly metrics
 
-- **Graded games:** 50.
-- **Correct winners:** 26/50 (52.0%).
-- **Total MAE:** 17.598 points; **signed total bias (pred minus actual):** 14.792 points.
-- **Margin MAE:** 10.299 points.
-- **Brier:** 0.2446; **log loss:** 0.6814.
-- **Actual minutes matched to earlier projected minutes:** 871; **minutes MAE:** 4.918.
+- **Graded games:** 41.
+- **Correct winners:** 18/41 (43.9%).
+- **Total MAE:** 17.649 points; **signed total bias (pred minus actual):** 14.783 points.
+- **Margin MAE:** 11.085 points.
+- **Brier:** 0.2593; **log loss:** 0.7122.
+- **Actual minutes matched to earlier projected minutes:** 715; **minutes MAE:** 4.908.
 
 ## Biggest forecast misses
 
@@ -24,10 +24,10 @@
 | 2026-12-01 | game:nba:0022600320 | 59.8% | home | NO | 240.0 | 200 | +40.0 | -10.0 |
 | 2026-11-27 | game:nba:0022600066 | 60.3% | away | YES | 234.8 | 198 | +36.8 | +19.6 |
 | 2026-12-01 | game:nba:0022600321 | 60.4% | home | YES | 238.5 | 205 | +33.5 | -0.1 |
-| 2026-11-25 | game:nba:0022600060 | 56.8% | away | NO | 231.8 | 201 | +30.8 | +9.6 |
 | 2026-12-01 | game:nba:0022600324 | 66.2% | away | NO | 227.2 | 198 | +29.2 | +17.1 |
 | 2026-11-30 | game:nba:0022600317 | 70.6% | home | NO | 229.4 | 257 | -27.6 | -16.7 |
-| 2026-11-25 | game:nba:0022600055 | 55.8% | home | YES | 241.9 | 215 | +26.9 | -5.2 |
+| 2026-11-27 | game:nba:0022600073 | 53.6% | away | NO | 234.2 | 209 | +25.2 | +2.9 |
+| 2026-11-30 | game:nba:0022600315 | 62.6% | home | YES | 239.6 | 215 | +24.6 | +0.0 |
 
 ## Evidence-driven error diagnosis
 
