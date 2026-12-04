@@ -1,0 +1,93 @@
+"""Strict exact-line historical research; never interpret a hit rate as a forecast."""
+from collections import defaultdict
+from datetime import timedelta
+from gpt_engine.v2.contracts import utc
+from gpt_engine.v2.alt_prop_research import _history, _positions, defense_ranks, _num
+from gpt_engine.v2.odds_ingest import PROPS
+from gpt_engine.v2.market_value import _validate_quote
+
+def hits(values, line, side):
+    if side not in ('over','under'):
+        raise ValueError('invalid side')
+    return sum(v > line if side == 'over' else v < line for v in values), len(values)
+
+def meets(pair):
+    return pair[1] > 0 and 10 * pair[0] >= 7 * pair[1]
+
+def classify(season, recent, split, rank, odds, *, exact_position, confirmed, fresh, stale):
+    failures=[]
+    missing=[]
+    if not meets(season): failures.append('season below 70%')
+    if recent[1] < 10: missing.append('fewer than ten appearances')
+    elif not meets(recent): failures.append('last ten below 70%')
+    if rank is None: missing.append('opponent DvP unavailable')
+    elif rank > 10: failures.append('opponent outside favorable top ten')
+    if split[1] < 5: missing.append('DvP sample under five')
+    elif not meets(split): failures.append('DvP split below 70%')
+    if odds is None: missing.append('no exact current quote')
+    elif odds < 1.50: failures.append('individual odds below 1.50')
+    if not exact_position: missing.append('only broad G/F position or no position')
+    if not confirmed: missing.append('confirmed lineup/availability missing')
+    if not fresh and odds is not None: missing.append('stale quote')
+    if stale: missing.append('prior final/boxscore coverage incomplete')
+    return ('REJECTED' if failures else 'CONDITIONAL' if missing else 'PASS', failures+missing)
+
+def screen(con, game, quotes, doc, now):
+    season,day=int(game['season']),game['game_date_eastern']
+    history,teams=_history(con,season,day)
+    pos=_positions(con,season)
+    ranks,coverage=defense_ranks(history,pos,{tid for _,tid in teams})
+    roster=defaultdict(list)
+    by_player=defaultdict(list)
+    for h in history:
+        by_player[h['player_id']].append(h)
+        if h['team_id'] in (game['home_team_id'],game['away_team_id']):
+            roster[(h['player_id'],h['team_id'])].append(h)
+    # Only latest observed team membership; never assume a traded player remains.
+    relevant={pid:(tid,rs) for (pid,tid),rs in roster.items() if by_player[pid][-1]['team_id']==tid}
+    current={}
+    for raw in quotes:
+        try: q=_validate_quote(raw)
+        except (KeyError,ValueError,TypeError): continue
+        if q['game_id']!=game['game_id'] or q['market_type']!='player_prop' or q['player_id'] not in relevant: continue
+        if utc(q['tip_utc'])!=utc(game['tip_utc']): continue
+        if not q.get('retrieved_at_utc') or utc(q['retrieved_at_utc'])>now: continue
+        stat=PROPS.get(q.get('provider_market_key'))
+        if not stat: continue
+        key=(q['player_id'],stat,q['line'],q['selection'],q['book'])
+        if key not in current or q['retrieved_at_utc']>current[key]['retrieved_at_utc']: current[key]=q
+    rows=[]
+    for pid,(tid,rs) in relevant.items():
+        player=rs[-1]['player']; position=pos.get((pid,tid))
+        opp=game['home_team_id'] if tid==game['away_team_id'] else game['away_team_id']
+        stale=bool(con.execute("SELECT 1 FROM games WHERE season=? AND game_date_eastern<? AND status IN ('scheduled','unknown','in_progress') AND tip_utc<=? AND (home_team_id=? OR away_team_id=?) LIMIT 1",(season,day,(now-timedelta(hours=4)).isoformat().replace('+00:00','Z'),tid,tid)).fetchone())
+        for stat in ('pts','ast','reb','fg3m'):
+            history_rows=[(h,_num(h['stats'].get(stat))) for h in by_player[pid]]
+            if not history_rows or any(v is None for h,v in history_rows): continue
+            vals=[v for h,v in history_rows]
+            actual=[(line,side,book,q) for (p,s,line,side,book),q in current.items() if p==pid and s==stat]
+            # If no quote exists, inspect historical half-point ladders; show only
+            # one qualifying historical line per direction. These are NOT offerings.
+            if not actual:
+                ordered=sorted(vals)
+                n=len(vals)
+                over=ordered[max(0,n-(7*n+9)//10)]-.5
+                under=ordered[min(n-1,(7*n+9)//10-1)]+.5
+                actual=[(over,'over',None,None),(under,'under',None,None)]
+            for line,side,book,q in actual:
+                if line<0: continue
+                # Existing DvP warehouse supports only PTS/REB/AST, not threes.
+                def rank(t):
+                    d=ranks.get((t,position,stat))
+                    if not d: return None
+                    return d['rank_most_allowed'] if side=='over' else 31-d['rank_most_allowed']
+                r=rank(opp)
+                split=[v for h,v in history_rows if rank(h['opponent_id']) is not None and rank(h['opponent_id'])<=10]
+                se,re,sp=hits(vals,line,side),hits(vals[-10:],line,side),hits(split,line,side)
+                availability=next((a for a in (doc or {}).get('availability_reports',[]) if a['player_id']==pid),{})
+                projected=(doc or {}).get('result',{}).get('player_statistics',{}).get(pid,{})
+                confirmed=bool((doc or {}).get('confirmed_starting_lineups') is True and availability.get('normalized_status') in ('available','active','probable'))
+                fresh=bool(q and now-utc(q['retrieved_at_utc'])<=timedelta(minutes=90) and now-utc(q['observed_at_utc'])<=timedelta(minutes=90))
+                status,reasons=classify(se,re,sp,r,q['decimal_odds'] if q else None,exact_position=position=='C',confirmed=confirmed,fresh=fresh,stale=stale)
+                rows.append(dict(game_id=game['game_id'],player=player,stat=stat,side=side,line=line,position=position,season=se,last10=re,dvp=sp,rank=r,book=book,odds=q['decimal_odds'] if q else None,quote_time=q.get('retrieved_at_utc') if q else None,minutes=projected.get('minutes',{}).get('mean'),availability=availability.get('normalized_status','unknown'),status=status,reasons=reasons))
+    return rows,coverage
