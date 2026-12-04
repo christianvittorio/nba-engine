@@ -1,0 +1,9255 @@
+{
+  "game_id": "game:nba:0022600340",
+  "tip_utc": "2026-12-04T03:00:00Z",
+  "tip_manila": "2026-12-04 11:00 AM PST",
+  "game_date_eastern": "2026-12-03",
+  "home_team_id": "team:nba:1610612757",
+  "away_team_id": "team:nba:1610612762",
+  "cutoff_utc": "2026-12-04T01:23:33Z",
+  "model_version": "gpt-v2-research-late-shadow-0.1",
+  "forecast_stage": "late",
+  "prediction_id": "prediction:44e8b570c5270bfe7e785dae",
+  "result": {
+    "simulation_version": "possession-events-v2.0",
+    "event_model": "baseline",
+    "experimental_player_shot_mix": false,
+    "seed": 20261121,
+    "simulation_count": 1000,
+    "batch_size": 500,
+    "home_team_id": "team:nba:1610612757",
+    "away_team_id": "team:nba:1610612762",
+    "home_win_probability": 0.751,
+    "away_win_probability": 0.249,
+    "expected_home_score": 121.022,
+    "expected_away_score": 109.428,
+    "home_score": {
+      "mean": 121.022,
+      "median": 121.0,
+      "interval_50": [
+        112.0,
+        130.25
+      ],
+      "interval_80": [
+        103.0,
+        139.0
+      ],
+      "interval_90": [
+        97.0,
+        146.0
+      ]
+    },
+    "away_score": {
+      "mean": 109.428,
+      "median": 109.0,
+      "interval_50": [
+        99.0,
+        119.0
+      ],
+      "interval_80": [
+        92.0,
+        127.0
+      ],
+      "interval_90": [
+        88.0,
+        133.0
+      ]
+    },
+    "total": {
+      "mean": 230.45,
+      "median": 229.0,
+      "interval_50": [
+        214.0,
+        244.25
+      ],
+      "interval_80": [
+        203.0,
+        259.0
+      ],
+      "interval_90": [
+        196.0,
+        267.0
+      ]
+    },
+    "margin": {
+      "mean": 11.594,
+      "median": 11.0,
+      "interval_50": [
+        1.0,
+        23.0
+      ],
+      "interval_80": [
+        -11.0,
+        34.0
+      ],
+      "interval_90": [
+        -17.0,
+        41.0
+      ]
+    },
+    "overtime_probability": 0.017,
+    "mc_sampling_error": {
+      "home_win_probability": 0.013675,
+      "expected_home_score": 0.4568,
+      "expected_away_score": 0.4437,
+      "expected_total": 0.7093,
+      "expected_margin": 0.555
+    },
+    "player_statistics": {
+      "player:nba:1630703": {
+        "minutes": {
+          "mean": 29.1598,
+          "median": 28.9389,
+          "interval_50": [
+            25.82,
+            32.04
+          ],
+          "interval_80": [
+            23.55,
+            35.09
+          ],
+          "interval_90": [
+            22.13,
+            37.15
+          ]
+        },
+        "pts": {
+          "mean": 15.652,
+          "median": 15.0,
+          "interval_50": [
+            11.0,
+            20.0
+          ],
+          "interval_80": [
+            8.0,
+            24.0
+          ],
+          "interval_90": [
+            6.0,
+            28.0
+          ]
+        },
+        "reb": {
+          "mean": 3.481,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "ast": {
+          "mean": 2.454,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "stl": {
+          "mean": 1.082,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.189,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 2.16,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fgm": {
+          "mean": 4.663,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "fga": {
+          "mean": 11.239,
+          "median": 11.0,
+          "interval_50": [
+            9.0,
+            14.0
+          ],
+          "interval_80": [
+            7.0,
+            16.0
+          ],
+          "interval_90": [
+            6.0,
+            18.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.888,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fg3a": {
+          "mean": 5.6,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            3.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "ftm": {
+          "mean": 4.438,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            1.0,
+            8.0
+          ],
+          "interval_90": [
+            0.0,
+            10.0
+          ]
+        },
+        "fta": {
+          "mean": 5.49,
+          "median": 6.0,
+          "interval_50": [
+            2.0,
+            8.0
+          ],
+          "interval_80": [
+            2.0,
+            10.0
+          ],
+          "interval_90": [
+            0.0,
+            12.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.096,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "dreb": {
+          "mean": 2.385,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            1.0,
+            4.1
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4149,
+          "conditional_distribution": {
+            "mean": 0.4151,
+            "median": 0.4142,
+            "interval_50": [
+              0.3,
+              0.5
+            ],
+            "interval_80": [
+              0.22,
+              0.61
+            ],
+            "interval_90": [
+              0.15,
+              0.67
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 992,
+          "ratio_of_expected_totals": 0.3371,
+          "conditional_distribution": {
+            "mean": 0.3386,
+            "median": 0.3333,
+            "interval_50": [
+              0.18,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.67
+            ],
+            "interval_90": [
+              0.0,
+              0.75
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 917,
+          "ratio_of_expected_totals": 0.8084,
+          "conditional_distribution": {
+            "mean": 0.8108,
+            "median": 0.8333,
+            "interval_50": [
+              0.71,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 185,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1631321": {
+        "minutes": {
+          "mean": 30.2171,
+          "median": 30.041,
+          "interval_50": [
+            27.09,
+            33.01
+          ],
+          "interval_80": [
+            24.81,
+            35.96
+          ],
+          "interval_90": [
+            23.41,
+            38.17
+          ]
+        },
+        "pts": {
+          "mean": 9.828,
+          "median": 9.0,
+          "interval_50": [
+            6.0,
+            13.0
+          ],
+          "interval_80": [
+            4.0,
+            17.0
+          ],
+          "interval_90": [
+            2.0,
+            19.0
+          ]
+        },
+        "reb": {
+          "mean": 4.88,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "ast": {
+          "mean": 2.174,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "stl": {
+          "mean": 0.949,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.21,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 1.303,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fgm": {
+          "mean": 3.164,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            7.0
+          ]
+        },
+        "fga": {
+          "mean": 6.523,
+          "median": 6.0,
+          "interval_50": [
+            5.0,
+            8.0
+          ],
+          "interval_80": [
+            3.0,
+            10.0
+          ],
+          "interval_90": [
+            2.0,
+            11.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.092,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.1
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fg3a": {
+          "mean": 3.2,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            6.0
+          ]
+        },
+        "ftm": {
+          "mean": 2.408,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            7.0
+          ]
+        },
+        "fta": {
+          "mean": 3.287,
+          "median": 2.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            7.0
+          ],
+          "interval_90": [
+            0.0,
+            8.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.557,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "dreb": {
+          "mean": 3.323,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 998,
+          "ratio_of_expected_totals": 0.4851,
+          "conditional_distribution": {
+            "mean": 0.4825,
+            "median": 0.5,
+            "interval_50": [
+              0.33,
+              0.62
+            ],
+            "interval_80": [
+              0.2,
+              0.75
+            ],
+            "interval_90": [
+              0.12,
+              0.83
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 955,
+          "ratio_of_expected_totals": 0.3412,
+          "conditional_distribution": {
+            "mean": 0.3387,
+            "median": 0.3333,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 800,
+          "ratio_of_expected_totals": 0.7326,
+          "conditional_distribution": {
+            "mean": 0.7255,
+            "median": 0.75,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.38,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 105,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1641739": {
+        "minutes": {
+          "mean": 35.5632,
+          "median": 35.2412,
+          "interval_50": [
+            32.62,
+            38.41
+          ],
+          "interval_80": [
+            30.29,
+            41.38
+          ],
+          "interval_90": [
+            29.03,
+            43.01
+          ]
+        },
+        "pts": {
+          "mean": 15.76,
+          "median": 15.0,
+          "interval_50": [
+            11.0,
+            20.0
+          ],
+          "interval_80": [
+            8.0,
+            24.0
+          ],
+          "interval_90": [
+            7.0,
+            27.0
+          ]
+        },
+        "reb": {
+          "mean": 5.337,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "ast": {
+          "mean": 1.621,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "stl": {
+          "mean": 1.465,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "blk": {
+          "mean": 0.282,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 1.882,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fgm": {
+          "mean": 4.857,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            2.0,
+            9.0
+          ]
+        },
+        "fga": {
+          "mean": 9.684,
+          "median": 10.0,
+          "interval_50": [
+            7.0,
+            12.0
+          ],
+          "interval_80": [
+            6.0,
+            14.0
+          ],
+          "interval_90": [
+            5.0,
+            15.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.973,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.05
+          ]
+        },
+        "fg3a": {
+          "mean": 4.833,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "ftm": {
+          "mean": 4.073,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            0.0,
+            8.0
+          ],
+          "interval_90": [
+            0.0,
+            9.0
+          ]
+        },
+        "fta": {
+          "mean": 4.919,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            7.0
+          ],
+          "interval_80": [
+            0.0,
+            10.0
+          ],
+          "interval_90": [
+            0.0,
+            11.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.679,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "dreb": {
+          "mean": 3.658,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.5015,
+          "conditional_distribution": {
+            "mean": 0.507,
+            "median": 0.5,
+            "interval_50": [
+              0.4,
+              0.62
+            ],
+            "interval_80": [
+              0.29,
+              0.71
+            ],
+            "interval_90": [
+              0.25,
+              0.8
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 985,
+          "ratio_of_expected_totals": 0.4082,
+          "conditional_distribution": {
+            "mean": 0.4126,
+            "median": 0.4,
+            "interval_50": [
+              0.25,
+              0.57
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 889,
+          "ratio_of_expected_totals": 0.828,
+          "conditional_distribution": {
+            "mean": 0.8275,
+            "median": 0.8333,
+            "interval_50": [
+              0.75,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 257,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1642270": {
+        "minutes": {
+          "mean": 31.4652,
+          "median": 31.2055,
+          "interval_50": [
+            28.44,
+            34.1
+          ],
+          "interval_80": [
+            25.88,
+            37.56
+          ],
+          "interval_90": [
+            24.53,
+            39.18
+          ]
+        },
+        "pts": {
+          "mean": 13.843,
+          "median": 14.0,
+          "interval_50": [
+            9.0,
+            17.0
+          ],
+          "interval_80": [
+            6.0,
+            22.0
+          ],
+          "interval_90": [
+            5.0,
+            24.0
+          ]
+        },
+        "reb": {
+          "mean": 14.274,
+          "median": 14.0,
+          "interval_50": [
+            11.0,
+            17.0
+          ],
+          "interval_80": [
+            9.0,
+            20.0
+          ],
+          "interval_90": [
+            8.0,
+            22.0
+          ]
+        },
+        "ast": {
+          "mean": 2.55,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            5.05
+          ]
+        },
+        "stl": {
+          "mean": 0.875,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 1.032,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "tov": {
+          "mean": 1.822,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fgm": {
+          "mean": 4.448,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.05
+          ]
+        },
+        "fga": {
+          "mean": 9.334,
+          "median": 9.0,
+          "interval_50": [
+            7.0,
+            11.0
+          ],
+          "interval_80": [
+            5.0,
+            14.0
+          ],
+          "interval_90": [
+            5.0,
+            15.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.704,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fg3a": {
+          "mean": 4.687,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            2.0,
+            9.0
+          ]
+        },
+        "ftm": {
+          "mean": 3.243,
+          "median": 3.0,
+          "interval_50": [
+            1.0,
+            5.0
+          ],
+          "interval_80": [
+            0.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            8.0
+          ]
+        },
+        "fta": {
+          "mean": 4.737,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            0.0,
+            9.0
+          ],
+          "interval_90": [
+            0.0,
+            10.0
+          ]
+        },
+        "oreb": {
+          "mean": 4.473,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "dreb": {
+          "mean": 9.801,
+          "median": 10.0,
+          "interval_50": [
+            7.0,
+            12.0
+          ],
+          "interval_80": [
+            6.0,
+            14.0
+          ],
+          "interval_90": [
+            5.0,
+            15.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4765,
+          "conditional_distribution": {
+            "mean": 0.4785,
+            "median": 0.5,
+            "interval_50": [
+              0.35,
+              0.6
+            ],
+            "interval_80": [
+              0.25,
+              0.71
+            ],
+            "interval_90": [
+              0.2,
+              0.8
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 991,
+          "ratio_of_expected_totals": 0.3636,
+          "conditional_distribution": {
+            "mean": 0.365,
+            "median": 0.3333,
+            "interval_50": [
+              0.2,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.71
+            ],
+            "interval_90": [
+              0.0,
+              0.83
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 898,
+          "ratio_of_expected_totals": 0.6846,
+          "conditional_distribution": {
+            "mean": 0.6791,
+            "median": 0.7,
+            "interval_50": [
+              0.5,
+              0.83
+            ],
+            "interval_80": [
+              0.46,
+              1.0
+            ],
+            "interval_90": [
+              0.25,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 171,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:201950": {
+        "minutes": {
+          "mean": 32.8519,
+          "median": 32.7194,
+          "interval_50": [
+            30.16,
+            35.27
+          ],
+          "interval_80": [
+            27.57,
+            38.3
+          ],
+          "interval_90": [
+            26.22,
+            39.97
+          ]
+        },
+        "pts": {
+          "mean": 18.57,
+          "median": 18.0,
+          "interval_50": [
+            14.0,
+            23.0
+          ],
+          "interval_80": [
+            10.0,
+            28.0
+          ],
+          "interval_90": [
+            7.0,
+            31.0
+          ]
+        },
+        "reb": {
+          "mean": 5.144,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            7.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            2.0,
+            9.0
+          ]
+        },
+        "ast": {
+          "mean": 4.95,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            2.0,
+            9.0
+          ]
+        },
+        "stl": {
+          "mean": 1.385,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.115,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 2.451,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fgm": {
+          "mean": 5.549,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            2.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "fga": {
+          "mean": 12.316,
+          "median": 12.0,
+          "interval_50": [
+            10.0,
+            15.0
+          ],
+          "interval_80": [
+            8.0,
+            17.0
+          ],
+          "interval_90": [
+            6.0,
+            19.0
+          ]
+        },
+        "fg3m": {
+          "mean": 2.403,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            1.0,
+            4.1
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fg3a": {
+          "mean": 6.159,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            8.0
+          ],
+          "interval_80": [
+            3.0,
+            10.0
+          ],
+          "interval_90": [
+            2.0,
+            11.0
+          ]
+        },
+        "ftm": {
+          "mean": 5.069,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            7.0
+          ],
+          "interval_80": [
+            1.0,
+            10.0
+          ],
+          "interval_90": [
+            0.0,
+            11.0
+          ]
+        },
+        "fta": {
+          "mean": 5.97,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            8.0
+          ],
+          "interval_80": [
+            2.0,
+            11.0
+          ],
+          "interval_90": [
+            0.0,
+            13.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.644,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "dreb": {
+          "mean": 3.5,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4506,
+          "conditional_distribution": {
+            "mean": 0.4522,
+            "median": 0.4444,
+            "interval_50": [
+              0.33,
+              0.56
+            ],
+            "interval_80": [
+              0.25,
+              0.64
+            ],
+            "interval_90": [
+              0.2,
+              0.71
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 996,
+          "ratio_of_expected_totals": 0.3902,
+          "conditional_distribution": {
+            "mean": 0.3918,
+            "median": 0.375,
+            "interval_50": [
+              0.25,
+              0.5
+            ],
+            "interval_80": [
+              0.12,
+              0.67
+            ],
+            "interval_90": [
+              0.0,
+              0.8
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 947,
+          "ratio_of_expected_totals": 0.8491,
+          "conditional_distribution": {
+            "mean": 0.8481,
+            "median": 0.875,
+            "interval_50": [
+              0.75,
+              1.0
+            ],
+            "interval_80": [
+              0.62,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 80,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1642382": {
+        "minutes": {
+          "mean": 10.1246,
+          "median": 9.421,
+          "interval_50": [
+            7.23,
+            12.27
+          ],
+          "interval_80": [
+            5.86,
+            15.34
+          ],
+          "interval_90": [
+            5.08,
+            17.53
+          ]
+        },
+        "pts": {
+          "mean": 3.756,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            0.0,
+            8.0
+          ],
+          "interval_90": [
+            0.0,
+            9.0
+          ]
+        },
+        "reb": {
+          "mean": 2.397,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ast": {
+          "mean": 0.603,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "stl": {
+          "mean": 0.1,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "blk": {
+          "mean": 0.148,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 0.495,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "fgm": {
+          "mean": 1.192,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fga": {
+          "mean": 2.618,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.425,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "fg3a": {
+          "mean": 1.311,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "ftm": {
+          "mean": 0.947,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fta": {
+          "mean": 1.263,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.745,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "dreb": {
+          "mean": 1.652,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 892,
+          "ratio_of_expected_totals": 0.4553,
+          "conditional_distribution": {
+            "mean": 0.4584,
+            "median": 0.5,
+            "interval_50": [
+              0.0,
+              0.67
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 696,
+          "ratio_of_expected_totals": 0.3242,
+          "conditional_distribution": {
+            "mean": 0.3308,
+            "median": 0.225,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 445,
+          "ratio_of_expected_totals": 0.7498,
+          "conditional_distribution": {
+            "mean": 0.7489,
+            "median": 0.75,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.25,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 15,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1630166": {
+        "minutes": {
+          "mean": 34.9846,
+          "median": 34.5887,
+          "interval_50": [
+            31.05,
+            38.32
+          ],
+          "interval_80": [
+            28.19,
+            42.25
+          ],
+          "interval_90": [
+            26.74,
+            44.79
+          ]
+        },
+        "pts": {
+          "mean": 26.757,
+          "median": 26.0,
+          "interval_50": [
+            21.0,
+            32.0
+          ],
+          "interval_80": [
+            16.0,
+            38.0
+          ],
+          "interval_90": [
+            14.0,
+            42.0
+          ]
+        },
+        "reb": {
+          "mean": 8.267,
+          "median": 8.0,
+          "interval_50": [
+            6.0,
+            10.0
+          ],
+          "interval_80": [
+            4.0,
+            12.0
+          ],
+          "interval_90": [
+            4.0,
+            13.05
+          ]
+        },
+        "ast": {
+          "mean": 4.837,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "stl": {
+          "mean": 1.151,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.332,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 3.562,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "fgm": {
+          "mean": 8.458,
+          "median": 8.0,
+          "interval_50": [
+            6.0,
+            10.0
+          ],
+          "interval_80": [
+            5.0,
+            13.0
+          ],
+          "interval_90": [
+            4.0,
+            14.0
+          ]
+        },
+        "fga": {
+          "mean": 18.399,
+          "median": 18.0,
+          "interval_50": [
+            15.0,
+            22.0
+          ],
+          "interval_80": [
+            12.0,
+            24.0
+          ],
+          "interval_90": [
+            10.0,
+            27.0
+          ]
+        },
+        "fg3m": {
+          "mean": 3.131,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            6.0
+          ]
+        },
+        "fg3a": {
+          "mean": 9.197,
+          "median": 9.0,
+          "interval_50": [
+            7.0,
+            11.0
+          ],
+          "interval_80": [
+            5.0,
+            13.0
+          ],
+          "interval_90": [
+            4.0,
+            15.0
+          ]
+        },
+        "ftm": {
+          "mean": 6.71,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            9.0
+          ],
+          "interval_80": [
+            2.0,
+            11.0
+          ],
+          "interval_90": [
+            2.0,
+            13.0
+          ]
+        },
+        "fta": {
+          "mean": 8.93,
+          "median": 8.0,
+          "interval_50": [
+            6.0,
+            12.0
+          ],
+          "interval_80": [
+            4.0,
+            14.0
+          ],
+          "interval_90": [
+            2.0,
+            16.0
+          ]
+        },
+        "oreb": {
+          "mean": 2.572,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "dreb": {
+          "mean": 5.695,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            3.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4597,
+          "conditional_distribution": {
+            "mean": 0.461,
+            "median": 0.4599,
+            "interval_50": [
+              0.38,
+              0.55
+            ],
+            "interval_80": [
+              0.29,
+              0.62
+            ],
+            "interval_90": [
+              0.25,
+              0.67
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.3404,
+          "conditional_distribution": {
+            "mean": 0.3431,
+            "median": 0.3333,
+            "interval_50": [
+              0.22,
+              0.45
+            ],
+            "interval_80": [
+              0.12,
+              0.57
+            ],
+            "interval_90": [
+              0.08,
+              0.67
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 991,
+          "ratio_of_expected_totals": 0.7514,
+          "conditional_distribution": {
+            "mean": 0.752,
+            "median": 0.75,
+            "interval_50": [
+              0.64,
+              0.88
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 163,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:203081": {
+        "minutes": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "pts": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "reb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ast": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "stl": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "blk": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "tov": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fgm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fga": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3a": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ftm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fta": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "dreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "availability": "out",
+        "sample_games": 18,
+        "quality_flags": [],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1629057": {
+        "minutes": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "pts": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "reb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ast": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "stl": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "blk": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "tov": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fgm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fga": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3a": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ftm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fta": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "dreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "availability": "out",
+        "sample_games": 107,
+        "quality_flags": [],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1630695": {
+        "minutes": {
+          "mean": 9.3525,
+          "median": 8.6606,
+          "interval_50": [
+            6.53,
+            11.34
+          ],
+          "interval_80": [
+            5.39,
+            14.36
+          ],
+          "interval_90": [
+            4.64,
+            16.8
+          ]
+        },
+        "pts": {
+          "mean": 4.249,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            0.0,
+            9.0
+          ],
+          "interval_90": [
+            0.0,
+            11.0
+          ]
+        },
+        "reb": {
+          "mean": 2.62,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ast": {
+          "mean": 0.651,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "stl": {
+          "mean": 0.263,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "blk": {
+          "mean": 0.074,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 0.508,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "fgm": {
+          "mean": 1.359,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fga": {
+          "mean": 2.706,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.509,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "fg3a": {
+          "mean": 1.327,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.022,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fta": {
+          "mean": 1.281,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.839,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "dreb": {
+          "mean": 1.781,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 907,
+          "ratio_of_expected_totals": 0.5022,
+          "conditional_distribution": {
+            "mean": 0.5006,
+            "median": 0.5,
+            "interval_50": [
+              0.25,
+              0.75
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 714,
+          "ratio_of_expected_totals": 0.3836,
+          "conditional_distribution": {
+            "mean": 0.3801,
+            "median": 0.3333,
+            "interval_50": [
+              0.0,
+              0.67
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 438,
+          "ratio_of_expected_totals": 0.7978,
+          "conditional_distribution": {
+            "mean": 0.7955,
+            "median": 1.0,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 12,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1643257": {
+        "minutes": {
+          "mean": 13.5026,
+          "median": 12.5905,
+          "interval_50": [
+            9.44,
+            16.28
+          ],
+          "interval_80": [
+            7.74,
+            20.94
+          ],
+          "interval_90": [
+            6.64,
+            23.66
+          ]
+        },
+        "pts": {
+          "mean": 5.698,
+          "median": 5.0,
+          "interval_50": [
+            2.0,
+            8.0
+          ],
+          "interval_80": [
+            0.0,
+            11.0
+          ],
+          "interval_90": [
+            0.0,
+            14.0
+          ]
+        },
+        "reb": {
+          "mean": 2.138,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "ast": {
+          "mean": 0.755,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "stl": {
+          "mean": 0.628,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.05,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "tov": {
+          "mean": 0.746,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fgm": {
+          "mean": 1.796,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fga": {
+          "mean": 3.795,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.696,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "fg3a": {
+          "mean": 1.881,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.41,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fta": {
+          "mean": 1.909,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            2.25
+          ],
+          "interval_80": [
+            0.0,
+            4.1
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.677,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "dreb": {
+          "mean": 1.461,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 954,
+          "ratio_of_expected_totals": 0.4733,
+          "conditional_distribution": {
+            "mean": 0.4681,
+            "median": 0.5,
+            "interval_50": [
+              0.25,
+              0.67
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 800,
+          "ratio_of_expected_totals": 0.37,
+          "conditional_distribution": {
+            "mean": 0.3656,
+            "median": 0.3333,
+            "interval_50": [
+              0.0,
+              0.58
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 591,
+          "ratio_of_expected_totals": 0.7386,
+          "conditional_distribution": {
+            "mean": 0.7292,
+            "median": 0.75,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.25,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 15,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1642959": {
+        "minutes": {
+          "mean": 13.2535,
+          "median": 12.338,
+          "interval_50": [
+            9.44,
+            16.09
+          ],
+          "interval_80": [
+            7.37,
+            20.08
+          ],
+          "interval_90": [
+            6.53,
+            23.03
+          ]
+        },
+        "pts": {
+          "mean": 6.909,
+          "median": 6.0,
+          "interval_50": [
+            3.0,
+            10.0
+          ],
+          "interval_80": [
+            2.0,
+            13.0
+          ],
+          "interval_90": [
+            0.0,
+            16.05
+          ]
+        },
+        "reb": {
+          "mean": 1.79,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "ast": {
+          "mean": 1.192,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "stl": {
+          "mean": 0.429,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.076,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 0.788,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fgm": {
+          "mean": 2.223,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fga": {
+          "mean": 4.228,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            1.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.816,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fg3a": {
+          "mean": 2.051,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.647,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fta": {
+          "mean": 2.033,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.526,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "dreb": {
+          "mean": 1.264,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 957,
+          "ratio_of_expected_totals": 0.5258,
+          "conditional_distribution": {
+            "mean": 0.5227,
+            "median": 0.5,
+            "interval_50": [
+              0.33,
+              0.67
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 821,
+          "ratio_of_expected_totals": 0.3979,
+          "conditional_distribution": {
+            "mean": 0.3907,
+            "median": 0.3333,
+            "interval_50": [
+              0.0,
+              0.67
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 608,
+          "ratio_of_expected_totals": 0.8101,
+          "conditional_distribution": {
+            "mean": 0.8148,
+            "median": 1.0,
+            "interval_50": [
+              0.66,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 8,
+        "quality_flags": [
+          "low_sample_minutes_and_stat_rates",
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1642846": {
+        "minutes": {
+          "mean": 34.558,
+          "median": 34.2769,
+          "interval_50": [
+            31.49,
+            37.42
+          ],
+          "interval_80": [
+            29.22,
+            40.39
+          ],
+          "interval_90": [
+            27.86,
+            42.55
+          ]
+        },
+        "pts": {
+          "mean": 16.346,
+          "median": 16.0,
+          "interval_50": [
+            12.0,
+            20.0
+          ],
+          "interval_80": [
+            9.0,
+            25.0
+          ],
+          "interval_90": [
+            7.0,
+            27.0
+          ]
+        },
+        "reb": {
+          "mean": 5.529,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            3.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "ast": {
+          "mean": 1.641,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "stl": {
+          "mean": 1.102,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.354,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 2.723,
+          "median": 3.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fgm": {
+          "mean": 5.548,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            3.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "fga": {
+          "mean": 12.6,
+          "median": 12.0,
+          "interval_50": [
+            10.0,
+            15.0
+          ],
+          "interval_80": [
+            8.0,
+            18.0
+          ],
+          "interval_90": [
+            7.0,
+            19.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.688,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fg3a": {
+          "mean": 5.483,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            3.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "ftm": {
+          "mean": 3.562,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            0.0,
+            7.0
+          ],
+          "interval_90": [
+            0.0,
+            8.0
+          ]
+        },
+        "fta": {
+          "mean": 4.612,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            0.0,
+            8.0
+          ],
+          "interval_90": [
+            0.0,
+            10.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.76,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "dreb": {
+          "mean": 3.769,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4403,
+          "conditional_distribution": {
+            "mean": 0.4416,
+            "median": 0.4444,
+            "interval_50": [
+              0.33,
+              0.54
+            ],
+            "interval_80": [
+              0.25,
+              0.62
+            ],
+            "interval_90": [
+              0.2,
+              0.67
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 996,
+          "ratio_of_expected_totals": 0.3079,
+          "conditional_distribution": {
+            "mean": 0.3102,
+            "median": 0.2857,
+            "interval_50": [
+              0.17,
+              0.43
+            ],
+            "interval_80": [
+              0.0,
+              0.6
+            ],
+            "interval_90": [
+              0.0,
+              0.71
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 897,
+          "ratio_of_expected_totals": 0.7723,
+          "conditional_distribution": {
+            "mean": 0.7693,
+            "median": 0.7778,
+            "interval_50": [
+              0.62,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 94,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1641729": {
+        "minutes": {
+          "mean": 28.6258,
+          "median": 28.0284,
+          "interval_50": [
+            24.08,
+            32.51
+          ],
+          "interval_80": [
+            21.13,
+            37.11
+          ],
+          "interval_90": [
+            18.8,
+            39.93
+          ]
+        },
+        "pts": {
+          "mean": 17.066,
+          "median": 16.0,
+          "interval_50": [
+            12.0,
+            22.0
+          ],
+          "interval_80": [
+            9.0,
+            27.0
+          ],
+          "interval_90": [
+            7.0,
+            30.0
+          ]
+        },
+        "reb": {
+          "mean": 4.023,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            1.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.0
+          ]
+        },
+        "ast": {
+          "mean": 2.088,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "stl": {
+          "mean": 0.663,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.144,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 2.493,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fgm": {
+          "mean": 5.658,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            3.0,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "fga": {
+          "mean": 12.289,
+          "median": 12.0,
+          "interval_50": [
+            9.0,
+            15.0
+          ],
+          "interval_80": [
+            7.0,
+            18.0
+          ],
+          "interval_90": [
+            6.0,
+            20.0
+          ]
+        },
+        "fg3m": {
+          "mean": 2.047,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fg3a": {
+          "mean": 5.464,
+          "median": 5.0,
+          "interval_50": [
+            4.0,
+            7.0
+          ],
+          "interval_80": [
+            2.9,
+            9.0
+          ],
+          "interval_90": [
+            2.0,
+            10.0
+          ]
+        },
+        "ftm": {
+          "mean": 3.703,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            0.0,
+            7.0
+          ],
+          "interval_90": [
+            0.0,
+            9.0
+          ]
+        },
+        "fta": {
+          "mean": 4.585,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            0.0,
+            9.0
+          ],
+          "interval_90": [
+            0.0,
+            10.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.284,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "dreb": {
+          "mean": 2.739,
+          "median": 3.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4604,
+          "conditional_distribution": {
+            "mean": 0.4611,
+            "median": 0.4545,
+            "interval_50": [
+              0.36,
+              0.56
+            ],
+            "interval_80": [
+              0.27,
+              0.64
+            ],
+            "interval_90": [
+              0.21,
+              0.71
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 996,
+          "ratio_of_expected_totals": 0.3746,
+          "conditional_distribution": {
+            "mean": 0.3796,
+            "median": 0.375,
+            "interval_50": [
+              0.2,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.67
+            ],
+            "interval_90": [
+              0.0,
+              0.75
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 880,
+          "ratio_of_expected_totals": 0.8076,
+          "conditional_distribution": {
+            "mean": 0.8104,
+            "median": 0.8333,
+            "interval_50": [
+              0.71,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 200,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1641718": {
+        "minutes": {
+          "mean": 41.1343,
+          "median": 40.9886,
+          "interval_50": [
+            37.94,
+            44.69
+          ],
+          "interval_80": [
+            35.13,
+            47.9
+          ],
+          "interval_90": [
+            33.71,
+            48.0
+          ]
+        },
+        "pts": {
+          "mean": 24.57,
+          "median": 24.0,
+          "interval_50": [
+            19.0,
+            30.0
+          ],
+          "interval_80": [
+            15.0,
+            35.0
+          ],
+          "interval_90": [
+            13.0,
+            38.0
+          ]
+        },
+        "reb": {
+          "mean": 3.871,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            1.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "ast": {
+          "mean": 4.398,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.0
+          ]
+        },
+        "stl": {
+          "mean": 1.377,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.134,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 3.81,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            5.0
+          ],
+          "interval_80": [
+            2.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "fgm": {
+          "mean": 7.899,
+          "median": 8.0,
+          "interval_50": [
+            6.0,
+            10.0
+          ],
+          "interval_80": [
+            4.0,
+            12.0
+          ],
+          "interval_90": [
+            4.0,
+            13.0
+          ]
+        },
+        "fga": {
+          "mean": 18.007,
+          "median": 18.0,
+          "interval_50": [
+            15.0,
+            21.0
+          ],
+          "interval_80": [
+            12.0,
+            24.0
+          ],
+          "interval_90": [
+            11.0,
+            26.0
+          ]
+        },
+        "fg3m": {
+          "mean": 2.745,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fg3a": {
+          "mean": 7.966,
+          "median": 8.0,
+          "interval_50": [
+            6.0,
+            10.0
+          ],
+          "interval_80": [
+            4.0,
+            12.0
+          ],
+          "interval_90": [
+            4.0,
+            13.0
+          ]
+        },
+        "ftm": {
+          "mean": 6.027,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            8.0
+          ],
+          "interval_80": [
+            2.0,
+            10.0
+          ],
+          "interval_90": [
+            1.0,
+            12.0
+          ]
+        },
+        "fta": {
+          "mean": 7.197,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            10.0
+          ],
+          "interval_80": [
+            2.0,
+            12.0
+          ],
+          "interval_90": [
+            2.0,
+            14.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.265,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "dreb": {
+          "mean": 2.606,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4387,
+          "conditional_distribution": {
+            "mean": 0.4416,
+            "median": 0.4375,
+            "interval_50": [
+              0.36,
+              0.52
+            ],
+            "interval_80": [
+              0.29,
+              0.6
+            ],
+            "interval_90": [
+              0.24,
+              0.67
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.3446,
+          "conditional_distribution": {
+            "mean": 0.347,
+            "median": 0.3333,
+            "interval_50": [
+              0.22,
+              0.5
+            ],
+            "interval_80": [
+              0.12,
+              0.59
+            ],
+            "interval_90": [
+              0.0,
+              0.67
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 972,
+          "ratio_of_expected_totals": 0.8374,
+          "conditional_distribution": {
+            "mean": 0.8368,
+            "median": 0.8571,
+            "interval_50": [
+              0.75,
+              1.0
+            ],
+            "interval_80": [
+              0.63,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 217,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1629006": {
+        "minutes": {
+          "mean": 20.9919,
+          "median": 20.4679,
+          "interval_50": [
+            17.55,
+            23.65
+          ],
+          "interval_80": [
+            15.09,
+            27.56
+          ],
+          "interval_90": [
+            13.96,
+            30.4
+          ]
+        },
+        "pts": {
+          "mean": 5.776,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            8.0
+          ],
+          "interval_80": [
+            2.0,
+            11.0
+          ],
+          "interval_90": [
+            0.0,
+            13.0
+          ]
+        },
+        "reb": {
+          "mean": 2.594,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ast": {
+          "mean": 0.94,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "stl": {
+          "mean": 0.991,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.09,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 0.966,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fgm": {
+          "mean": 1.836,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fga": {
+          "mean": 4.726,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.68,
+          "median": 0.5,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "fg3a": {
+          "mean": 2.079,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.424,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fta": {
+          "mean": 1.855,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.836,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "dreb": {
+          "mean": 1.758,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 989,
+          "ratio_of_expected_totals": 0.3885,
+          "conditional_distribution": {
+            "mean": 0.3919,
+            "median": 0.375,
+            "interval_50": [
+              0.2,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 868,
+          "ratio_of_expected_totals": 0.3271,
+          "conditional_distribution": {
+            "mean": 0.3294,
+            "median": 0.25,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 584,
+          "ratio_of_expected_totals": 0.7677,
+          "conditional_distribution": {
+            "mean": 0.7752,
+            "median": 0.8,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 21,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1629004": {
+        "minutes": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "pts": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "reb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ast": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "stl": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "blk": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "tov": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fgm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fga": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3a": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ftm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fta": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "dreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "availability": "out",
+        "sample_games": 108,
+        "quality_flags": [],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1629637": {
+        "minutes": {
+          "mean": 27.3321,
+          "median": 26.5868,
+          "interval_50": [
+            23.14,
+            31.24
+          ],
+          "interval_80": [
+            20.17,
+            35.4
+          ],
+          "interval_90": [
+            18.34,
+            38.05
+          ]
+        },
+        "pts": {
+          "mean": 9.317,
+          "median": 9.0,
+          "interval_50": [
+            5.75,
+            12.0
+          ],
+          "interval_80": [
+            3.0,
+            16.0
+          ],
+          "interval_90": [
+            2.0,
+            19.0
+          ]
+        },
+        "reb": {
+          "mean": 6.322,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            8.0
+          ],
+          "interval_80": [
+            3.0,
+            10.0
+          ],
+          "interval_90": [
+            2.0,
+            11.0
+          ]
+        },
+        "ast": {
+          "mean": 1.402,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "stl": {
+          "mean": 0.737,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.372,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "tov": {
+          "mean": 1.484,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fgm": {
+          "mean": 3.151,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            7.0
+          ]
+        },
+        "fga": {
+          "mean": 6.976,
+          "median": 7.0,
+          "interval_50": [
+            5.0,
+            9.0
+          ],
+          "interval_80": [
+            3.0,
+            11.0
+          ],
+          "interval_90": [
+            2.0,
+            13.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.003,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fg3a": {
+          "mean": 3.084,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ftm": {
+          "mean": 2.012,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fta": {
+          "mean": 2.692,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            8.0
+          ]
+        },
+        "oreb": {
+          "mean": 2.084,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "dreb": {
+          "mean": 4.238,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4517,
+          "conditional_distribution": {
+            "mean": 0.448,
+            "median": 0.4444,
+            "interval_50": [
+              0.3,
+              0.6
+            ],
+            "interval_80": [
+              0.2,
+              0.71
+            ],
+            "interval_90": [
+              0.0,
+              0.8
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 945,
+          "ratio_of_expected_totals": 0.3252,
+          "conditional_distribution": {
+            "mean": 0.3207,
+            "median": 0.3333,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 727,
+          "ratio_of_expected_totals": 0.7474,
+          "conditional_distribution": {
+            "mean": 0.7456,
+            "median": 0.75,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.25,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 18,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1628964": {
+        "minutes": {
+          "mean": 25.4929,
+          "median": 24.6385,
+          "interval_50": [
+            20.18,
+            29.81
+          ],
+          "interval_80": [
+            16.57,
+            35.72
+          ],
+          "interval_90": [
+            15.09,
+            39.11
+          ]
+        },
+        "pts": {
+          "mean": 8.664,
+          "median": 8.0,
+          "interval_50": [
+            5.0,
+            12.0
+          ],
+          "interval_80": [
+            2.0,
+            15.0
+          ],
+          "interval_90": [
+            2.0,
+            18.0
+          ]
+        },
+        "reb": {
+          "mean": 7.131,
+          "median": 7.0,
+          "interval_50": [
+            5.0,
+            9.0
+          ],
+          "interval_80": [
+            3.0,
+            12.0
+          ],
+          "interval_90": [
+            2.0,
+            13.0
+          ]
+        },
+        "ast": {
+          "mean": 1.145,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "stl": {
+          "mean": 0.413,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.634,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "tov": {
+          "mean": 1.227,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fgm": {
+          "mean": 3.04,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            6.05
+          ]
+        },
+        "fga": {
+          "mean": 6.072,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            8.0
+          ],
+          "interval_80": [
+            2.0,
+            10.0
+          ],
+          "interval_90": [
+            2.0,
+            12.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.964,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fg3a": {
+          "mean": 2.687,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.62,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fta": {
+          "mean": 2.308,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "oreb": {
+          "mean": 2.241,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "dreb": {
+          "mean": 4.89,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            10.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 992,
+          "ratio_of_expected_totals": 0.5007,
+          "conditional_distribution": {
+            "mean": 0.5009,
+            "median": 0.5,
+            "interval_50": [
+              0.33,
+              0.67
+            ],
+            "interval_80": [
+              0.2,
+              0.8
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 903,
+          "ratio_of_expected_totals": 0.3588,
+          "conditional_distribution": {
+            "mean": 0.3496,
+            "median": 0.3333,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 664,
+          "ratio_of_expected_totals": 0.7019,
+          "conditional_distribution": {
+            "mean": 0.7043,
+            "median": 0.75,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.25,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 18,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1642268": {
+        "minutes": {
+          "mean": 17.4668,
+          "median": 16.6117,
+          "interval_50": [
+            13.66,
+            20.41
+          ],
+          "interval_80": [
+            11.36,
+            24.84
+          ],
+          "interval_90": [
+            10.02,
+            27.64
+          ]
+        },
+        "pts": {
+          "mean": 7.717,
+          "median": 7.0,
+          "interval_50": [
+            4.0,
+            10.25
+          ],
+          "interval_80": [
+            2.0,
+            14.0
+          ],
+          "interval_90": [
+            1.0,
+            16.0
+          ]
+        },
+        "reb": {
+          "mean": 2.194,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "ast": {
+          "mean": 3.16,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            7.0
+          ]
+        },
+        "stl": {
+          "mean": 0.655,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.068,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 1.431,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fgm": {
+          "mean": 2.529,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fga": {
+          "mean": 6.326,
+          "median": 6.0,
+          "interval_50": [
+            4.0,
+            8.0
+          ],
+          "interval_80": [
+            3.0,
+            10.0
+          ],
+          "interval_90": [
+            2.0,
+            12.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.816,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fg3a": {
+          "mean": 2.867,
+          "median": 3.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.843,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fta": {
+          "mean": 2.504,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            7.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.719,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "dreb": {
+          "mean": 1.475,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 995,
+          "ratio_of_expected_totals": 0.3998,
+          "conditional_distribution": {
+            "mean": 0.406,
+            "median": 0.4,
+            "interval_50": [
+              0.25,
+              0.55
+            ],
+            "interval_80": [
+              0.11,
+              0.71
+            ],
+            "interval_90": [
+              0.0,
+              0.83
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 923,
+          "ratio_of_expected_totals": 0.2846,
+          "conditional_distribution": {
+            "mean": 0.292,
+            "median": 0.25,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 704,
+          "ratio_of_expected_totals": 0.736,
+          "conditional_distribution": {
+            "mean": 0.7404,
+            "median": 0.75,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.26,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 146,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1642271": {
+        "minutes": {
+          "mean": 15.0109,
+          "median": 13.9663,
+          "interval_50": [
+            10.86,
+            18.16
+          ],
+          "interval_80": [
+            8.67,
+            22.46
+          ],
+          "interval_90": [
+            7.36,
+            25.06
+          ]
+        },
+        "pts": {
+          "mean": 7.541,
+          "median": 7.0,
+          "interval_50": [
+            4.0,
+            11.0
+          ],
+          "interval_80": [
+            2.0,
+            14.0
+          ],
+          "interval_90": [
+            0.0,
+            17.0
+          ]
+        },
+        "reb": {
+          "mean": 4.423,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            6.0
+          ],
+          "interval_80": [
+            1.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "ast": {
+          "mean": 1.543,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "stl": {
+          "mean": 0.532,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            2.0
+          ]
+        },
+        "blk": {
+          "mean": 0.112,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 1.231,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fgm": {
+          "mean": 2.548,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fga": {
+          "mean": 5.788,
+          "median": 5.0,
+          "interval_50": [
+            3.0,
+            8.0
+          ],
+          "interval_80": [
+            2.0,
+            10.0
+          ],
+          "interval_90": [
+            1.0,
+            11.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.754,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            1.0
+          ],
+          "interval_80": [
+            0.0,
+            2.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "fg3a": {
+          "mean": 2.633,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "ftm": {
+          "mean": 1.691,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            5.0
+          ]
+        },
+        "fta": {
+          "mean": 2.208,
+          "median": 2.0,
+          "interval_50": [
+            0.0,
+            4.0
+          ],
+          "interval_80": [
+            0.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "oreb": {
+          "mean": 1.414,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "dreb": {
+          "mean": 3.009,
+          "median": 3.0,
+          "interval_50": [
+            1.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            0.0,
+            7.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 985,
+          "ratio_of_expected_totals": 0.4402,
+          "conditional_distribution": {
+            "mean": 0.4409,
+            "median": 0.4286,
+            "interval_50": [
+              0.29,
+              0.6
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 907,
+          "ratio_of_expected_totals": 0.2864,
+          "conditional_distribution": {
+            "mean": 0.2863,
+            "median": 0.2222,
+            "interval_50": [
+              0.0,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 625,
+          "ratio_of_expected_totals": 0.7659,
+          "conditional_distribution": {
+            "mean": 0.7611,
+            "median": 0.7778,
+            "interval_50": [
+              0.5,
+              1.0
+            ],
+            "interval_80": [
+              0.5,
+              1.0
+            ],
+            "interval_90": [
+              0.5,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 164,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1628374": {
+        "minutes": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "pts": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "reb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ast": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "stl": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "blk": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "tov": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fgm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fga": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3a": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ftm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fta": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "dreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "availability": "out",
+        "sample_games": 152,
+        "quality_flags": [],
+        "threshold_probabilities": {}
+      },
+      "player:nba:1628991": {
+        "minutes": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "pts": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "reb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ast": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "stl": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "blk": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "tov": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fgm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fga": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3m": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fg3a": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "ftm": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "fta": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "oreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "dreb": {
+          "mean": 0.0,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            0.0
+          ],
+          "interval_90": [
+            0.0,
+            0.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 0,
+          "ratio_of_expected_totals": null,
+          "conditional_distribution": null
+        },
+        "availability": "out",
+        "sample_games": 7,
+        "quality_flags": [
+          "low_sample_minutes_and_stat_rates"
+        ],
+        "threshold_probabilities": {}
+      },
+      "player:nba:203994": {
+        "minutes": {
+          "mean": 29.8621,
+          "median": 29.5496,
+          "interval_50": [
+            26.35,
+            32.97
+          ],
+          "interval_80": [
+            23.75,
+            36.29
+          ],
+          "interval_90": [
+            22.32,
+            38.85
+          ]
+        },
+        "pts": {
+          "mean": 12.431,
+          "median": 12.0,
+          "interval_50": [
+            8.0,
+            16.0
+          ],
+          "interval_80": [
+            6.0,
+            20.0
+          ],
+          "interval_90": [
+            4.95,
+            23.0
+          ]
+        },
+        "reb": {
+          "mean": 10.433,
+          "median": 10.0,
+          "interval_50": [
+            8.0,
+            13.0
+          ],
+          "interval_80": [
+            6.0,
+            15.0
+          ],
+          "interval_90": [
+            5.0,
+            17.0
+          ]
+        },
+        "ast": {
+          "mean": 4.643,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            8.0
+          ],
+          "interval_90": [
+            1.0,
+            9.0
+          ]
+        },
+        "stl": {
+          "mean": 1.13,
+          "median": 1.0,
+          "interval_50": [
+            0.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            3.0
+          ]
+        },
+        "blk": {
+          "mean": 0.272,
+          "median": 0.0,
+          "interval_50": [
+            0.0,
+            0.0
+          ],
+          "interval_80": [
+            0.0,
+            1.0
+          ],
+          "interval_90": [
+            0.0,
+            1.0
+          ]
+        },
+        "tov": {
+          "mean": 1.962,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            4.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fgm": {
+          "mean": 4.349,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.0
+          ]
+        },
+        "fga": {
+          "mean": 9.52,
+          "median": 9.0,
+          "interval_50": [
+            7.0,
+            12.0
+          ],
+          "interval_80": [
+            5.0,
+            14.0
+          ],
+          "interval_90": [
+            4.0,
+            15.0
+          ]
+        },
+        "fg3m": {
+          "mean": 1.503,
+          "median": 1.0,
+          "interval_50": [
+            1.0,
+            2.0
+          ],
+          "interval_80": [
+            0.0,
+            3.0
+          ],
+          "interval_90": [
+            0.0,
+            4.0
+          ]
+        },
+        "fg3a": {
+          "mean": 4.186,
+          "median": 4.0,
+          "interval_50": [
+            3.0,
+            6.0
+          ],
+          "interval_80": [
+            2.0,
+            7.0
+          ],
+          "interval_90": [
+            1.0,
+            8.0
+          ]
+        },
+        "ftm": {
+          "mean": 2.23,
+          "median": 2.0,
+          "interval_50": [
+            1.0,
+            3.0
+          ],
+          "interval_80": [
+            0.0,
+            5.0
+          ],
+          "interval_90": [
+            0.0,
+            6.0
+          ]
+        },
+        "fta": {
+          "mean": 3.573,
+          "median": 4.0,
+          "interval_50": [
+            2.0,
+            5.0
+          ],
+          "interval_80": [
+            0.0,
+            8.0
+          ],
+          "interval_90": [
+            0.0,
+            8.0
+          ]
+        },
+        "oreb": {
+          "mean": 3.281,
+          "median": 3.0,
+          "interval_50": [
+            2.0,
+            4.0
+          ],
+          "interval_80": [
+            1.0,
+            6.0
+          ],
+          "interval_90": [
+            1.0,
+            7.0
+          ]
+        },
+        "dreb": {
+          "mean": 7.152,
+          "median": 7.0,
+          "interval_50": [
+            5.0,
+            9.0
+          ],
+          "interval_80": [
+            4.0,
+            11.0
+          ],
+          "interval_90": [
+            3.0,
+            13.0
+          ]
+        },
+        "field_goal_percentage": {
+          "eligible_simulations": 1000,
+          "ratio_of_expected_totals": 0.4568,
+          "conditional_distribution": {
+            "mean": 0.458,
+            "median": 0.4545,
+            "interval_50": [
+              0.33,
+              0.58
+            ],
+            "interval_80": [
+              0.25,
+              0.67
+            ],
+            "interval_90": [
+              0.18,
+              0.75
+            ]
+          }
+        },
+        "three_point_percentage": {
+          "eligible_simulations": 984,
+          "ratio_of_expected_totals": 0.3591,
+          "conditional_distribution": {
+            "mean": 0.3642,
+            "median": 0.3333,
+            "interval_50": [
+              0.17,
+              0.5
+            ],
+            "interval_80": [
+              0.0,
+              0.75
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "free_throw_percentage": {
+          "eligible_simulations": 822,
+          "ratio_of_expected_totals": 0.6241,
+          "conditional_distribution": {
+            "mean": 0.6256,
+            "median": 0.6,
+            "interval_50": [
+              0.5,
+              0.83
+            ],
+            "interval_80": [
+              0.25,
+              1.0
+            ],
+            "interval_90": [
+              0.0,
+              1.0
+            ]
+          }
+        },
+        "availability": "unknown",
+        "sample_games": 44,
+        "quality_flags": [
+          "availability_scenario_required"
+        ],
+        "threshold_probabilities": {}
+      }
+    },
+    "warnings": [
+      "Availability/playing time uncertain: report separate conditional scenarios; no confident props. Players: player:nba:1630703, player:nba:1631321, player:nba:1641739, player:nba:1642270, player:nba:201950, player:nba:1642382, player:nba:1630166, player:nba:1630695, player:nba:1643257, player:nba:1642959, player:nba:1642846, player:nba:1641729, player:nba:1641718, player:nba:1629006, player:nba:1629637, player:nba:1628964, player:nba:1642268, player:nba:1642271, player:nba:203994",
+      "Limited (<10 games) historical sample: player:nba:1642959, player:nba:1628991",
+      "Simulation parameters are initial physical priors, NOT holdout-calibrated.",
+      "Larger simulation counts reduce Monte Carlo noise, not model bias.",
+      "Shot/role selection and overtime allocations are approximate, not full clock-and-lineup tracking."
+    ],
+    "market_distributions": {
+      "sample_count": 1000,
+      "home_margin_counts": {
+        "-44": 1,
+        "-39": 2,
+        "-36": 1,
+        "-35": 1,
+        "-34": 3,
+        "-30": 1,
+        "-29": 2,
+        "-28": 2,
+        "-26": 1,
+        "-24": 3,
+        "-23": 7,
+        "-22": 5,
+        "-21": 5,
+        "-20": 4,
+        "-19": 5,
+        "-18": 5,
+        "-17": 3,
+        "-16": 7,
+        "-15": 3,
+        "-14": 10,
+        "-13": 11,
+        "-12": 7,
+        "-11": 13,
+        "-10": 18,
+        "-9": 14,
+        "-8": 13,
+        "-7": 18,
+        "-6": 12,
+        "-5": 11,
+        "-4": 14,
+        "-3": 14,
+        "-2": 17,
+        "-1": 16,
+        "1": 23,
+        "2": 32,
+        "3": 15,
+        "4": 24,
+        "5": 27,
+        "6": 26,
+        "7": 22,
+        "8": 16,
+        "9": 18,
+        "10": 22,
+        "11": 28,
+        "12": 19,
+        "13": 18,
+        "14": 35,
+        "15": 17,
+        "16": 22,
+        "17": 14,
+        "18": 20,
+        "19": 27,
+        "20": 18,
+        "21": 21,
+        "22": 17,
+        "23": 24,
+        "24": 11,
+        "25": 14,
+        "26": 19,
+        "27": 15,
+        "28": 17,
+        "29": 12,
+        "30": 18,
+        "31": 14,
+        "32": 9,
+        "33": 9,
+        "34": 11,
+        "35": 8,
+        "36": 6,
+        "37": 9,
+        "38": 6,
+        "39": 6,
+        "40": 7,
+        "41": 7,
+        "42": 5,
+        "43": 7,
+        "44": 5,
+        "45": 9,
+        "46": 4,
+        "47": 2,
+        "48": 2,
+        "50": 1,
+        "51": 1,
+        "52": 2,
+        "53": 2,
+        "54": 2,
+        "57": 1,
+        "58": 1,
+        "59": 2,
+        "60": 1,
+        "63": 1
+      },
+      "game_total_counts": {
+        "162": 2,
+        "165": 1,
+        "172": 1,
+        "175": 1,
+        "176": 1,
+        "177": 1,
+        "180": 1,
+        "182": 2,
+        "183": 2,
+        "184": 1,
+        "185": 1,
+        "187": 1,
+        "188": 6,
+        "189": 1,
+        "190": 2,
+        "191": 4,
+        "192": 6,
+        "193": 3,
+        "194": 5,
+        "195": 5,
+        "196": 5,
+        "197": 4,
+        "198": 6,
+        "199": 7,
+        "200": 7,
+        "201": 8,
+        "202": 13,
+        "203": 14,
+        "204": 9,
+        "205": 13,
+        "206": 12,
+        "207": 14,
+        "208": 7,
+        "209": 14,
+        "210": 13,
+        "211": 14,
+        "212": 19,
+        "213": 16,
+        "214": 13,
+        "215": 10,
+        "216": 15,
+        "217": 13,
+        "218": 17,
+        "219": 18,
+        "220": 17,
+        "221": 11,
+        "222": 18,
+        "223": 22,
+        "224": 14,
+        "225": 18,
+        "226": 19,
+        "227": 12,
+        "228": 24,
+        "229": 22,
+        "230": 5,
+        "231": 19,
+        "232": 18,
+        "233": 16,
+        "234": 21,
+        "235": 15,
+        "236": 9,
+        "237": 14,
+        "238": 13,
+        "239": 18,
+        "240": 33,
+        "241": 19,
+        "242": 16,
+        "243": 17,
+        "244": 12,
+        "245": 7,
+        "246": 8,
+        "247": 14,
+        "248": 8,
+        "249": 12,
+        "250": 12,
+        "251": 15,
+        "252": 13,
+        "253": 15,
+        "254": 7,
+        "255": 9,
+        "256": 10,
+        "257": 8,
+        "258": 4,
+        "259": 10,
+        "260": 12,
+        "261": 3,
+        "262": 5,
+        "263": 6,
+        "264": 4,
+        "265": 4,
+        "266": 6,
+        "267": 9,
+        "268": 4,
+        "269": 2,
+        "270": 4,
+        "271": 4,
+        "272": 1,
+        "273": 2,
+        "274": 3,
+        "275": 2,
+        "276": 6,
+        "277": 2,
+        "278": 1,
+        "280": 3,
+        "282": 2,
+        "285": 1,
+        "288": 1,
+        "289": 1,
+        "290": 2,
+        "291": 1,
+        "293": 1,
+        "295": 1,
+        "296": 1,
+        "302": 1,
+        "308": 1,
+        "313": 1,
+        "320": 1
+      },
+      "player_counts": {
+        "player:nba:1630703": {
+          "pts": {
+            "0": 2,
+            "1": 1,
+            "2": 5,
+            "3": 3,
+            "4": 8,
+            "5": 13,
+            "6": 34,
+            "7": 19,
+            "8": 36,
+            "9": 34,
+            "10": 61,
+            "11": 58,
+            "12": 69,
+            "13": 50,
+            "14": 68,
+            "15": 68,
+            "16": 65,
+            "17": 63,
+            "18": 48,
+            "19": 37,
+            "20": 46,
+            "21": 39,
+            "22": 39,
+            "23": 23,
+            "24": 22,
+            "25": 19,
+            "26": 9,
+            "27": 10,
+            "28": 13,
+            "29": 7,
+            "30": 7,
+            "31": 9,
+            "32": 5,
+            "33": 1,
+            "34": 3,
+            "37": 1,
+            "38": 1,
+            "39": 1,
+            "40": 1,
+            "44": 1,
+            "46": 1
+          },
+          "reb": {
+            "0": 32,
+            "1": 119,
+            "2": 202,
+            "3": 203,
+            "4": 170,
+            "5": 114,
+            "6": 80,
+            "7": 44,
+            "8": 20,
+            "9": 12,
+            "10": 2,
+            "11": 1,
+            "12": 1
+          },
+          "ast": {
+            "0": 89,
+            "1": 227,
+            "2": 240,
+            "3": 203,
+            "4": 123,
+            "5": 81,
+            "6": 25,
+            "7": 9,
+            "9": 2,
+            "10": 1
+          },
+          "fg3m": {
+            "0": 154,
+            "1": 285,
+            "2": 275,
+            "3": 161,
+            "4": 85,
+            "5": 23,
+            "6": 11,
+            "7": 2,
+            "8": 2,
+            "9": 1,
+            "10": 1
+          }
+        },
+        "player:nba:1631321": {
+          "pts": {
+            "0": 19,
+            "1": 4,
+            "2": 32,
+            "3": 31,
+            "4": 57,
+            "5": 50,
+            "6": 66,
+            "7": 86,
+            "8": 81,
+            "9": 84,
+            "10": 85,
+            "11": 84,
+            "12": 53,
+            "13": 61,
+            "14": 41,
+            "15": 27,
+            "16": 35,
+            "17": 28,
+            "18": 21,
+            "19": 14,
+            "20": 11,
+            "21": 8,
+            "22": 6,
+            "23": 4,
+            "24": 2,
+            "25": 4,
+            "26": 3,
+            "27": 1,
+            "28": 1,
+            "32": 1
+          },
+          "reb": {
+            "0": 16,
+            "1": 42,
+            "2": 95,
+            "3": 132,
+            "4": 181,
+            "5": 176,
+            "6": 138,
+            "7": 83,
+            "8": 63,
+            "9": 36,
+            "10": 19,
+            "11": 11,
+            "12": 6,
+            "13": 1,
+            "15": 1
+          },
+          "ast": {
+            "0": 109,
+            "1": 260,
+            "2": 272,
+            "3": 181,
+            "4": 97,
+            "5": 56,
+            "6": 17,
+            "7": 7,
+            "8": 1
+          },
+          "fg3m": {
+            "0": 333,
+            "1": 384,
+            "2": 183,
+            "3": 69,
+            "4": 22,
+            "5": 7,
+            "6": 2
+          }
+        },
+        "player:nba:1641739": {
+          "pts": {
+            "2": 1,
+            "3": 2,
+            "4": 9,
+            "5": 11,
+            "6": 22,
+            "7": 35,
+            "8": 43,
+            "9": 47,
+            "10": 46,
+            "11": 55,
+            "12": 63,
+            "13": 59,
+            "14": 60,
+            "15": 66,
+            "16": 57,
+            "17": 59,
+            "18": 54,
+            "19": 38,
+            "20": 52,
+            "21": 45,
+            "22": 41,
+            "23": 31,
+            "24": 24,
+            "25": 13,
+            "26": 14,
+            "27": 13,
+            "28": 10,
+            "29": 6,
+            "30": 6,
+            "31": 1,
+            "32": 4,
+            "33": 1,
+            "34": 2,
+            "35": 1,
+            "36": 3,
+            "37": 1,
+            "39": 1,
+            "40": 3,
+            "41": 1
+          },
+          "reb": {
+            "0": 10,
+            "1": 30,
+            "2": 66,
+            "3": 119,
+            "4": 154,
+            "5": 177,
+            "6": 150,
+            "7": 116,
+            "8": 87,
+            "9": 40,
+            "10": 26,
+            "11": 19,
+            "13": 4,
+            "14": 2
+          },
+          "ast": {
+            "0": 214,
+            "1": 298,
+            "2": 249,
+            "3": 156,
+            "4": 62,
+            "5": 17,
+            "6": 4
+          },
+          "fg3m": {
+            "0": 144,
+            "1": 270,
+            "2": 268,
+            "3": 180,
+            "4": 88,
+            "5": 33,
+            "6": 12,
+            "7": 2,
+            "8": 3
+          }
+        },
+        "player:nba:1642270": {
+          "pts": {
+            "0": 5,
+            "1": 2,
+            "2": 4,
+            "3": 15,
+            "4": 19,
+            "5": 20,
+            "6": 43,
+            "7": 38,
+            "8": 50,
+            "9": 59,
+            "10": 57,
+            "11": 61,
+            "12": 66,
+            "13": 51,
+            "14": 72,
+            "15": 67,
+            "16": 60,
+            "17": 65,
+            "18": 44,
+            "19": 36,
+            "20": 32,
+            "21": 25,
+            "22": 25,
+            "23": 19,
+            "24": 16,
+            "25": 7,
+            "26": 11,
+            "27": 6,
+            "28": 5,
+            "29": 7,
+            "30": 6,
+            "31": 3,
+            "32": 1,
+            "33": 2,
+            "34": 1
+          },
+          "reb": {
+            "3": 1,
+            "4": 4,
+            "5": 7,
+            "6": 11,
+            "7": 21,
+            "8": 41,
+            "9": 39,
+            "10": 60,
+            "11": 86,
+            "12": 101,
+            "13": 82,
+            "14": 88,
+            "15": 83,
+            "16": 90,
+            "17": 66,
+            "18": 56,
+            "19": 44,
+            "20": 34,
+            "21": 30,
+            "22": 26,
+            "23": 13,
+            "24": 5,
+            "25": 5,
+            "26": 1,
+            "27": 2,
+            "28": 1,
+            "29": 3
+          },
+          "ast": {
+            "0": 74,
+            "1": 211,
+            "2": 237,
+            "3": 225,
+            "4": 152,
+            "5": 51,
+            "6": 29,
+            "7": 17,
+            "8": 2,
+            "9": 2
+          },
+          "fg3m": {
+            "0": 183,
+            "1": 311,
+            "2": 267,
+            "3": 138,
+            "4": 68,
+            "5": 28,
+            "6": 3,
+            "7": 1,
+            "8": 1
+          }
+        },
+        "player:nba:201950": {
+          "pts": {
+            "0": 1,
+            "2": 1,
+            "3": 5,
+            "4": 5,
+            "5": 4,
+            "6": 16,
+            "7": 20,
+            "8": 22,
+            "9": 20,
+            "10": 23,
+            "11": 46,
+            "12": 46,
+            "13": 40,
+            "14": 44,
+            "15": 43,
+            "16": 58,
+            "17": 62,
+            "18": 58,
+            "19": 57,
+            "20": 61,
+            "21": 51,
+            "22": 51,
+            "23": 38,
+            "24": 27,
+            "25": 37,
+            "26": 33,
+            "27": 27,
+            "28": 21,
+            "29": 19,
+            "30": 13,
+            "31": 13,
+            "32": 7,
+            "33": 4,
+            "34": 4,
+            "35": 7,
+            "36": 4,
+            "37": 2,
+            "38": 3,
+            "39": 2,
+            "42": 2,
+            "44": 2,
+            "45": 1
+          },
+          "reb": {
+            "0": 6,
+            "1": 35,
+            "2": 94,
+            "3": 136,
+            "4": 153,
+            "5": 154,
+            "6": 135,
+            "7": 121,
+            "8": 85,
+            "9": 44,
+            "10": 20,
+            "11": 11,
+            "12": 3,
+            "13": 2,
+            "15": 1
+          },
+          "ast": {
+            "0": 6,
+            "1": 41,
+            "2": 87,
+            "3": 134,
+            "4": 178,
+            "5": 185,
+            "6": 135,
+            "7": 110,
+            "8": 51,
+            "9": 42,
+            "10": 18,
+            "11": 8,
+            "12": 3,
+            "13": 2
+          },
+          "fg3m": {
+            "0": 92,
+            "1": 235,
+            "2": 243,
+            "3": 200,
+            "4": 130,
+            "5": 59,
+            "6": 28,
+            "7": 6,
+            "8": 6,
+            "9": 1
+          }
+        },
+        "player:nba:1642382": {
+          "pts": {
+            "0": 205,
+            "1": 29,
+            "2": 177,
+            "3": 108,
+            "4": 123,
+            "5": 100,
+            "6": 71,
+            "7": 67,
+            "8": 47,
+            "9": 30,
+            "10": 15,
+            "11": 8,
+            "12": 6,
+            "13": 5,
+            "14": 4,
+            "16": 2,
+            "17": 1,
+            "18": 2
+          },
+          "reb": {
+            "0": 122,
+            "1": 227,
+            "2": 246,
+            "3": 180,
+            "4": 97,
+            "5": 65,
+            "6": 33,
+            "7": 18,
+            "8": 8,
+            "9": 3,
+            "10": 1
+          },
+          "ast": {
+            "0": 563,
+            "1": 309,
+            "2": 96,
+            "3": 27,
+            "4": 4,
+            "5": 1
+          },
+          "fg3m": {
+            "0": 647,
+            "1": 289,
+            "2": 57,
+            "3": 6,
+            "4": 1
+          }
+        },
+        "player:nba:1630166": {
+          "pts": {
+            "8": 3,
+            "9": 3,
+            "10": 6,
+            "11": 11,
+            "12": 9,
+            "13": 11,
+            "14": 16,
+            "15": 19,
+            "16": 29,
+            "17": 31,
+            "18": 23,
+            "19": 36,
+            "20": 39,
+            "21": 43,
+            "22": 48,
+            "23": 46,
+            "24": 54,
+            "25": 47,
+            "26": 43,
+            "27": 45,
+            "28": 64,
+            "29": 34,
+            "30": 38,
+            "31": 41,
+            "32": 24,
+            "33": 38,
+            "34": 23,
+            "35": 24,
+            "36": 23,
+            "37": 14,
+            "38": 17,
+            "39": 17,
+            "40": 12,
+            "41": 18,
+            "42": 9,
+            "43": 9,
+            "44": 9,
+            "45": 2,
+            "46": 6,
+            "47": 2,
+            "48": 1,
+            "49": 1,
+            "50": 2,
+            "51": 3,
+            "52": 2,
+            "55": 1,
+            "58": 1,
+            "59": 1,
+            "60": 1,
+            "62": 1
+          },
+          "reb": {
+            "1": 8,
+            "2": 8,
+            "3": 25,
+            "4": 63,
+            "5": 88,
+            "6": 105,
+            "7": 119,
+            "8": 135,
+            "9": 129,
+            "10": 105,
+            "11": 75,
+            "12": 56,
+            "13": 34,
+            "14": 18,
+            "15": 10,
+            "16": 9,
+            "17": 7,
+            "18": 1,
+            "19": 3,
+            "21": 1,
+            "22": 1
+          },
+          "ast": {
+            "0": 8,
+            "1": 47,
+            "2": 84,
+            "3": 152,
+            "4": 173,
+            "5": 174,
+            "6": 147,
+            "7": 96,
+            "8": 58,
+            "9": 40,
+            "10": 10,
+            "11": 7,
+            "12": 3,
+            "13": 1
+          },
+          "fg3m": {
+            "0": 46,
+            "1": 144,
+            "2": 207,
+            "3": 226,
+            "4": 166,
+            "5": 110,
+            "6": 58,
+            "7": 22,
+            "8": 14,
+            "9": 4,
+            "10": 2,
+            "11": 1
+          }
+        },
+        "player:nba:203081": {
+          "pts": {
+            "0": 1000
+          },
+          "reb": {
+            "0": 1000
+          },
+          "ast": {
+            "0": 1000
+          },
+          "fg3m": {
+            "0": 1000
+          }
+        },
+        "player:nba:1629057": {
+          "pts": {
+            "0": 1000
+          },
+          "reb": {
+            "0": 1000
+          },
+          "ast": {
+            "0": 1000
+          },
+          "fg3m": {
+            "0": 1000
+          }
+        },
+        "player:nba:1630695": {
+          "pts": {
+            "0": 178,
+            "1": 31,
+            "2": 180,
+            "3": 98,
+            "4": 105,
+            "5": 109,
+            "6": 65,
+            "7": 64,
+            "8": 48,
+            "9": 32,
+            "10": 31,
+            "11": 20,
+            "12": 12,
+            "13": 9,
+            "14": 4,
+            "15": 2,
+            "16": 6,
+            "17": 1,
+            "18": 2,
+            "19": 1,
+            "20": 1,
+            "24": 1
+          },
+          "reb": {
+            "0": 106,
+            "1": 204,
+            "2": 237,
+            "3": 190,
+            "4": 95,
+            "5": 87,
+            "6": 43,
+            "7": 21,
+            "8": 8,
+            "9": 5,
+            "10": 2,
+            "11": 1,
+            "12": 1
+          },
+          "ast": {
+            "0": 532,
+            "1": 327,
+            "2": 108,
+            "3": 26,
+            "4": 5,
+            "5": 2
+          },
+          "fg3m": {
+            "0": 614,
+            "1": 282,
+            "2": 87,
+            "3": 15,
+            "4": 2
+          }
+        },
+        "player:nba:1643257": {
+          "pts": {
+            "0": 110,
+            "1": 31,
+            "2": 131,
+            "3": 75,
+            "4": 100,
+            "5": 94,
+            "6": 92,
+            "7": 75,
+            "8": 62,
+            "9": 49,
+            "10": 41,
+            "11": 42,
+            "12": 28,
+            "13": 19,
+            "14": 13,
+            "15": 16,
+            "16": 4,
+            "17": 5,
+            "18": 1,
+            "19": 5,
+            "20": 1,
+            "21": 2,
+            "22": 1,
+            "24": 2,
+            "25": 1
+          },
+          "reb": {
+            "0": 154,
+            "1": 265,
+            "2": 226,
+            "3": 153,
+            "4": 116,
+            "5": 44,
+            "6": 25,
+            "7": 11,
+            "8": 4,
+            "9": 1,
+            "10": 1
+          },
+          "ast": {
+            "0": 487,
+            "1": 335,
+            "2": 129,
+            "3": 37,
+            "4": 10,
+            "5": 1,
+            "6": 1
+          },
+          "fg3m": {
+            "0": 516,
+            "1": 323,
+            "2": 120,
+            "3": 35,
+            "4": 3,
+            "5": 2,
+            "6": 1
+          }
+        },
+        "player:nba:1642959": {
+          "pts": {
+            "0": 79,
+            "1": 15,
+            "2": 119,
+            "3": 59,
+            "4": 107,
+            "5": 75,
+            "6": 75,
+            "7": 87,
+            "8": 52,
+            "9": 68,
+            "10": 55,
+            "11": 37,
+            "12": 35,
+            "13": 39,
+            "14": 17,
+            "15": 17,
+            "16": 14,
+            "17": 10,
+            "18": 13,
+            "19": 7,
+            "20": 3,
+            "21": 9,
+            "22": 1,
+            "23": 2,
+            "24": 1,
+            "25": 1,
+            "27": 2,
+            "31": 1
+          },
+          "reb": {
+            "0": 204,
+            "1": 293,
+            "2": 243,
+            "3": 127,
+            "4": 74,
+            "5": 36,
+            "6": 12,
+            "7": 8,
+            "8": 1,
+            "9": 2
+          },
+          "ast": {
+            "0": 343,
+            "1": 329,
+            "2": 193,
+            "3": 81,
+            "4": 39,
+            "5": 13,
+            "6": 1,
+            "7": 1
+          },
+          "fg3m": {
+            "0": 477,
+            "1": 323,
+            "2": 133,
+            "3": 46,
+            "4": 17,
+            "5": 3,
+            "6": 1
+          }
+        },
+        "player:nba:1642846": {
+          "pts": {
+            "2": 2,
+            "3": 3,
+            "4": 9,
+            "5": 9,
+            "6": 16,
+            "7": 25,
+            "8": 25,
+            "9": 41,
+            "10": 50,
+            "11": 52,
+            "12": 58,
+            "13": 56,
+            "14": 64,
+            "15": 68,
+            "16": 73,
+            "17": 53,
+            "18": 54,
+            "19": 61,
+            "20": 50,
+            "21": 28,
+            "22": 31,
+            "23": 35,
+            "24": 27,
+            "25": 30,
+            "26": 18,
+            "27": 20,
+            "28": 7,
+            "29": 11,
+            "30": 3,
+            "31": 3,
+            "32": 6,
+            "33": 3,
+            "35": 3,
+            "36": 3,
+            "38": 2,
+            "41": 1
+          },
+          "reb": {
+            "0": 2,
+            "1": 26,
+            "2": 64,
+            "3": 124,
+            "4": 144,
+            "5": 174,
+            "6": 157,
+            "7": 107,
+            "8": 69,
+            "9": 69,
+            "10": 39,
+            "11": 13,
+            "12": 5,
+            "13": 3,
+            "14": 1,
+            "15": 1,
+            "16": 2
+          },
+          "ast": {
+            "0": 188,
+            "1": 327,
+            "2": 251,
+            "3": 157,
+            "4": 51,
+            "5": 20,
+            "6": 5,
+            "7": 1
+          },
+          "fg3m": {
+            "0": 195,
+            "1": 292,
+            "2": 269,
+            "3": 162,
+            "4": 50,
+            "5": 23,
+            "6": 7,
+            "7": 1,
+            "8": 1
+          }
+        },
+        "player:nba:1641729": {
+          "pts": {
+            "0": 1,
+            "1": 1,
+            "2": 1,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 19,
+            "7": 27,
+            "8": 21,
+            "9": 46,
+            "10": 47,
+            "11": 44,
+            "12": 53,
+            "13": 68,
+            "14": 60,
+            "15": 58,
+            "16": 52,
+            "17": 47,
+            "18": 54,
+            "19": 41,
+            "20": 47,
+            "21": 36,
+            "22": 43,
+            "23": 27,
+            "24": 37,
+            "25": 24,
+            "26": 27,
+            "27": 17,
+            "28": 14,
+            "29": 15,
+            "30": 13,
+            "31": 9,
+            "32": 11,
+            "33": 5,
+            "34": 5,
+            "35": 4,
+            "36": 1,
+            "37": 1,
+            "38": 4,
+            "40": 2
+          },
+          "reb": {
+            "0": 27,
+            "1": 92,
+            "2": 161,
+            "3": 166,
+            "4": 168,
+            "5": 133,
+            "6": 115,
+            "7": 74,
+            "8": 34,
+            "9": 18,
+            "10": 5,
+            "11": 4,
+            "12": 2,
+            "14": 1
+          },
+          "ast": {
+            "0": 145,
+            "1": 243,
+            "2": 254,
+            "3": 199,
+            "4": 90,
+            "5": 44,
+            "6": 18,
+            "7": 5,
+            "8": 1,
+            "9": 1
+          },
+          "fg3m": {
+            "0": 129,
+            "1": 271,
+            "2": 268,
+            "3": 173,
+            "4": 97,
+            "5": 46,
+            "6": 11,
+            "7": 3,
+            "8": 2
+          }
+        },
+        "player:nba:1641718": {
+          "pts": {
+            "5": 1,
+            "6": 3,
+            "7": 3,
+            "8": 2,
+            "9": 5,
+            "10": 4,
+            "11": 16,
+            "12": 13,
+            "13": 13,
+            "14": 23,
+            "15": 28,
+            "16": 33,
+            "17": 40,
+            "18": 30,
+            "19": 45,
+            "20": 55,
+            "21": 43,
+            "22": 53,
+            "23": 66,
+            "24": 41,
+            "25": 59,
+            "26": 40,
+            "27": 48,
+            "28": 45,
+            "29": 30,
+            "30": 57,
+            "31": 30,
+            "32": 29,
+            "33": 15,
+            "34": 26,
+            "35": 19,
+            "36": 13,
+            "37": 13,
+            "38": 18,
+            "39": 12,
+            "40": 8,
+            "41": 5,
+            "42": 6,
+            "43": 1,
+            "44": 1,
+            "45": 2,
+            "47": 1,
+            "48": 2,
+            "49": 1,
+            "51": 1,
+            "57": 1
+          },
+          "reb": {
+            "0": 26,
+            "1": 80,
+            "2": 155,
+            "3": 202,
+            "4": 196,
+            "5": 140,
+            "6": 100,
+            "7": 59,
+            "8": 21,
+            "9": 10,
+            "10": 4,
+            "11": 5,
+            "12": 1,
+            "13": 1
+          },
+          "ast": {
+            "0": 13,
+            "1": 52,
+            "2": 120,
+            "3": 163,
+            "4": 186,
+            "5": 191,
+            "6": 126,
+            "7": 76,
+            "8": 42,
+            "9": 22,
+            "10": 5,
+            "11": 2,
+            "12": 2
+          },
+          "fg3m": {
+            "0": 68,
+            "1": 176,
+            "2": 243,
+            "3": 230,
+            "4": 125,
+            "5": 94,
+            "6": 40,
+            "7": 14,
+            "8": 5,
+            "9": 5
+          }
+        },
+        "player:nba:1629006": {
+          "pts": {
+            "0": 76,
+            "1": 23,
+            "2": 120,
+            "3": 92,
+            "4": 120,
+            "5": 93,
+            "6": 90,
+            "7": 100,
+            "8": 77,
+            "9": 57,
+            "10": 35,
+            "11": 28,
+            "12": 21,
+            "13": 24,
+            "14": 12,
+            "15": 11,
+            "16": 10,
+            "17": 5,
+            "18": 2,
+            "20": 1,
+            "22": 2,
+            "23": 1
+          },
+          "reb": {
+            "0": 96,
+            "1": 198,
+            "2": 239,
+            "3": 210,
+            "4": 110,
+            "5": 82,
+            "6": 35,
+            "7": 18,
+            "8": 8,
+            "9": 2,
+            "10": 2
+          },
+          "ast": {
+            "0": 417,
+            "1": 323,
+            "2": 185,
+            "3": 56,
+            "4": 16,
+            "5": 3
+          },
+          "fg3m": {
+            "0": 500,
+            "1": 361,
+            "2": 110,
+            "3": 19,
+            "4": 8,
+            "5": 2
+          }
+        },
+        "player:nba:1629004": {
+          "pts": {
+            "0": 1000
+          },
+          "reb": {
+            "0": 1000
+          },
+          "ast": {
+            "0": 1000
+          },
+          "fg3m": {
+            "0": 1000
+          }
+        },
+        "player:nba:1629637": {
+          "pts": {
+            "0": 19,
+            "1": 6,
+            "2": 52,
+            "3": 43,
+            "4": 66,
+            "5": 64,
+            "6": 71,
+            "7": 88,
+            "8": 72,
+            "9": 80,
+            "10": 67,
+            "11": 66,
+            "12": 59,
+            "13": 51,
+            "14": 44,
+            "15": 31,
+            "16": 25,
+            "17": 26,
+            "18": 13,
+            "19": 13,
+            "20": 13,
+            "21": 9,
+            "22": 8,
+            "23": 2,
+            "24": 4,
+            "25": 3,
+            "26": 2,
+            "28": 1,
+            "31": 1,
+            "32": 1
+          },
+          "reb": {
+            "0": 3,
+            "1": 23,
+            "2": 38,
+            "3": 79,
+            "4": 130,
+            "5": 149,
+            "6": 139,
+            "7": 127,
+            "8": 110,
+            "9": 70,
+            "10": 50,
+            "11": 43,
+            "12": 18,
+            "13": 10,
+            "14": 4,
+            "15": 3,
+            "16": 2,
+            "17": 1,
+            "19": 1
+          },
+          "ast": {
+            "0": 262,
+            "1": 343,
+            "2": 216,
+            "3": 112,
+            "4": 50,
+            "5": 14,
+            "7": 3
+          },
+          "fg3m": {
+            "0": 385,
+            "1": 345,
+            "2": 178,
+            "3": 73,
+            "4": 14,
+            "5": 3,
+            "6": 2
+          }
+        },
+        "player:nba:1628964": {
+          "pts": {
+            "0": 32,
+            "1": 12,
+            "2": 73,
+            "3": 42,
+            "4": 70,
+            "5": 64,
+            "6": 83,
+            "7": 81,
+            "8": 80,
+            "9": 75,
+            "10": 62,
+            "11": 55,
+            "12": 48,
+            "13": 54,
+            "14": 33,
+            "15": 37,
+            "16": 28,
+            "17": 16,
+            "18": 12,
+            "19": 11,
+            "20": 6,
+            "21": 8,
+            "22": 5,
+            "23": 3,
+            "24": 1,
+            "25": 2,
+            "26": 2,
+            "27": 3,
+            "28": 1,
+            "33": 1
+          },
+          "reb": {
+            "0": 3,
+            "1": 18,
+            "2": 41,
+            "3": 61,
+            "4": 99,
+            "5": 124,
+            "6": 124,
+            "7": 120,
+            "8": 103,
+            "9": 93,
+            "10": 56,
+            "11": 54,
+            "12": 35,
+            "13": 28,
+            "14": 12,
+            "15": 9,
+            "16": 8,
+            "17": 4,
+            "18": 5,
+            "19": 1,
+            "20": 1,
+            "21": 1
+          },
+          "ast": {
+            "0": 331,
+            "1": 369,
+            "2": 183,
+            "3": 79,
+            "4": 24,
+            "5": 9,
+            "6": 4,
+            "8": 1
+          },
+          "fg3m": {
+            "0": 419,
+            "1": 330,
+            "2": 161,
+            "3": 58,
+            "4": 22,
+            "5": 10
+          }
+        },
+        "player:nba:1642268": {
+          "pts": {
+            "0": 38,
+            "1": 16,
+            "2": 64,
+            "3": 51,
+            "4": 90,
+            "5": 95,
+            "6": 90,
+            "7": 84,
+            "8": 81,
+            "9": 78,
+            "10": 63,
+            "11": 64,
+            "12": 47,
+            "13": 30,
+            "14": 23,
+            "15": 21,
+            "16": 19,
+            "17": 12,
+            "18": 13,
+            "19": 9,
+            "20": 3,
+            "21": 1,
+            "22": 2,
+            "23": 2,
+            "24": 2,
+            "25": 2
+          },
+          "reb": {
+            "0": 135,
+            "1": 245,
+            "2": 258,
+            "3": 165,
+            "4": 102,
+            "5": 56,
+            "6": 27,
+            "7": 9,
+            "8": 2,
+            "9": 1
+          },
+          "ast": {
+            "0": 54,
+            "1": 155,
+            "2": 187,
+            "3": 216,
+            "4": 169,
+            "5": 102,
+            "6": 64,
+            "7": 28,
+            "8": 14,
+            "9": 5,
+            "10": 6
+          },
+          "fg3m": {
+            "0": 457,
+            "1": 345,
+            "2": 142,
+            "3": 42,
+            "4": 10,
+            "5": 3,
+            "6": 1
+          }
+        },
+        "player:nba:1642271": {
+          "pts": {
+            "0": 61,
+            "1": 17,
+            "2": 94,
+            "3": 51,
+            "4": 86,
+            "5": 80,
+            "6": 88,
+            "7": 82,
+            "8": 71,
+            "9": 59,
+            "10": 50,
+            "11": 49,
+            "12": 47,
+            "13": 44,
+            "14": 31,
+            "15": 18,
+            "16": 21,
+            "17": 11,
+            "18": 8,
+            "19": 8,
+            "20": 4,
+            "21": 5,
+            "22": 8,
+            "23": 2,
+            "24": 1,
+            "25": 1,
+            "26": 1,
+            "28": 1,
+            "30": 1
+          },
+          "reb": {
+            "0": 33,
+            "1": 79,
+            "2": 141,
+            "3": 155,
+            "4": 169,
+            "5": 128,
+            "6": 79,
+            "7": 94,
+            "8": 48,
+            "9": 31,
+            "10": 15,
+            "11": 17,
+            "12": 6,
+            "13": 1,
+            "15": 2,
+            "17": 2
+          },
+          "ast": {
+            "0": 235,
+            "1": 319,
+            "2": 235,
+            "3": 130,
+            "4": 57,
+            "5": 12,
+            "6": 8,
+            "7": 4
+          },
+          "fg3m": {
+            "0": 499,
+            "1": 312,
+            "2": 137,
+            "3": 41,
+            "4": 10,
+            "5": 1
+          }
+        },
+        "player:nba:1628374": {
+          "pts": {
+            "0": 1000
+          },
+          "reb": {
+            "0": 1000
+          },
+          "ast": {
+            "0": 1000
+          },
+          "fg3m": {
+            "0": 1000
+          }
+        },
+        "player:nba:1628991": {
+          "pts": {
+            "0": 1000
+          },
+          "reb": {
+            "0": 1000
+          },
+          "ast": {
+            "0": 1000
+          },
+          "fg3m": {
+            "0": 1000
+          }
+        },
+        "player:nba:203994": {
+          "pts": {
+            "0": 1,
+            "1": 2,
+            "2": 13,
+            "3": 10,
+            "4": 24,
+            "5": 32,
+            "6": 51,
+            "7": 55,
+            "8": 71,
+            "9": 78,
+            "10": 81,
+            "11": 67,
+            "12": 79,
+            "13": 53,
+            "14": 55,
+            "15": 56,
+            "16": 58,
+            "17": 39,
+            "18": 34,
+            "19": 28,
+            "20": 23,
+            "21": 19,
+            "22": 13,
+            "23": 18,
+            "24": 10,
+            "25": 4,
+            "26": 3,
+            "27": 7,
+            "28": 7,
+            "29": 7,
+            "30": 1,
+            "32": 1
+          },
+          "reb": {
+            "2": 3,
+            "3": 16,
+            "4": 15,
+            "5": 32,
+            "6": 62,
+            "7": 88,
+            "8": 113,
+            "9": 105,
+            "10": 106,
+            "11": 108,
+            "12": 95,
+            "13": 71,
+            "14": 50,
+            "15": 45,
+            "16": 29,
+            "17": 20,
+            "18": 12,
+            "19": 12,
+            "20": 7,
+            "21": 3,
+            "22": 3,
+            "23": 3,
+            "24": 1,
+            "26": 1
+          },
+          "ast": {
+            "0": 8,
+            "1": 43,
+            "2": 116,
+            "3": 167,
+            "4": 167,
+            "5": 179,
+            "6": 140,
+            "7": 79,
+            "8": 45,
+            "9": 34,
+            "10": 11,
+            "11": 6,
+            "12": 1,
+            "13": 3,
+            "18": 1
+          },
+          "fg3m": {
+            "0": 240,
+            "1": 306,
+            "2": 262,
+            "3": 126,
+            "4": 41,
+            "5": 19,
+            "6": 6
+          }
+        }
+      },
+      "calibration_status": "uncalibrated",
+      "source": "same_correlated_possession_draws",
+      "settlement_scope": "full_game_including_overtime"
+    }
+  },
+  "quality_flags": [
+    "historical_corrected_archive_not_proof_of_original_asof",
+    "lineups_unconfirmed",
+    "espn_source_observed_at_2026-12-03T21:23:30Z",
+    "espn_unresolved_injury_ids_3",
+    "espn_source_observed_at_2026-12-03T21:23:30Z",
+    "espn_unresolved_injury_ids_3",
+    "UNVALIDATED_RESEARCH_MODEL",
+    "recent_participants_not_confirmed_lineup",
+    "unconfirmed_lineup_status_scenarios_needed"
+  ],
+  "conditional_out_scenarios": [],
+  "availability_reports": [
+    {
+      "player_id": "player:nba:1628374",
+      "team_id": "team:nba:1610612762",
+      "normalized_status": "out",
+      "provider_status": "Out",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1628964",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1628991",
+      "team_id": "team:nba:1610612762",
+      "normalized_status": "out",
+      "provider_status": "Out",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1629004",
+      "team_id": "team:nba:1610612762",
+      "normalized_status": "out",
+      "provider_status": "Out",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1629006",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1629057",
+      "team_id": "team:nba:1610612757",
+      "normalized_status": "out",
+      "provider_status": "Out",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1629630",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1629637",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1630166",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1630560",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1630695",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1630703",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1631101",
+      "team_id": "team:nba:1610612757",
+      "normalized_status": "out",
+      "provider_status": "Out",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1631127",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1631321",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1641718",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1641723",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1641729",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1641739",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1641809",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642268",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642270",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642271",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642382",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642846",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642910",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1642959",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:1643257",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:201950",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:203081",
+      "team_id": "team:nba:1610612757",
+      "normalized_status": "out",
+      "provider_status": "Out",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    },
+    {
+      "player_id": "player:nba:203994",
+      "team_id": null,
+      "normalized_status": "unknown",
+      "provider_status": "not_listed_in_injury_feed",
+      "report_utc": "2026-12-03T21:23:30Z",
+      "source_id": "espn_unofficial_shared_feed"
+    }
+  ],
+  "confirmed_starting_lineups": false,
+  "betting_recommendation": false
+}
