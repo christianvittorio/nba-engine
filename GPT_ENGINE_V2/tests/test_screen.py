@@ -14,3 +14,7 @@ def test_strict_gates():
     assert classify((14,20),(7,10),(7,10),10,None,**args)[0]=='CONDITIONAL'
     assert classify((14,20),(6,10),(7,10),10,1.5,**args)[0]=='REJECTED'
     assert classify((14,20),(7,10),(7,10),10,1.49,**args)[0]=='REJECTED'
+
+
+def test_unavailable_rejected():
+    assert classify((14,20),(7,10),(7,10),10,1.5,exact_position=True,confirmed=False,fresh=True,stale=False,unavailable=True)[0]=='REJECTED'

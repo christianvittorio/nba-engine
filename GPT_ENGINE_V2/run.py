@@ -110,9 +110,17 @@ def market_lines(g,quotes,doc,now):
 
 def grade(con,day):
     errors=[]; brier=[]; wins=0
+    frozen={}
     for p in (PROJECT/'Forecasts').glob('*/*.json'):
         try:
-            d=json.loads(p.read_text())
+            doc=json.loads(p.read_text())
+            gid=doc['game_id']
+            if utc(doc['cutoff_utc'])>=utc(doc['tip_utc']): continue
+            if gid not in frozen or utc(doc['cutoff_utc'])<utc(frozen[gid]['cutoff_utc']):
+                frozen[gid]=doc
+        except (ValueError,KeyError,TypeError): continue
+    for d in frozen.values():
+        try:
             tip=utc(d['tip_utc'])
             age=(datetime.fromisoformat(day).date()-tip.astimezone(MANILA).date()).days
             if not 1<=age<=7 or utc(d['cutoff_utc'])>=tip: continue
@@ -186,11 +194,11 @@ def build(args):
         ml,count=market_lines(g,quotes,doc,now)
         money.extend(['## '+label,ml])
         market_coverage+=bool(count)
-        if any(q['game_id']==gid and q['market_type']=='player_prop' for q in quotes): prop_quote_games+=1
         try: rows,coverage=screen(con,g,quotes,doc,now)
         except Exception as ex:
             rows=[];coverage={};failures.append('Prop screen '+label+': '+type(ex).__name__)
         all_rows+=rows
+        if any(x.get('quote_time') and now-utc(x['quote_time'])<=timedelta(minutes=90) and 'stale quote' not in x['reasons'] for x in rows): prop_quote_games+=1
         props.extend(['## '+label,'DVP coverage: '+json.dumps(coverage,sort_keys=True),markdown_table(rows) if rows else 'No evaluable player records; not evidence of zero qualifying props.'])
         if not rows: failures.append('No evaluable player history for '+label)
     niche=['# Niche research — '+day+' PHT']
@@ -212,8 +220,12 @@ def build(args):
     review.append('Experimental work: isolate pace and efficiency bias, test minutes/rotation shifts and compare against both baselines on matching game IDs with point-in-time cutoffs. No automatic promotion without forward validation.')
     if market_coverage!=len(games): failures.append(f'Current two-way moneyline coverage {market_coverage}/{len(games)}')
     if prop_quote_games!=len(games): failures.append(f'Player quote coverage {prop_quote_games}/{len(games)}')
-    # Official injury and exact-position inputs are not implemented in the inherited warehouse.
-    failures.append('Official injury/confirmed lineup and granular five-position DvP source coverage not established')
+    official_coverage=sum(any(a.get('source_id') in ('nba_official_injury_report','official_nba_injury_report') and a.get('report_utc') and now-utc(a['report_utc'])<=timedelta(hours=12) for a in d.get('availability_reports',[])) for d in docs.values())
+    if official_coverage!=len(games): failures.append(f'Official injury source coverage {official_coverage}/{len(games)}')
+    # Confirmed lineups need not exist two hours before tip. Keep individual
+    # rows conditional; never treat projected starters as confirmed.
+    if not all_rows or not any(x.get('position') in ('PG','SG','SF','PF') for x in all_rows):
+        failures.append('Granular five-position DvP source coverage not established')
     if now_utc()>=min(tips): failures.append('Build ended after first tip; cannot issue a pregame package')
     status='INCOMPLETE_RESEARCH' if failures else 'COMPLETE'
     head=f'# GPT_ENGINE_V2 — {day} PHT\nIssued {now_utc().astimezone(MANILA).isoformat()}; first tip {min(tips).astimezone(MANILA).isoformat()}; {status}.\nSource commit: {os.getenv("GITHUB_SHA","local")}. All simulations uncalibrated.\n'

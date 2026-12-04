@@ -14,9 +14,11 @@ def hits(values, line, side):
 def meets(pair):
     return pair[1] > 0 and 10 * pair[0] >= 7 * pair[1]
 
-def classify(season, recent, split, rank, odds, *, exact_position, confirmed, fresh, stale):
+def classify(season, recent, split, rank, odds, *, exact_position, confirmed, fresh, stale, unavailable=False, identity_known=True):
     failures=[]
     missing=[]
+    if unavailable: failures.append('player listed out or doubtful')
+    if not identity_known: missing.append('canonical player name missing')
     if not meets(season): failures.append('season below 70%')
     if recent[1] < 10: missing.append('fewer than ten appearances')
     elif not meets(recent): failures.append('last ten below 70%')
@@ -58,7 +60,8 @@ def screen(con, game, quotes, doc, now):
         if key not in current or q['retrieved_at_utc']>current[key]['retrieved_at_utc']: current[key]=q
     rows=[]
     for pid,(tid,rs) in relevant.items():
-        player=rs[-1]['player']; position=pos.get((pid,tid))
+        identity_known=bool(rs[-1]['player'].strip())
+        player=rs[-1]['player'] if identity_known else pid; position=pos.get((pid,tid))
         opp=game['home_team_id'] if tid==game['away_team_id'] else game['away_team_id']
         stale=bool(con.execute("SELECT 1 FROM games WHERE season=? AND game_date_eastern<? AND status IN ('scheduled','unknown','in_progress') AND tip_utc<=? AND (home_team_id=? OR away_team_id=?) LIMIT 1",(season,day,(now-timedelta(hours=4)).isoformat().replace('+00:00','Z'),tid,tid)).fetchone())
         for stat in ('pts','ast','reb','fg3m'):
@@ -88,6 +91,6 @@ def screen(con, game, quotes, doc, now):
                 projected=(doc or {}).get('result',{}).get('player_statistics',{}).get(pid,{})
                 confirmed=bool((doc or {}).get('confirmed_starting_lineups') is True and availability.get('normalized_status') in ('available','active','probable'))
                 fresh=bool(q and now-utc(q['retrieved_at_utc'])<=timedelta(minutes=90) and now-utc(q['observed_at_utc'])<=timedelta(minutes=90))
-                status,reasons=classify(se,re,sp,r,q['decimal_odds'] if q else None,exact_position=position=='C',confirmed=confirmed,fresh=fresh,stale=stale)
+                status,reasons=classify(se,re,sp,r,q['decimal_odds'] if q else None,exact_position=position in ('PG','SG','SF','PF','C'),confirmed=confirmed,fresh=fresh,stale=stale,unavailable=availability.get('normalized_status') in ('out','doubtful'),identity_known=identity_known)
                 rows.append(dict(game_id=game['game_id'],player=player,stat=stat,side=side,line=line,position=position,season=se,last10=re,dvp=sp,rank=r,book=book,odds=q['decimal_odds'] if q else None,quote_time=q.get('retrieved_at_utc') if q else None,minutes=projected.get('minutes',{}).get('mean'),availability=availability.get('normalized_status','unknown'),status=status,reasons=reasons))
     return rows,coverage
