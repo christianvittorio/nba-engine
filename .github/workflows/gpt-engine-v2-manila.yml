@@ -11,6 +11,7 @@ on:
       - '.github/workflows/gpt-engine-v2-manila.yml'
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: gpt-engine-v2-manila
   cancel-in-progress: false
@@ -27,6 +28,31 @@ jobs:
           cache-dependency-path: gpt_engine/v2/requirements-test.txt
       - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
       - run: python -m pytest -q GPT_ENGINE_V2/tests
+      - name: Check one-time recovery of first actual run
+        id: recover
+        if: github.event_name == 'push'
+        run: |
+          if [ ! -f GPT_ENGINE_V2/Manifests/2026-12/2026-12-05-incomplete.json ]; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download already-generated Dec 5 pretip research artifact
+        if: steps.recover.outputs.needed == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: gpt-engine-v2-2026-12-05-47450019527
+          run-id: 47450019527
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/gpt-v2-recovered
+      - name: Archive first-run actual files without claiming completion
+        if: steps.recover.outputs.needed == 'true'
+        run: |
+          python -m GPT_ENGINE_V2.archive --source /tmp/gpt-v2-recovered
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f GPT_ENGINE_V2/Library GPT_ENGINE_V2/Forecasts GPT_ENGINE_V2/Manifests GPT_ENGINE_V2/References
+          git diff --cached --quiet || git commit -m "GPT_ENGINE_V2: archive first actual pretip research"
+          git pull --rebase
+          git push
       - id: gate
         run: python -m GPT_ENGINE_V2.run gate
       - name: Ingest independently sourced NBA warehouse
@@ -59,14 +85,19 @@ jobs:
           path: /tmp/gpt-v2-package/
           if-no-files-found: warn
           retention-days: 30
-      - name: Publish complete immutable package
-        if: success() && steps.package.outcome == 'success'
+      - name: Archive verified six-file research attempt even when evidence is incomplete
+        if: always() && steps.gate.outputs.eligible == 'true'
         run: |
-          cp -r /tmp/gpt-v2-package/. GPT_ENGINE_V2/
-          git add -f GPT_ENGINE_V2/Library GPT_ENGINE_V2/Forecasts GPT_ENGINE_V2/Manifests
+          if [ ! -d /tmp/gpt-v2-package/Manifests ]; then
+            echo "No six-file package available to archive"
+            exit 0
+          fi
+          python -m GPT_ENGINE_V2.archive --source /tmp/gpt-v2-package
           git config user.name gpt-engine-v2-bot
           git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f GPT_ENGINE_V2/Library GPT_ENGINE_V2/Forecasts GPT_ENGINE_V2/Manifests
+          if [ -d GPT_ENGINE_V2/References ]; then git add -f GPT_ENGINE_V2/References; fi
           git diff --cached --quiet && exit 0
-          git commit -m "GPT_ENGINE_V2: verified Manila daily package"
+          git commit -m "GPT_ENGINE_V2: archive Manila daily research package"
           git pull --rebase
           git push
