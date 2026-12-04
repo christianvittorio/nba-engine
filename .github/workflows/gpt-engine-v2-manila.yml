@@ -1,0 +1,72 @@
+name: GPT_ENGINE_V2 Manila daily
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/*.py'
+      - 'GPT_ENGINE_V2/tests/**'
+      - '.github/workflows/gpt-engine-v2-manila.yml'
+permissions:
+  contents: write
+concurrency:
+  group: gpt-engine-v2-manila
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: gpt_engine/v2/requirements-test.txt
+      - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
+      - run: python -m pytest -q GPT_ENGINE_V2/tests
+      - id: gate
+        run: python -m GPT_ENGINE_V2.run gate
+      - name: Ingest independently sourced NBA warehouse
+        if: steps.gate.outputs.eligible == 'true'
+        run: |
+          SEASON=$(TZ=Asia/Manila date +%Y)
+          MONTH=$(TZ=Asia/Manila date +%m)
+          if [ "$((10#$MONTH))" -ge 7 ]; then SEASON=$((SEASON+1)); fi
+          python -m gpt_engine.v2.ingest --seasons $((SEASON-3)) $((SEASON-2)) $((SEASON-1)) "$SEASON" --output /tmp/gpt-v2-manila.sqlite
+      - name: Capture current named-book market data
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          GPT_V2_PROP_QUOTES_JSONL: ${{ secrets.GPT_V2_PROP_QUOTES_JSONL }}
+        run: |
+          python -m gpt_engine.v2.public_espn_odds --nba-db /tmp/gpt-v2-manila.sqlite --ledger /tmp/gpt-v2-manila-odds.jsonl --report /tmp/gpt-v2-manila-odds-audit.json
+          if [ -n "$GPT_V2_PROP_QUOTES_JSONL" ]; then
+            printf '%s\n' "$GPT_V2_PROP_QUOTES_JSONL" >> /tmp/gpt-v2-manila-odds.jsonl
+          fi
+      - name: Run independent pretip simulation and six-report package
+        id: package
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          GPT_V2_ODDS_REDISTRIBUTION_ALLOWED: ${{ vars.GPT_V2_ODDS_REDISTRIBUTION_ALLOWED }}
+        run: python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package
+      - name: Preserve incomplete attempts separately from completed report archive
+        if: always() && steps.gate.outputs.eligible == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gpt-engine-v2-${{ steps.gate.outputs.date }}-${{ github.run_id }}
+          path: /tmp/gpt-v2-package/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Publish complete immutable package
+        if: success() && steps.package.outcome == 'success'
+        run: |
+          cp -r /tmp/gpt-v2-package/. GPT_ENGINE_V2/
+          git add -f GPT_ENGINE_V2/Library GPT_ENGINE_V2/Forecasts GPT_ENGINE_V2/Manifests
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: verified Manila daily package"
+          git pull --rebase
+          git push

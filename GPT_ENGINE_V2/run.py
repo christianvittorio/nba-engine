@@ -1,0 +1,241 @@
+"""Manila-day runner. Legacy engines are read-only dependencies, not destinations."""
+import argparse
+import json
+import os
+import sqlite3
+import subprocess
+import sys
+from collections import defaultdict
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+from gpt_engine.v2.contracts import iso, utc
+from gpt_engine.v2.market_value import _validate_quote
+from GPT_ENGINE_V2.screen import screen
+
+ROOT=Path(__file__).resolve().parents[1]
+PROJECT=ROOT/'GPT_ENGINE_V2'
+MANILA=ZoneInfo('Asia/Manila')
+CATEGORIES={'Pregame':'pregame','Player-Props':'player-props','Moneyline':'moneyline','Parlays':'parlays','Niche':'niche','Model-Reviews':'model-review'}
+LEGACY=ROOT/'gpt_engine/v2/artifacts/reports'
+
+def now_utc():
+    return datetime.now(timezone.utc)
+
+def window(tips, now):
+    if not tips: return 'NO_GAMES'
+    first=min(tips)
+    if now>=first: return 'AFTER_FIRST_TIP'
+    if now<first-timedelta(hours=2): return 'TOO_EARLY'
+    return 'ELIGIBLE'
+
+def report_name(category,day):
+    return ('nba-gpt-v2-' if category=='Pregame' else '')+day+'-'+CATEGORIES[category]+'.md'
+
+def complete(day):
+    marker=PROJECT/'Manifests'/day[:7]/(day+'.json')
+    if not marker.is_file(): return False
+    try:
+        obj=json.loads(marker.read_text())
+        return obj.get('complete') is True and all((PROJECT/'Library'/c/day[:7]/report_name(c,day)).stat().st_size>0 for c in CATEGORIES)
+    except (ValueError,OSError): return False
+
+def gate():
+    from gpt_engine.v2.ingest import source_schedule
+    import pandas as pd
+    now=now_utc(); local=now.astimezone(MANILA); day=local.date().isoformat()
+    season=local.year+(local.month>=7)
+    sched=source_schedule(season)
+    tips=[]
+    for row in sched.itertuples(index=False):
+        if pd.isna(row.home_team_id) or pd.isna(row.away_team_id): continue
+        if pd.isna(row.start_time):
+            if str(row.game_date)[:10] in ((local.date()-timedelta(days=1)).isoformat(),day):
+                raise ValueError('Named game missing official start time')
+            continue
+        t=utc(iso(row.start_time))
+        if t.astimezone(MANILA).date()==local.date(): tips.append(t)
+    state='ALREADY_COMPLETE' if complete(day) else window(tips,now)
+    result={'date':day,'state':state,'game_count':len(tips),'first_tip':iso(min(tips)) if tips else None,'checked_at':iso(now)}
+    print(json.dumps(result))
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
+            f.write('eligible='+str(state=='ELIGIBLE').lower()+'\n')
+            f.write('date='+day+'\n')
+    return result
+
+def read_quotes(path):
+    out=[]
+    if path and path.is_file():
+        for line in path.read_text(encoding='utf-8').splitlines():
+            if line.strip():
+                try: out.append(_validate_quote(json.loads(line)))
+                except (ValueError,KeyError,TypeError): pass
+    return out
+
+def pct(pair):
+    return f'{pair[0]}/{pair[1]} ({pair[0]/pair[1]:.1%})' if pair[1] else '0/0 (N/A)'
+
+def markdown_table(rows):
+    h=['Player','Stat / line','Season','Last 10','Top-10 split','Opp rank','Pos','Odds','Book / quote UTC','Minutes','Availability','Status / reason']
+    lines=['| '+' | '.join(h)+' |','|'+'|'.join(['---']*len(h))+'|']
+    permitted=os.getenv('GPT_V2_ODDS_REDISTRIBUTION_ALLOWED')=='true'
+    for x in rows:
+        price=('not quoted' if x['odds'] is None else f"{x['odds']:.2f}" if permitted else '>=1.50' if x['odds']>=1.50 else '<1.50')
+        fields=[x['player'],f"{x['stat']} {x['side']} {x['line']:g}",pct(x['season']),pct(x['last10']),pct(x['dvp']),str(x['rank'] or 'N/A'),x['position'] or 'unknown',price,(x['book'] or 'none')+' / '+str(x['quote_time'] or 'N/A'),f"{x['minutes']:.1f}" if x['minutes'] is not None else 'N/A',x['availability'],x['status']+' — '+('; '.join(x['reasons']) or 'all historical gates met; not calibrated')]
+        lines.append('| '+' | '.join(str(v).replace('|','/') for v in fields)+' |')
+    return '\n'.join(lines)
+
+def market_lines(g,quotes,doc,now):
+    groups=defaultdict(dict)
+    for q in quotes:
+        if q['game_id']!=g['game_id'] or q['market_type']!='moneyline' or utc(q['tip_utc'])!=utc(g['tip_utc']): continue
+        r=q.get('retrieved_at_utc')
+        if not r or not utc(r)<=now or now-utc(r)>timedelta(minutes=90) or now-utc(q['observed_at_utc'])>timedelta(minutes=90): continue
+        groups[(q['book'],q['observed_at_utc'],r)][q['selection']]=q
+    lines=[]; count=0
+    permitted=os.getenv('GPT_V2_ODDS_REDISTRIBUTION_ALLOWED')=='true'
+    for (book,stamp,retrieved),pair in sorted(groups.items()):
+        if set(pair)!={'home','away'}: continue
+        a,h=pair['away']['decimal_odds'],pair['home']['decimal_odds']
+        p=(1/a)/(1/a+1/h); count+=1
+        prices=f'{a:.3f} / {h:.3f}' if permitted else 'withheld (redistribution permission not established)'
+        compare='not compared: no matching model cutoff'
+        if doc and utc(retrieved)<=utc(doc['cutoff_utc']) and utc(doc['cutoff_utc'])-utc(retrieved)<=timedelta(minutes=30):
+            compare=f"raw uncalibrated home model minus no-vig market: {doc['result']['home_win_probability']-(1-p):+.1%}"
+        lines.append(f'- {book}; odds away/home: {prices}; no-vig away/home {p:.1%}/{1-p:.1%}; source {stamp}; retrieved {retrieved}; {compare}.')
+    if not lines: lines=['- No verified current two-way moneyline pair; no market probability or edge inferred.']
+    return '\n'.join(lines),count
+
+def grade(con,day):
+    errors=[]; brier=[]; wins=0
+    for p in (PROJECT/'Forecasts').glob('*/*.json'):
+        try:
+            d=json.loads(p.read_text())
+            tip=utc(d['tip_utc'])
+            age=(datetime.fromisoformat(day).date()-tip.astimezone(MANILA).date()).days
+            if not 1<=age<=7 or utc(d['cutoff_utc'])>=tip: continue
+            rows=con.execute("SELECT s.team_id,s.stats_json FROM team_game_stats s JOIN games g USING(game_id) WHERE g.game_id=? AND g.status='final' AND s.source_id='nba_stats_archive'",(d['game_id'],)).fetchall()
+            scores={r[0]:json.loads(r[1]).get('pts') for r in rows}
+            h,a=scores.get(d['home_team_id']),scores.get(d['away_team_id'])
+            if h is None or a is None or h==a: continue
+            result=d['result']; probability=result['home_win_probability']; outcome=int(h>a)
+            brier.append((probability-outcome)**2)
+            errors.append(abs(result['expected_home_score']+result['expected_away_score']-h-a))
+            wins+=int((probability>=.5)==bool(outcome))
+        except (KeyError,ValueError,TypeError): continue
+    n=len(errors)
+    return f'New project: {n} independently graded prior-week games. '+(f'Winner accuracy {wins}/{n}; Brier {sum(brier)/n:.4f}; total MAE {sum(errors)/n:.2f}.' if n else 'No eligible new-project forecasts settled; Brier and MAE unavailable.')
+
+def build(args):
+    from gpt_engine.v2 import research
+    from gpt_engine.v2.niche_streaks import render_daily_niches, missing_prior_finals
+    from gpt_engine.v2.feature_ablation import load_teams
+    from gpt_engine.v2.situational_streaks import add_finished_game_context, season_from_eastern_date
+    start=now_utc(); day=start.astimezone(MANILA).date().isoformat()
+    if complete(day): return 0
+    output=args.output; output.mkdir(parents=True,exist_ok=True)
+    con=sqlite3.connect(args.db); con.row_factory=sqlite3.Row
+    games=[dict(x) for x in con.execute("SELECT * FROM games WHERE tip_utc IS NOT NULL AND status NOT IN ('postponed','cancelled') ORDER BY tip_utc,game_id") if utc(x['tip_utc']).astimezone(MANILA).date().isoformat()==day]
+    tips=[utc(g['tip_utc']) for g in games]
+    if window(tips,start)!='ELIGIBLE':
+        print('No eligible full-slate build at actual start; no late pregame generated.')
+        return 2
+    names=dict(con.execute('SELECT team_id,current_name FROM teams').fetchall())
+    labels={g['game_id']:f"{names[g['away_team_id']]} @ {names[g['home_team_id']]}" for g in games}
+    dates=sorted({g['game_date_eastern'] for g in games})
+    forecasts=output/'Forecasts'/day[:7]; forecasts.mkdir(parents=True,exist_ok=True)
+    # Redirect all writes from the legacy simulator to this isolated staging folder.
+    research.REPORTS=forecasts
+    failures=[]
+    for et in dates:
+        try:
+            research.run_day(str(args.db),et,n=args.simulations,only_game_ids={g['game_id'] for g in games if g['game_date_eastern']==et})
+        except Exception as ex: failures.append('Simulator '+et+': '+type(ex).__name__)
+    docs={}
+    for p in forecasts.glob('*.json'):
+        d=json.loads(p.read_text(encoding='utf-8'))
+        if d['game_id'] in labels and utc(d['cutoff_utc'])<utc(d['tip_utc']): docs[d['game_id']]=d
+    now=now_utc()
+    quotes=read_quotes(args.odds)
+    props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores, broad published G/F/C labels; not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
+    money=['# Moneyline research — '+day+' PHT']
+    slate=['| Game / PHT tip | Score (away/home) | Win probability (away/home) | Cutoff UTC / simulations |','|---|---|---|---|']
+    breakdown=[]; market_coverage=0; prop_quote_games=0
+    all_rows=[]
+    for g in games:
+        gid=g['game_id']; label=labels[gid]; doc=docs.get(gid); tip=utc(g['tip_utc']).astimezone(MANILA)
+        if doc:
+            r=doc['result']
+            slate.append(f"| {label} / {tip:%H:%M} | {r['expected_away_score']:.1f} / {r['expected_home_score']:.1f} | {r['away_win_probability']:.1%} / {r['home_win_probability']:.1%} | {doc['cutoff_utc']} / {r['simulation_count']} |")
+            breakdown.append(f"## {label}\nSource-observed availability (not necessarily official) and provisional minutes: confirmed lineup = {doc.get('confirmed_starting_lineups',False)}.\n")
+            for a in doc.get('availability_reports',[]):
+                if a.get('normalized_status') not in ('unknown','available','active'):
+                    pname=con.execute('SELECT canonical_name FROM players WHERE player_id=?',(a['player_id'],)).fetchone()
+                    breakdown.append(f"- {pname[0] if pname else a['player_id']}: {a.get('normalized_status')}, {a.get('source_id')}, {a.get('report_utc')}")
+            old=LEGACY/(g['game_date_eastern']+'_'+gid.replace(':','-')+'.json')
+            if old.is_file():
+                od=json.loads(old.read_text())
+                if od['game_id']==gid and utc(od['cutoff_utc'])<utc(g['tip_utc']):
+                    o=od['result']; breakdown.append(f"Legacy GPT comparison (separate cutoff {od['cutoff_utc']}): {o['expected_away_score']:.1f}–{o['expected_home_score']:.1f}; home win {o['home_win_probability']:.1%}.")
+            breakdown.append('Claude availability source is reused only when its original capture is accepted by the simulator. Claude score evidence is not treated as ground truth; exact same-ID, same-cutoff score join still pending.')
+        else:
+            slate.append(f'| {label} / {tip:%H:%M} | unavailable | unavailable | no new pretip simulation |')
+            failures.append('No new forecast for '+label)
+        ml,count=market_lines(g,quotes,doc,now)
+        money.extend(['## '+label,ml])
+        market_coverage+=bool(count)
+        if any(q['game_id']==gid and q['market_type']=='player_prop' for q in quotes): prop_quote_games+=1
+        try: rows,coverage=screen(con,g,quotes,doc,now)
+        except Exception as ex:
+            rows=[];coverage={};failures.append('Prop screen '+label+': '+type(ex).__name__)
+        all_rows+=rows
+        props.extend(['## '+label,'DVP coverage: '+json.dumps(coverage,sort_keys=True),markdown_table(rows) if rows else 'No evaluable player records; not evidence of zero qualifying props.'])
+        if not rows: failures.append('No evaluable player history for '+label)
+    niche=['# Niche research — '+day+' PHT']
+    for et in dates:
+        try:
+            season=season_from_eastern_date(et)
+            hist=add_finished_game_context(load_teams(list(range(max(2020,season-3),season+1))))
+            niche.append(render_daily_niches(hist,et,list(docs.values()),names,missing_prior_finals(con,et)))
+        except Exception as ex:
+            failures.append('Niche '+et+': '+type(ex).__name__)
+            niche.append('Niche source error for '+et+'; no streak invented.')
+    passes=[x for x in all_rows if x['status']=='PASS']
+    parlays=['# Parlay research — '+day+' PHT',f'Historical screen passes: {len(passes)}. No same-book combination is represented as bookable without a verified combination quote; no validated joint probability available. Same-player and same-game correlations are not assumed independent.']
+    for g in games:
+        parlays.append(f"- {labels[g['game_id']]}: {sum(x['game_id']==g['game_id'] for x in passes)} screen passes; no validated joint ticket.")
+    review=['# Model review — '+day+' PHT',grade(con,day),'Legacy weekly grading (separate evidence, not new-model performance):']
+    legacy=LEGACY/'weekly_latest.md'
+    if legacy.is_file(): review.append(legacy.read_text(encoding='utf-8'))
+    review.append('Experimental work: isolate pace and efficiency bias, test minutes/rotation shifts and compare against both baselines on matching game IDs with point-in-time cutoffs. No automatic promotion without forward validation.')
+    if market_coverage!=len(games): failures.append(f'Current two-way moneyline coverage {market_coverage}/{len(games)}')
+    if prop_quote_games!=len(games): failures.append(f'Player quote coverage {prop_quote_games}/{len(games)}')
+    # Official injury and exact-position inputs are not implemented in the inherited warehouse.
+    failures.append('Official injury/confirmed lineup and granular five-position DvP source coverage not established')
+    if now_utc()>=min(tips): failures.append('Build ended after first tip; cannot issue a pregame package')
+    status='INCOMPLETE_RESEARCH' if failures else 'COMPLETE'
+    head=f'# GPT_ENGINE_V2 — {day} PHT\nIssued {now_utc().astimezone(MANILA).isoformat()}; first tip {min(tips).astimezone(MANILA).isoformat()}; {status}.\nSource commit: {os.getenv("GITHUB_SHA","local")}. All simulations uncalibrated.\n'
+    head+='\n'.join('- '+f for f in failures)+'\n'
+    source='\nSources: official schedule via https://basketball-data.billmill.org/nba/stats/schedule ; existing NBA archive / sportsdataverse ingestion; https://www.espn.com/nba/scoreboard ; https://github.com/christianvittorio/nba-engine/tree/main/gpt_engine/v2 ; https://hashtagbasketball.com/nba-defense-vs-position (reference only, not ingested).\n'
+    sections={'Player-Props':props,'Moneyline':money,'Parlays':parlays,'Niche':niche,'Model-Reviews':review}
+    sections['Pregame']=[head,*slate,*breakdown,*money,*props,*parlays,*niche,*review]
+    for cat,content in sections.items():
+        p=output/'Library'/cat/day[:7]/report_name(cat,day);p.parent.mkdir(parents=True,exist_ok=True)
+        p.write_text((head+'\n' if cat!='Pregame' else '')+'\n\n'.join(content)+source,encoding='utf-8')
+    manifest={'date':day,'complete':not failures,'games':list(labels),'new_forecast_count':len(docs),'screen_rows':len(all_rows),'pass_count':len(passes),'failures':failures,'issued_at':iso(now_utc())}
+    p=output/'Manifests'/day[:7]/(day+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
+    assert all((output/'Library'/cat/day[:7]/report_name(cat,day)).stat().st_size>0 for cat in CATEGORIES)
+    print(json.dumps(manifest))
+    return 1 if failures else 0
+
+def main():
+    ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='command',required=True)
+    sub.add_parser('gate')
+    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000)
+    a=ap.parse_args()
+    if a.command=='gate': gate();return 0
+    return build(a)
+
+if __name__=='__main__': sys.exit(main())
