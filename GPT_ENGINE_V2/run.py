@@ -15,6 +15,7 @@ from gpt_engine.v2.market_value import _validate_quote
 from GPT_ENGINE_V2.screen import screen
 from GPT_ENGINE_V2.learning import shadow, MODEL
 from GPT_ENGINE_V2.prospective import review as prospective_review
+from GPT_ENGINE_V2.comparison import comparison
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'GPT_ENGINE_V2'
@@ -85,7 +86,7 @@ def markdown_table(rows):
     permitted=os.getenv('GPT_V2_ODDS_REDISTRIBUTION_ALLOWED')=='true'
     for x in rows:
         price=('not quoted' if x['odds'] is None else f"{x['odds']:.2f}" if permitted else '>=1.50' if x['odds']>=1.50 else '<1.50')
-        fields=[x['player'],f"{x['stat']} {x['side']} {x['line']:g}",pct(x['season']),pct(x['last10']),pct(x['dvp']),str(x['rank'] or 'N/A'),x['position'] or 'unknown',price,(x['book'] or 'none')+' / '+str(x['quote_time'] or 'N/A'),f"{x['minutes']:.1f}" if x['minutes'] is not None else 'N/A',x['availability'],x['status']+' — '+('; '.join(x['reasons']) or 'all historical gates met; not calibrated')]
+        fields=[x['player'],f"{x['stat']} {x['side']} {x['line']:g}",pct(x['season']),pct(x['last10']),pct(x['dvp']),str(x['rank'] or 'N/A'),(x['position'] or 'unknown')+(' / '+x['position_source']['asof_date'] if x.get('position_source') else ''),price,(x['book'] or 'none')+' / '+str(x['quote_time'] or 'N/A'),f"{x['minutes']:.1f}" if x['minutes'] is not None else 'N/A',x['availability'],x['status']+' — '+('; '.join(x['reasons']) or 'all historical gates met; not calibrated')]
         lines.append('| '+' | '.join(str(v).replace('|','/') for v in fields)+' |')
     return '\n'.join(lines)
 
@@ -184,7 +185,7 @@ def build(args):
         except Exception as ex: challenger_errors.append(labels[g['game_id']]+': '+type(ex).__name__)
     now=now_utc()
     quotes=read_quotes(args.odds)
-    props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores, broad published G/F/C labels; not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
+    props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores and published exact role when available; broad G/F labels remain conditional. Not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
     money=['# Moneyline research — '+day+' PHT']
     slate=['| Game / PHT tip | Score (away/home) | Win probability (away/home) | Cutoff UTC / simulations |','|---|---|---|---|']
     breakdown=[]; market_coverage=0; prop_quote_games=0
@@ -202,6 +203,8 @@ def build(args):
             candidate=doc.get('team_ensemble_shadow')
             if candidate:
                 breakdown.append(f"Trained challenger (SHADOW ONLY): {candidate['expected_away_score']:.1f}–{candidate['expected_home_score']:.1f}; home win {candidate['home_win_probability']:.1%}; component home probabilities {json.dumps(candidate['component_home_probabilities'])}; missing prior games {candidate['missing_due_prior_games']}; cutoff {candidate['feature_cutoff_utc']}.")
+            comparison_data=comparison(g,doc,names,games)
+            breakdown.append('Cross-model disagreement (separate cutoffs): '+json.dumps(comparison_data,sort_keys=True))
             old=LEGACY/(g['game_date_eastern']+'_'+gid.replace(':','-')+'.json')
             if old.is_file():
                 od=json.loads(old.read_text())
@@ -247,7 +250,7 @@ def build(args):
     if official_coverage!=len(games): failures.append(f'Official injury source coverage {official_coverage}/{len(games)}')
     # Confirmed lineups need not exist two hours before tip. Keep individual
     # rows conditional; never treat projected starters as confirmed.
-    if not all_rows or not any(x.get('position') in ('PG','SG','SF','PF') for x in all_rows):
+    if not all_rows or not any(x.get('position_source') for x in all_rows):
         failures.append('Granular five-position DvP source coverage not established')
     if now_utc()>=min(tips): failures.append('Build ended after first tip; cannot issue a pregame package')
     status='INCOMPLETE_RESEARCH' if failures else 'COMPLETE'

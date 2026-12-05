@@ -66,6 +66,10 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
         run: python -m GPT_ENGINE_V2.official_availability --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-official-injuries.json
+      - name: Capture timestamped exact-position source
+        if: steps.gate.outputs.eligible == 'true'
+        continue-on-error: true
+        run: python -m GPT_ENGINE_V2.positions --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-positions.json
       - name: Capture current named-book market data
         if: steps.gate.outputs.eligible == 'true'
         env:
