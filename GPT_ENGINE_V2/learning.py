@@ -33,20 +33,27 @@ def identifier(v):
     if s.endswith(".0"): s=s[:-2]
     return s
 
-def records_from_frame(d):
+def records_from_frame(d,schedule=None):
     required={"game_id","game_date","season","team_id","home","pts"}
     if not required<=set(d): raise ValueError("Missing team archive columns")
     out=[]
     for gid,z in d.groupby("game_id",sort=False):
         if len(z)!=2: raise ValueError("Incomplete game "+str(gid))
+        key=identifier(gid).zfill(10)
+        official=(schedule or {}).get(key)
         mask=z.home.astype(str).str.lower().isin(("1","true"))
+        neutral=False
+        if official:
+            ht,at,neutral=official
+            if set(z.team_id.map(identifier))!={ht,at}: raise ValueError('Schedule team mismatch '+key)
+            mask=z.team_id.map(identifier)==ht
         if sum(mask)!=1: raise ValueError("Ambiguous home team "+str(gid))
         h,a=z[mask].iloc[0],z[~mask].iloc[0]
         if finite(h.pts) is None or finite(a.pts) is None or h.pts==a.pts:
             raise ValueError("Invalid final score")
         def team(r):
             return {"id":identifier(r.team_id),"stats":[finite(r.get(k)) for k in STATS]}
-        out.append({"id":identifier(gid).zfill(10),"date":str(h.game_date)[:10],"season":int(h.season),"home":team(h),"away":team(a),"neutral":bool(h.get("neutral_site",False)) if pd.notna(h.get("neutral_site",False)) else False})
+        out.append({"id":identifier(gid).zfill(10),"date":str(h.game_date)[:10],"season":int(h.season),"home":team(h),"away":team(a),"neutral":neutral})
     return sorted(out,key=lambda x:(x["date"],x["id"]))
 
 def load_history(first,last):
@@ -64,7 +71,15 @@ def load_history(first,last):
             else:
                 d=normalize_teams(read_season(con,"team_game_logs",year),read_season(con,"team_seasons",year),year)
                 src="https://basketball-data.billmill.org/nba/stats/team_game_logs/season="+str(year)+"/data.parquet"
-            rows=records_from_frame(d[d.game_type.astype(str)=="regular_season"])
+            sched=read_season(con,"schedule",year)
+            schedule={}
+            for r in sched.itertuples(index=False):
+                if pd.isna(r.home_team_id) or pd.isna(r.away_team_id): continue
+                neutral=getattr(r,"neutral_site",False)
+                schedule[identifier(r.game_id).zfill(10)]=(identifier(r.home_team_id),identifier(r.away_team_id),bool(neutral) if pd.notna(neutral) else False)
+            regular=d[d.game_type.astype(str)=="regular_season"]
+            if set(regular.game_id.map(lambda x:identifier(x).zfill(10)))-set(schedule):raise ValueError("Regular game missing official schedule")
+            rows=records_from_frame(regular,schedule)
             expected={2020:1059,2021:1080}.get(year,1230)
             if year<last and len(rows)!=expected: raise ValueError(f"Season {year}: expected {expected} regular games, got {len(rows)}")
             if not rows: raise ValueError(f"No regular games for {year}")
