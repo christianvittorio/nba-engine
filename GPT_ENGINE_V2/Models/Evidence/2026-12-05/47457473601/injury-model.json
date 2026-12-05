@@ -1,0 +1,72 @@
+{
+  "version": "official-availability-impact-0.1",
+  "status": "SHADOW_RESEARCH",
+  "source_rows": 80646,
+  "missing_outcome_or_prior": 61130,
+  "by_status": {
+    "Out": {
+      "training_n": 2459,
+      "play_probability": 0.09833401056481106,
+      "minute_ratio_if_played": 0.8703406456215446,
+      "holdout_n": 598,
+      "holdout_play_rate": 0.038461538461538464
+    },
+    "Doubtful": {
+      "training_n": 299,
+      "play_probability": 0.16611295681063123,
+      "minute_ratio_if_played": 0.961413457312128,
+      "holdout_n": 95,
+      "holdout_play_rate": 0.12631578947368421
+    },
+    "Questionable": {
+      "training_n": 5012,
+      "play_probability": 0.7479058635819705,
+      "minute_ratio_if_played": 0.9653195638746037,
+      "holdout_n": 1197,
+      "holdout_play_rate": 0.7393483709273183
+    },
+    "Probable": {
+      "training_n": 3004,
+      "play_probability": 0.9244843646041251,
+      "minute_ratio_if_played": 0.9889464658664868,
+      "holdout_n": 551,
+      "holdout_play_rate": 0.925589836660617
+    },
+    "Available": {
+      "training_n": 1364,
+      "play_probability": 0.8052708638360175,
+      "minute_ratio_if_played": 0.9743668384981066,
+      "holdout_n": 522,
+      "holdout_play_rate": 0.8812260536398467
+    }
+  },
+  "holdout": {
+    "games": 2963,
+    "accuracy": 0.8481268984137699,
+    "brier": 0.12192219180419805,
+    "log_loss": 0.39942924165938215,
+    "minutes_mae": 6.545446872656152,
+    "naive_prior_minutes_mae": 10.901020996835753,
+    "played_start_rate": 0.5412698412698412
+  },
+  "team_impact": {
+    "status": "SHADOW_RESEARCH",
+    "training_games": 5233,
+    "holdout_games": 949,
+    "baseline_margin_mae": 12.769379021420836,
+    "injury_margin_mae": 11.989074799892206,
+    "coefficients": [
+      4.3552229659490544,
+      3.2213716229065033,
+      -1.2275420108276627,
+      -0.2820300530377426,
+      0.787764516370208,
+      0.0,
+      -0.03921850927462702,
+      -0.06721548371788784
+    ],
+    "intercept": 1.7729516802132628,
+    "note": "Observational, limited to games with matched reports on both teams; no causal player value or confirmed starter claim."
+  },
+  "limitations": "Historical reports are archived near tip; exact T-2h snapshots may be sparse. Actual starter and participation are targets, not pregame evidence. No lineup confirmation feed."
+}
