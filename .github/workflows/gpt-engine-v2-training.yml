@@ -1,0 +1,54 @@
+name: GPT_ENGINE_V2 training and calibration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/learning.py'
+      - 'GPT_ENGINE_V2/tests/test_learning.py'
+      - '.github/workflows/gpt-engine-v2-training.yml'
+permissions:
+  contents: write
+concurrency:
+  group: gpt-engine-v2-training
+  cancel-in-progress: false
+jobs:
+  training:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: gpt_engine/v2/requirements-test.txt
+      - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
+      - run: python -m pytest -q GPT_ENGINE_V2/tests
+      - name: Train and evaluate ten completed seasons plus current
+        run: |
+          SEASON=$(TZ=Asia/Manila date +%Y)
+          MONTH=$(TZ=Asia/Manila date +%m)
+          if [ "$((10#$MONTH))" -ge 7 ]; then SEASON=$((SEASON+1)); fi
+          python -m GPT_ENGINE_V2.learning --first "$((SEASON-10))" --last "$SEASON" --output /tmp/gpt-v2-training
+      - name: Independently evaluate possession event rates (research only)
+        continue-on-error: true
+        run: python -m gpt_engine.v2.event_rate_eval --years 2022 2023 2024 2025 2026 --output /tmp/gpt-v2-training/event-rate-evidence.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpt-v2-training-${{ github.run_id }}
+          path: /tmp/gpt-v2-training/
+          if-no-files-found: warn
+      - name: Register shadow candidate, never replace live baseline
+        run: |
+          mkdir -p GPT_ENGINE_V2/Models
+          cp /tmp/gpt-v2-training/challenger.json /tmp/gpt-v2-training/training-evidence.json GPT_ENGINE_V2/Models/
+          if [ -f /tmp/gpt-v2-training/event-rate-evidence.json ]; then cp /tmp/gpt-v2-training/event-rate-evidence.json GPT_ENGINE_V2/Models/; fi
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f GPT_ENGINE_V2/Models/*.json
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: register historically evaluated shadow model"
+          git pull --rebase
+          git push

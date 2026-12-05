@@ -155,6 +155,7 @@ def tree_export(tree):
     t=tree.tree_
     return {"left":t.children_left.tolist(),"right":t.children_right.tolist(),"feature":t.feature.tolist(),"threshold":t.threshold.tolist(),"value":t.value[:,0,0].tolist()}
 def tree_apply(t,X):
+    X=np.asarray(X,dtype=np.float32)
     indices=np.zeros(len(X),dtype=int)
     left=np.asarray(t["left"]);right=np.asarray(t["right"]);feature=np.asarray(t["feature"]);threshold=np.asarray(t["threshold"])
     while True:

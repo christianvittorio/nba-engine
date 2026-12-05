@@ -13,6 +13,8 @@ from zoneinfo import ZoneInfo
 from gpt_engine.v2.contracts import iso, utc
 from gpt_engine.v2.market_value import _validate_quote
 from GPT_ENGINE_V2.screen import screen
+from GPT_ENGINE_V2.learning import shadow, MODEL
+from GPT_ENGINE_V2.prospective import review as prospective_review
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'GPT_ENGINE_V2'
@@ -165,6 +167,19 @@ def build(args):
     for p in forecasts.glob('*.json'):
         d=json.loads(p.read_text(encoding='utf-8'))
         if d['game_id'] in labels and utc(d['cutoff_utc'])<utc(d['tip_utc']): docs[d['game_id']]=d
+    # Store a separately labeled challenger beside the original simulator output.
+    challenger_errors=[]
+    for g in games:
+        d=docs.get(g['game_id'])
+        if not d: continue
+        try:
+            candidate=shadow(con,g)
+            if candidate:
+                d['team_ensemble_shadow']=candidate
+                p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
+                p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+            else: challenger_errors.append(labels[g['game_id']]+': no trained artifact yet')
+        except Exception as ex: challenger_errors.append(labels[g['game_id']]+': '+type(ex).__name__)
     now=now_utc()
     quotes=read_quotes(args.odds)
     props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores, broad published G/F/C labels; not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
@@ -182,6 +197,9 @@ def build(args):
                 if a.get('normalized_status') not in ('unknown','available','active'):
                     pname=con.execute('SELECT canonical_name FROM players WHERE player_id=?',(a['player_id'],)).fetchone()
                     breakdown.append(f"- {pname[0] if pname else a['player_id']}: {a.get('normalized_status')}, {a.get('source_id')}, {a.get('report_utc')}")
+            candidate=doc.get('team_ensemble_shadow')
+            if candidate:
+                breakdown.append(f"Trained challenger (SHADOW ONLY): {candidate['expected_away_score']:.1f}–{candidate['expected_home_score']:.1f}; home win {candidate['home_win_probability']:.1%}; component home probabilities {json.dumps(candidate['component_home_probabilities'])}; missing prior games {candidate['missing_due_prior_games']}; cutoff {candidate['feature_cutoff_utc']}.")
             old=LEGACY/(g['game_date_eastern']+'_'+gid.replace(':','-')+'.json')
             if old.is_file():
                 od=json.loads(old.read_text())
@@ -215,6 +233,9 @@ def build(args):
     for g in games:
         parlays.append(f"- {labels[g['game_id']]}: {sum(x['game_id']==g['game_id'] for x in passes)} screen passes; no validated joint ticket.")
     review=['# Model review — '+day+' PHT',grade(con,day),'Legacy weekly grading (separate evidence, not new-model performance):']
+    review.extend(['## Prospective champion/challenger comparison',prospective_review(con,PROJECT), 'Challenger coverage: '+str(sum('team_ensemble_shadow' in d for d in docs.values()))+'/'+str(len(games)), *challenger_errors])
+    if MODEL.is_file():
+        m=json.loads(MODEL.read_text());v=m.get('validation',{}).get('holdout',{});review.append('Historical holdout metrics (not prospective): '+json.dumps({k:v.get(k) for k in ('elo','calibrated_ensemble','confidence_coverage')},sort_keys=True))
     legacy=LEGACY/'weekly_latest.md'
     if legacy.is_file(): review.append(legacy.read_text(encoding='utf-8'))
     review.append('Experimental work: isolate pace and efficiency bias, test minutes/rotation shifts and compare against both baselines on matching game IDs with point-in-time cutoffs. No automatic promotion without forward validation.')
