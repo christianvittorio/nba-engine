@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - 'GPT_ENGINE_V2/learning.py'
+      - '.github/workflows/gpt-engine-v2-training.yml'
       - 'GPT_ENGINE_V2/tests/test_learning.py'
 permissions:
   contents: write
@@ -31,7 +32,9 @@ jobs:
           SEASON=$(TZ=Asia/Manila date +%Y)
           MONTH=$(TZ=Asia/Manila date +%m)
           if [ "$((10#$MONTH))" -ge 7 ]; then SEASON=$((SEASON+1)); fi
-          python -m GPT_ENGINE_V2.learning --first "$((SEASON-10))" --last "$SEASON" --output /tmp/gpt-v2-training
+          EXTRA=""
+          if [ -f GPT_ENGINE_V2/Models/challenger.json ]; then EXTRA="--adapt-current"; fi
+          python -m GPT_ENGINE_V2.learning --first "$((SEASON-10))" --last "$SEASON" --output /tmp/gpt-v2-training $EXTRA
       - name: Independently evaluate possession event rates (research only)
         continue-on-error: true
         run: python -m gpt_engine.v2.event_rate_eval --years 2022 2023 2024 2025 2026 --output /tmp/gpt-v2-training/event-rate-evidence.json

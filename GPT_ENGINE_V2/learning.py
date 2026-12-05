@@ -201,7 +201,7 @@ def predict(m,X,elo):
     calibrated=sigmoid(m["calibration"]["a"]*logit(raw)+m["calibration"]["b"])
     return calibrated,margin@np.asarray(m["margin_weights"]),total@np.asarray(m["total_weights"]),p,raw
 
-def train(rows,audit,last):
+def train(rows,audit,last,adapt_current=False):
     # 8 seasons for training, then a chronological selection/calibration season,
     # a full later holdout, and current-season reconstructed diagnostic.
     (X,y,margin,total,elo,days,seasons),checkpoint=dataset(rows,last-1)
@@ -210,9 +210,25 @@ def train(rows,audit,last):
     tr=seasons<select_season; select=(seasons==select_season)&(days<boundary)
     cal=(seasons==select_season)&(days>=boundary)
     test=seasons==test_season; current=seasons==last
-    if min(map(np.count_nonzero,(tr,select,cal,test)))<200: raise ValueError("Insufficient chronological sample")
+    if adapt_current:
+        # Candidate uses earlier current-season results; most recent dates
+        # remain calibration/diagnostic, not training labels.
+        from datetime import date as _date
+        unique=sorted(set(days[current]))
+        if len(unique)<30:raise ValueError("Insufficient current-season dates")
+        cut1,cut2=unique[int(len(unique)*.55)],unique[int(len(unique)*.8)]
+        tr=seasons<last
+        tr=tr | (current & (days<cut1))
+        select=current & (days>=cut1)&(days<cut2)
+        cal=select.copy()
+        # Selection and calibration are separate; avoid the same sample.
+        select=(seasons==last-1)&(days<f"{last-1}-02-01")
+        tr=tr & ~(seasons==last-1)
+        test=current & (days>=cut2)
+    minimum=40 if adapt_current else 200
+    if min(map(np.count_nonzero,(tr,select,cal,test)))<minimum: raise ValueError("Insufficient chronological sample")
     scale=StandardScaler().fit(X[tr]);Z=scale.transform(X)
-    weight=np.power(.83,select_season-1-seasons[tr])
+    weight=np.power(.83,(last if adapt_current else select_season-1)-seasons[tr])
     lr=LogisticRegression(C=.05,max_iter=1000).fit(Z[tr],y[tr],sample_weight=weight)
     rm=Ridge(alpha=100).fit(Z[tr],margin[tr],sample_weight=weight)
     rt=Ridge(alpha=100).fit(Z[tr],total[tr],sample_weight=weight)
@@ -238,9 +254,9 @@ def train(rows,audit,last):
     m["residuals"]=np.column_stack([margin[cal]-pm[cal],total[cal]-pt[cal]]).tolist()
     m["checkpoint"]=checkpoint
     m["trained_at"]=datetime.now(timezone.utc).isoformat()
-    m["data_audit"]=audit;m["fit_dates"]={"train_before":str(max(days[tr])),"selection_end":str(max(days[select])),"calibration_end":str(max(days[cal])),"holdout_season":test_season,"current_season":last}
+    m["data_audit"]=audit;m["fit_dates"]={"train_before":str(max(days[tr])),"selection_end":str(max(days[select])),"calibration_end":str(max(days[cal])),"holdout_season":last if adapt_current else test_season,"current_season":last,"adapt_current":adapt_current}
     m["validation"]={}
-    for label,mask in (("holdout",test),("current_reconstruction",current)):
+    for label,mask in (("holdout",test),("current_reconstruction",current if not adapt_current else test)):
         if not mask.any():continue
         yy=y[mask]
         report={name:prob_metrics(P[mask,i],yy) for i,name in enumerate(("elo","logistic","ridge_margin","gradient_boosting"))}
@@ -304,9 +320,9 @@ def shadow(con,g,model_path=MODEL):
     return {"version":VERSION,"status":"SHADOW_ONLY","model_trained_at":m["trained_at"],"feature_cutoff_utc":now.isoformat(),"model_sha256":hashlib.sha256(model_path.read_bytes()).hexdigest(),"latest_final_date":hist.last,"missing_due_prior_games":int(stale),"home_win_probability":float(p[0]),"raw_ensemble_home_p":float(raw[0]),"component_home_probabilities":dict(zip(("elo","logistic","ridge_margin","gradient_boosting"),map(float,parts[0]))),"expected_home_score":float((total[0]+margin[0])/2),"expected_away_score":float((total[0]-margin[0])/2),"home_interval80":np.quantile(h,[.1,.9]).tolist(),"away_interval80":np.quantile(a,[.1,.9]).tolist(),"score_bootstrap_trials":10000,"limitations":"Historical calibration only; team-level features; no lineup, injuries, live market or fitted possession event parameters."}
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--first",type=int,default=2017);p.add_argument("--last",type=int,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--first",type=int,default=2017);p.add_argument("--last",type=int,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument("--adapt-current",action="store_true");a=p.parse_args()
     rows,audit=load_history(a.first,a.last)
-    m=train(rows,audit,a.last)
+    m=train(rows,audit,a.last,a.adapt_current)
     a.output.mkdir(parents=True,exist_ok=True)
     (a.output/"challenger.json").write_text(json.dumps(m,separators=(",",":"),allow_nan=False),encoding="utf-8")
     summary={k:m[k] for k in ("version","trained_at","data_audit","fit_dates","weights","calibration","validation","promotion")}
