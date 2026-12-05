@@ -203,6 +203,17 @@ def build(args):
             except Exception as ex:challenger_errors.append(labels[g['game_id']]+': '+key+' '+type(ex).__name__)
         p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
         p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+    for g in games:
+        d=docs.get(g['game_id'])
+        if not d:continue
+        try:
+            from GPT_ENGINE_V2.advanced import shadow as advanced_shadow
+            candidate=advanced_shadow(con,g)
+            if candidate:
+                d['advanced_stack_shadow']=candidate
+                p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
+                p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
+        except Exception as ex:challenger_errors.append(labels[g['game_id']]+': advanced_stack_shadow '+type(ex).__name__)
     now=now_utc()
     quotes=read_quotes(args.odds)
     props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores and published exact role when available; broad G/F labels remain conditional. Not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
@@ -226,7 +237,7 @@ def build(args):
             if doc.get('active_challengers'):breakdown.append('Active candidate cohort: '+json.dumps([{k:c[k] for k in ('model_sha256','home_win_probability','feature_cutoff_utc','missing_due_prior_games')} for c in doc['active_challengers']]))
             promoted=doc.get('primary_winner_prediction')
             if promoted: breakdown.append(f"Promoted winner predictor: home win {promoted['home_win_probability']:.1%}; raw possession score and probabilities retained for independent grading.")
-            for key in ('event_rate_shadow','injury_minutes_shadow','projected_starting_five','player_rotation_shadow'):
+            for key in ('event_rate_shadow','injury_minutes_shadow','projected_starting_five','player_rotation_shadow','advanced_stack_shadow'):
                 if doc.get(key):breakdown.append(key+' (research, not confirmed): '+json.dumps(doc[key],sort_keys=True))
             comparison_data=comparison(g,doc,names,games)
             breakdown.append('Cross-model disagreement (separate cutoffs): '+json.dumps(comparison_data,sort_keys=True))

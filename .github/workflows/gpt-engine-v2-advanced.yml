@@ -1,0 +1,50 @@
+name: GPT_ENGINE_V2 advanced ML and stacking
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/advanced.py'
+      - '.github/workflows/gpt-engine-v2-advanced.yml'
+permissions:
+  contents: write
+concurrency:
+  group: gpt-engine-v2-advanced
+  cancel-in-progress: false
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            gpt_engine/v2/requirements-test.txt
+            GPT_ENGINE_V2/requirements-advanced.txt
+      - run: python -m pip install -r gpt_engine/v2/requirements-test.txt -r GPT_ENGINE_V2/requirements-advanced.txt
+      - name: Train advanced predictors and separate chronological stack
+        run: |
+          S=$(TZ=Asia/Manila date +%Y)
+          M=$(TZ=Asia/Manila date +%m)
+          if [ "$((10#$M))" -ge 7 ]; then S=$((S+1)); fi
+          python -m GPT_ENGINE_V2.advanced --first "$((S-10))" --last "$S" --output /tmp/gpt-v2-advanced
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gpt-v2-advanced-${{ github.run_id }}
+          path: /tmp/gpt-v2-advanced/
+          if-no-files-found: warn
+      - run: |
+          DEST=GPT_ENGINE_V2/Models/Advanced
+          if [ -f "$DEST/metadata.json" ]; then DEST=GPT_ENGINE_V2/Models/Advanced-Candidates/${{ github.run_id }}; fi
+          mkdir -p "$DEST"
+          cp /tmp/gpt-v2-advanced/* "$DEST/"
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f "$DEST"
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: register advanced ML and stacked shadow evidence"
+          bash GPT_ENGINE_V2/scripts/publish.sh

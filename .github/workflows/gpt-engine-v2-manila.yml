@@ -53,6 +53,10 @@ jobs:
           bash GPT_ENGINE_V2/scripts/publish.sh
       - id: gate
         run: python -m GPT_ENGINE_V2.run gate
+      - name: Install optional advanced challenger runtime
+        if: steps.gate.outputs.eligible == 'true'
+        continue-on-error: true
+        run: python -m pip install -r GPT_ENGINE_V2/requirements-advanced.txt
       - name: Ingest independently sourced NBA warehouse
         if: steps.gate.outputs.eligible == 'true'
         run: |
