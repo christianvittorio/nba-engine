@@ -78,8 +78,11 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         env:
           GPT_V2_PROP_QUOTES_JSONL: ${{ secrets.GPT_V2_PROP_QUOTES_JSONL }}
+          THE_ODDS_API_KEY: ${{ secrets.THE_ODDS_API_KEY }}
+          GPT_V2_ENABLE_LICENSED_PROPS: ${{ vars.GPT_V2_ENABLE_LICENSED_PROPS }}
         run: |
           python -m gpt_engine.v2.public_espn_odds --nba-db /tmp/gpt-v2-manila.sqlite --ledger /tmp/gpt-v2-manila-odds.jsonl --report /tmp/gpt-v2-manila-odds-audit.json
+          python -m GPT_ENGINE_V2.quote_capture --db /tmp/gpt-v2-manila.sqlite --ledger /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-licensed-props.json
           if [ -n "$GPT_V2_PROP_QUOTES_JSONL" ]; then
             printf '%s\n' "$GPT_V2_PROP_QUOTES_JSONL" >> /tmp/gpt-v2-manila-odds.jsonl
           fi
