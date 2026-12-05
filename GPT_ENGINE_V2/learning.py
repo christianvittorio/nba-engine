@@ -211,21 +211,14 @@ def train(rows,audit,last,adapt_current=False):
     cal=(seasons==select_season)&(days>=boundary)
     test=seasons==test_season; current=seasons==last
     if adapt_current:
-        # Candidate uses earlier current-season results; most recent dates
-        # remain calibration/diagnostic, not training labels.
-        from datetime import date as _date
         unique=sorted(set(days[current]))
         if len(unique)<30:raise ValueError("Insufficient current-season dates")
-        cut1,cut2=unique[int(len(unique)*.55)],unique[int(len(unique)*.8)]
-        tr=seasons<last
-        tr=tr | (current & (days<cut1))
-        select=current & (days>=cut1)&(days<cut2)
-        cal=select.copy()
-        # Selection and calibration are separate; avoid the same sample.
-        select=(seasons==last-1)&(days<f"{last-1}-02-01")
-        tr=tr & ~(seasons==last-1)
-        test=current & (days>=cut2)
-    minimum=40 if adapt_current else 200
+        cut1,cut2,cut3=[unique[int(len(unique)*f)] for f in (.45,.65,.82)]
+        tr=(seasons<last)|(current&(days<cut1))
+        select=current&(days>=cut1)&(days<cut2)
+        cal=current&(days>=cut2)&(days<cut3)
+        test=current&(days>=cut3)
+    minimum=30 if adapt_current else 200
     if min(map(np.count_nonzero,(tr,select,cal,test)))<minimum: raise ValueError("Insufficient chronological sample")
     scale=StandardScaler().fit(X[tr]);Z=scale.transform(X)
     weight=np.power(.83,(last if adapt_current else select_season-1)-seasons[tr])
