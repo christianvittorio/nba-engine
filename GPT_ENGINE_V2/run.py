@@ -16,6 +16,7 @@ from GPT_ENGINE_V2.screen import screen
 from GPT_ENGINE_V2.learning import shadow, MODEL
 from GPT_ENGINE_V2.prospective import review as prospective_review
 from GPT_ENGINE_V2.comparison import comparison
+from GPT_ENGINE_V2.monitor import primary
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'GPT_ENGINE_V2'
@@ -179,6 +180,8 @@ def build(args):
             candidate=shadow(con,g)
             if candidate:
                 d['team_ensemble_shadow']=candidate
+                promoted=primary(candidate)
+                if promoted: d['primary_winner_prediction']=promoted
                 p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
                 p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
             else: challenger_errors.append(labels[g['game_id']]+': no trained artifact yet')
@@ -203,6 +206,8 @@ def build(args):
             candidate=doc.get('team_ensemble_shadow')
             if candidate:
                 breakdown.append(f"Trained challenger (SHADOW ONLY): {candidate['expected_away_score']:.1f}–{candidate['expected_home_score']:.1f}; home win {candidate['home_win_probability']:.1%}; component home probabilities {json.dumps(candidate['component_home_probabilities'])}; missing prior games {candidate['missing_due_prior_games']}; cutoff {candidate['feature_cutoff_utc']}.")
+            promoted=doc.get('primary_winner_prediction')
+            if promoted: breakdown.append(f"Promoted winner predictor: home win {promoted['home_win_probability']:.1%}; raw possession score and probabilities retained for independent grading.")
             comparison_data=comparison(g,doc,names,games)
             breakdown.append('Cross-model disagreement (separate cutoffs): '+json.dumps(comparison_data,sort_keys=True))
             old=LEGACY/(g['game_date_eastern']+'_'+gid.replace(':','-')+'.json')

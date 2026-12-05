@@ -1,5 +1,7 @@
 name: GPT_ENGINE_V2 training and calibration
 on:
+  schedule:
+    - cron: '15 9 * * 1'
   workflow_dispatch:
   push:
     branches: [main]
@@ -43,11 +45,18 @@ jobs:
       - name: Register shadow candidate, never replace live baseline
         run: |
           mkdir -p GPT_ENGINE_V2/Models
-          cp /tmp/gpt-v2-training/challenger.json /tmp/gpt-v2-training/training-evidence.json GPT_ENGINE_V2/Models/
+          if [ -f GPT_ENGINE_V2/Models/challenger.json ]; then
+            DEST=GPT_ENGINE_V2/Models/Candidates/$(TZ=Asia/Manila date +%Y-%m-%d)/${{ github.run_id }}
+            mkdir -p "$DEST"
+            cp /tmp/gpt-v2-training/challenger.json /tmp/gpt-v2-training/training-evidence.json "$DEST/"
+          else
+            cp /tmp/gpt-v2-training/challenger.json /tmp/gpt-v2-training/training-evidence.json GPT_ENGINE_V2/Models/
+          fi
           if [ -f /tmp/gpt-v2-training/event-rate-evidence.json ]; then cp /tmp/gpt-v2-training/event-rate-evidence.json GPT_ENGINE_V2/Models/; fi
           git config user.name gpt-engine-v2-bot
           git config user.email gpt-engine-v2-bot@users.noreply.github.com
           git add -f GPT_ENGINE_V2/Models/*.json
+          if [ -d GPT_ENGINE_V2/Models/Candidates ]; then git add -f GPT_ENGINE_V2/Models/Candidates; fi
           git diff --cached --quiet && exit 0
           git commit -m "GPT_ENGINE_V2: register historically evaluated shadow model"
           git pull --rebase
