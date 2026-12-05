@@ -1,0 +1,47 @@
+name: GPT_ENGINE_V2 rotation and player impact
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '45 8 * * 1'
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/lineup_impact.py'
+      - '.github/workflows/gpt-engine-v2-lineup-impact.yml'
+permissions:
+  contents: write
+concurrency:
+  group: gpt-engine-v2-lineup-impact
+  cancel-in-progress: false
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
+      - run: python -m pytest -q GPT_ENGINE_V2/tests/test_lineup_impact.py
+      - name: Fit regularized adjusted plus-minus from validated play-by-play
+        run: |
+          S=$(TZ=America/New_York date +%Y)
+          M=$(TZ=America/New_York date +%m)
+          if [ "$((10#$M))" -ge 7 ]; then S=$((S+1)); fi
+          python -m GPT_ENGINE_V2.lineup_impact --last "$S" --cutoff "$(TZ=America/New_York date +%Y-%m-%d)" --output /tmp/lineup-impact.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lineup-impact-${{ github.run_id }}
+          path: /tmp/lineup-impact.json
+          if-no-files-found: warn
+      - run: |
+          mkdir -p GPT_ENGINE_V2/Models
+          cp /tmp/lineup-impact.json GPT_ENGINE_V2/Models/
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f GPT_ENGINE_V2/Models/lineup-impact.json
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: register rotation-based player impact evidence"
+          bash GPT_ENGINE_V2/scripts/publish.sh
