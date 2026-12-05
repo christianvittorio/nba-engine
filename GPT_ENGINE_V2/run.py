@@ -22,6 +22,7 @@ from GPT_ENGINE_V2.live_evidence import event_shadow, injury_shadow
 from GPT_ENGINE_V2.projected_lineups import projected
 from GPT_ENGINE_V2.player_sim import shadow as player_shadow
 from GPT_ENGINE_V2.lineup_strength import shadow as lineup_strength_shadow
+from GPT_ENGINE_V2.readiness import inspect, game_checks, market_context, sha
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'GPT_ENGINE_V2'
@@ -47,7 +48,7 @@ def complete(day):
     if not marker.is_file(): return False
     try:
         obj=json.loads(marker.read_text())
-        return obj.get('complete') is True and all((PROJECT/'Library'/c/day[:7]/report_name(c,day)).stat().st_size>0 for c in CATEGORIES)
+        return inspect(PROJECT,day)['status']=='READY'
     except (ValueError,OSError): return False
 
 def gate():
@@ -73,6 +74,7 @@ def gate():
     print(json.dumps(result))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
+            f.write('state='+state+'\n')
             f.write('eligible='+str(state=='ELIGIBLE').lower()+'\n')
             f.write('date='+day+'\n')
             f.write('game_ids='+','.join(sorted(game_ids))+'\n')
@@ -228,7 +230,7 @@ def build(args):
     money=['# Moneyline research — '+day+' PHT']
     slate=['| Game / PHT tip | Score (away/home) | Win probability (away/home) | Cutoff UTC / simulations |','|---|---|---|---|']
     breakdown=[]; market_coverage=0; prop_quote_games=0
-    all_rows=[]
+    all_rows=[];game_coverage={}
     for g in games:
         gid=g['game_id']; label=labels[gid]; doc=docs.get(gid); tip=utc(g['tip_utc']).astimezone(MANILA)
         if doc:
@@ -259,12 +261,17 @@ def build(args):
             slate.append(f'| {label} / {tip:%H:%M} | unavailable | unavailable | no new pretip simulation |')
             failures.append('No new forecast for '+label)
         ml,count=market_lines(g,quotes,doc,now)
-        money.extend(['## '+label,ml])
+        context=market_context(g,quotes,now)
+        money.extend(['## '+label,ml,'Market-implied points (total/spread, not separately quoted team totals): '+json.dumps(context) if context else 'No verified same-snapshot total/spread pair.'])
         market_coverage+=bool(count)
         try: rows,coverage=screen(con,g,quotes,doc,now)
         except Exception as ex:
             rows=[];coverage={};failures.append('Prop screen '+label+': '+type(ex).__name__)
         all_rows+=rows
+        evidence=game_checks(g,doc,rows,coverage,count,context,now)
+        game_coverage[gid]=evidence
+        for key,value in evidence['checks'].items():
+            if not value:failures.append(label+': readiness '+key+' missing')
         if any(x.get('quote_time') and now-utc(x['quote_time'])<=timedelta(minutes=90) and 'stale quote' not in x['reasons'] for x in rows): prop_quote_games+=1
         props.extend(['## '+label,'DVP coverage: '+json.dumps(coverage,sort_keys=True),markdown_table(rows) if rows else 'No evaluable player records; not evidence of zero qualifying props.'])
         if not rows: failures.append('No evaluable player history for '+label)
@@ -297,6 +304,7 @@ def build(args):
     if not all_rows or not any(x.get('position_source') for x in all_rows):
         failures.append('Granular five-position DvP source coverage not established')
     if now_utc()>=min(tips): failures.append('Build ended after first tip; cannot issue a pregame package')
+    if challenger_errors:failures.append('Challenger execution errors: '+str(len(challenger_errors)))
     status='INCOMPLETE_RESEARCH' if failures else 'COMPLETE'
     head=f'# GPT_ENGINE_V2 — {day} PHT\nIssued {now_utc().astimezone(MANILA).isoformat()}; first tip {min(tips).astimezone(MANILA).isoformat()}; {status}.\nSource commit: {os.getenv("GITHUB_SHA","local")}. All simulations uncalibrated.\n'
     head+='\n'.join('- '+f for f in failures)+'\n'
@@ -306,7 +314,7 @@ def build(args):
     for cat,content in sections.items():
         p=output/'Library'/cat/day[:7]/report_name(cat,day);p.parent.mkdir(parents=True,exist_ok=True)
         p.write_text((head+'\n' if cat!='Pregame' else '')+'\n\n'.join(content)+source,encoding='utf-8')
-    manifest={'date':day,'complete':not failures,'games':list(labels),'new_forecast_count':len(docs),'screen_rows':len(all_rows),'pass_count':len(passes),'failures':failures,'issued_at':iso(now_utc())}
+    manifest={'schema':1,'first_tip_utc':iso(min(tips)),'source_commit':os.getenv('GITHUB_SHA','local'),'build_run':os.getenv('GITHUB_RUN_ID','local'),'game_coverage':game_coverage,'file_sha256':{c:sha(output/'Library'/c/day[:7]/report_name(c,day)) for c in CATEGORIES},'forecast_sha256':{json.loads(p.read_text())['game_id']:sha(p) for p in forecasts.glob('*.json')},'date':day,'complete':not failures,'games':list(labels),'new_forecast_count':len(docs),'screen_rows':len(all_rows),'pass_count':len(passes),'failures':failures,'issued_at':iso(now_utc())}
     p=output/'Manifests'/day[:7]/(day+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     assert all((output/'Library'/cat/day[:7]/report_name(cat,day)).stat().st_size>0 for cat in CATEGORIES)
     print(json.dumps(manifest))

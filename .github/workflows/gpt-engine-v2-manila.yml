@@ -13,6 +13,10 @@ jobs:
   report:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    outputs:
+      date: ${{ steps.gate.outputs.date }}
+      state: ${{ steps.gate.outputs.state }}
+      game_ids: ${{ steps.gate.outputs.game_ids }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -88,3 +92,36 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "GPT_ENGINE_V2: archive Manila daily research package"
           bash GPT_ENGINE_V2/scripts/publish.sh
+  readiness:
+    needs: report
+    if: always() && needs.report.outputs.state != 'TOO_EARLY'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify remote committed archive and publish readiness
+        env:
+          REPORT_DAY: ${{ needs.report.outputs.date }}
+          GATE_STATE: ${{ needs.report.outputs.state }}
+          GAME_IDS: ${{ needs.report.outputs.game_ids }}
+          REPORT_RESULT: ${{ needs.report.result }}
+        run: |
+          DAY=${REPORT_DAY:-$(TZ=Asia/Manila date +%Y-%m-%d)}
+          DEST=GPT_ENGINE_V2/Monitoring/Readiness/${DAY:0:7}/$DAY.json
+          if [ "$GATE_STATE" = AFTER_FIRST_TIP ] && [ -f "$DEST" ]; then
+            echo "Preserving prior readiness evidence" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$GATE_STATE" = ALREADY_COMPLETE ] && [ -f "$DEST" ]; then exit 0; fi
+          python -m GPT_ENGINE_V2.readiness --day "$DAY" --game-ids "$GAME_IDS" --workflow-result "$REPORT_RESULT" --gate "${GATE_STATE:-UNKNOWN}"
+          cat GPT_ENGINE_V2/Monitoring/Readiness/latest.md >> "$GITHUB_STEP_SUMMARY"
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f GPT_ENGINE_V2/Monitoring/Readiness
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: verify committed daily report readiness"
+          bash GPT_ENGINE_V2/scripts/publish.sh
+          git fetch origin main
+          git merge-base --is-ancestor HEAD origin/main
