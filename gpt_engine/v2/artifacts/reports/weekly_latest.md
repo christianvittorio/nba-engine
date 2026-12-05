@@ -1,18 +1,18 @@
 # NBA Engine — Rolling weekly forecast postmortem — 2026-11-27 to 2026-12-03 ET
 
-**Generated (UTC):** 2026-12-04T19:20:01Z
+**Generated (UTC):** 2026-12-05T00:00:14Z
 **Method:** original immutable first-issue forecasts only, joined by NBA game ID to independently sourced verified finals.
 **Missing results remain UNGRADED**, not losses or wins.
 **Status:** research / not statistically validated.
 
 ## Weekly metrics
 
-- **Graded games:** 52.
-- **Correct winners:** 24/52 (46.2%).
-- **Total MAE:** 17.249 points; **signed total bias (pred minus actual):** 13.099 points.
-- **Margin MAE:** 10.878 points.
-- **Brier:** 0.2581; **log loss:** 0.7088.
-- **Actual minutes matched to earlier projected minutes:** 908; **minutes MAE:** 5.05.
+- **Graded games:** 55.
+- **Correct winners:** 27/55 (49.1%).
+- **Total MAE:** 17.0 points; **signed total bias (pred minus actual):** 12.649 points.
+- **Margin MAE:** 10.676 points.
+- **Brier:** 0.2507; **log loss:** 0.6928.
+- **Actual minutes matched to earlier projected minutes:** 962; **minutes MAE:** 5.094.
 
 ## Biggest forecast misses
 
@@ -37,10 +37,10 @@
 
 ## Guarded online scoring-bias experiment
 
-- **Walk-forward games meeting the 12-prior-final gate:** 19.
-- **Raw → shadow total MAE:** 16.253 → 14.296.
-- **Improvement in MAE:** 1.957.
-- **Positive dates:** 2/2.
+- **Walk-forward games meeting the 12-prior-final gate:** 22.
+- **Raw → shadow total MAE:** 15.767 → 14.103.
+- **Improvement in MAE:** 1.664.
+- **Positive dates:** 2/3.
 - **Evidence gate:** PASSED (research only).
 - No automatic release of corrections, odds, player props or winner probabilities. Candidate evaluated strictly against games after each of its actual training-time cutoffs.
 
