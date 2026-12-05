@@ -17,6 +17,8 @@ from GPT_ENGINE_V2.learning import shadow, MODEL
 from GPT_ENGINE_V2.prospective import review as prospective_review
 from GPT_ENGINE_V2.comparison import comparison
 from GPT_ENGINE_V2.monitor import primary
+from GPT_ENGINE_V2.live_evidence import event_shadow, injury_shadow
+from GPT_ENGINE_V2.projected_lineups import projected
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'GPT_ENGINE_V2'
@@ -186,6 +188,16 @@ def build(args):
                 p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
             else: challenger_errors.append(labels[g['game_id']]+': no trained artifact yet')
         except Exception as ex: challenger_errors.append(labels[g['game_id']]+': '+type(ex).__name__)
+    for g in games:
+        d=docs.get(g['game_id'])
+        if not d: continue
+        for key,fn in (('event_rate_shadow',lambda:event_shadow(con,g)),('injury_minutes_shadow',lambda:injury_shadow(con,g,d)),('projected_starting_five',lambda:projected(con,g,d))):
+            try:
+                value=fn()
+                if value:d[key]=value
+            except Exception as ex:challenger_errors.append(labels[g['game_id']]+': '+key+' '+type(ex).__name__)
+        p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
+        p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
     now=now_utc()
     quotes=read_quotes(args.odds)
     props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores and published exact role when available; broad G/F labels remain conditional. Not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
@@ -208,6 +220,8 @@ def build(args):
                 breakdown.append(f"Trained challenger (SHADOW ONLY): {candidate['expected_away_score']:.1f}–{candidate['expected_home_score']:.1f}; home win {candidate['home_win_probability']:.1%}; component home probabilities {json.dumps(candidate['component_home_probabilities'])}; missing prior games {candidate['missing_due_prior_games']}; cutoff {candidate['feature_cutoff_utc']}.")
             promoted=doc.get('primary_winner_prediction')
             if promoted: breakdown.append(f"Promoted winner predictor: home win {promoted['home_win_probability']:.1%}; raw possession score and probabilities retained for independent grading.")
+            for key in ('event_rate_shadow','injury_minutes_shadow','projected_starting_five'):
+                if doc.get(key):breakdown.append(key+' (research, not confirmed): '+json.dumps(doc[key],sort_keys=True))
             comparison_data=comparison(g,doc,names,games)
             breakdown.append('Cross-model disagreement (separate cutoffs): '+json.dumps(comparison_data,sort_keys=True))
             old=LEGACY/(g['game_date_eastern']+'_'+gid.replace(':','-')+'.json')

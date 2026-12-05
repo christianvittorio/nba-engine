@@ -12,6 +12,8 @@ def comparison(game,doc,names,all_games):
     rows=[{"model":"possession baseline","p_home":base["home_win_probability"],"cutoff":doc["cutoff_utc"]}]
     c=doc.get("team_ensemble_shadow")
     if c:rows.append({"model":"trained team ensemble","p_home":c["home_win_probability"],"cutoff":c["feature_cutoff_utc"]})
+    e=doc.get("event_rate_shadow")
+    if e:rows.append({"model":"fitted event-rate Monte Carlo","p_home":e["home_win_probability"],"cutoff":e["feature_cutoff_utc"]})
     old=ROOT/"gpt_engine/v2/artifacts/reports"/(game["game_date_eastern"]+"_"+game["game_id"].replace(":","-")+".json")
     if old.is_file():
         d=json.loads(old.read_text())
