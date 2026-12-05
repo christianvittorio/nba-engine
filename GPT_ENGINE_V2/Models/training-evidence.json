@@ -1,0 +1,564 @@
+{
+  "version": "gpt-engine-v2-team-ensemble-0.1",
+  "trained_at": "2026-12-05T00:50:19.415903+00:00",
+  "data_audit": [
+    {
+      "season": 2017,
+      "games": 1230,
+      "source": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2017/data.parquet",
+      "last_game": "2017-04-12"
+    },
+    {
+      "season": 2018,
+      "games": 1230,
+      "source": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2018/data.parquet",
+      "last_game": "2018-04-11"
+    },
+    {
+      "season": 2019,
+      "games": 1230,
+      "source": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2019/data.parquet",
+      "last_game": "2019-04-10"
+    },
+    {
+      "season": 2020,
+      "games": 1059,
+      "source": "data_foundation/artifacts/teams/2020.csv.gz",
+      "last_game": "2020-08-14"
+    },
+    {
+      "season": 2021,
+      "games": 1080,
+      "source": "data_foundation/artifacts/teams/2021.csv.gz",
+      "last_game": "2021-05-16"
+    },
+    {
+      "season": 2022,
+      "games": 1230,
+      "source": "data_foundation/artifacts/teams/2022.csv.gz",
+      "last_game": "2022-04-10"
+    },
+    {
+      "season": 2023,
+      "games": 1230,
+      "source": "data_foundation/artifacts/teams/2023.csv.gz",
+      "last_game": "2023-04-09"
+    },
+    {
+      "season": 2024,
+      "games": 1230,
+      "source": "data_foundation/artifacts/teams/2024.csv.gz",
+      "last_game": "2024-04-14"
+    },
+    {
+      "season": 2025,
+      "games": 1230,
+      "source": "data_foundation/artifacts/teams/2025.csv.gz",
+      "last_game": "2025-04-13"
+    },
+    {
+      "season": 2026,
+      "games": 1230,
+      "source": "data_foundation/artifacts/teams/2026.csv.gz",
+      "last_game": "2026-04-12"
+    },
+    {
+      "season": 2027,
+      "games": 325,
+      "source": "https://basketball-data.billmill.org/nba/stats/team_game_logs/season=2027/data.parquet",
+      "last_game": "2026-12-03"
+    }
+  ],
+  "fit_dates": {
+    "train_before": "2024-04-14",
+    "selection_end": "2025-01-31",
+    "calibration_end": "2025-04-13",
+    "holdout_season": 2026,
+    "current_season": 2027
+  },
+  "weights": [
+    0.11812820728191728,
+    0.053100775894793076,
+    0.8124095693332396,
+    0.016361447490050033
+  ],
+  "calibration": {
+    "a": 1.134526841120506,
+    "b": -0.0685940955581578
+  },
+  "validation": {
+    "holdout": {
+      "elo": {
+        "games": 1230,
+        "accuracy": 0.6878048780487804,
+        "brier": 0.20645575400335667,
+        "log_loss": 0.6015285066220818
+      },
+      "logistic": {
+        "games": 1230,
+        "accuracy": 0.6764227642276422,
+        "brier": 0.20889943283301185,
+        "log_loss": 0.6056509476491634
+      },
+      "ridge_margin": {
+        "games": 1230,
+        "accuracy": 0.6739837398373983,
+        "brier": 0.20690871991872414,
+        "log_loss": 0.6004874082490205
+      },
+      "gradient_boosting": {
+        "games": 1230,
+        "accuracy": 0.6813008130081301,
+        "brier": 0.20721683064265053,
+        "log_loss": 0.6023276038584107
+      },
+      "coin_flip": {
+        "games": 1230,
+        "accuracy": 0.5544715447154471,
+        "brier": 0.25,
+        "log_loss": 0.6931471805599453
+      },
+      "home_always": {
+        "accuracy": 0.5544715447154471
+      },
+      "raw_ensemble": {
+        "games": 1230,
+        "accuracy": 0.6796747967479675,
+        "brier": 0.20620992513797534,
+        "log_loss": 0.59905901329992
+      },
+      "calibrated_ensemble": {
+        "games": 1230,
+        "accuracy": 0.6723577235772358,
+        "brier": 0.20633569108034827,
+        "log_loss": 0.5990719674003894,
+        "margin_mae": 11.409248072872138,
+        "total_mae": 15.23633505916991,
+        "total_bias": 0.9554748759430108
+      },
+      "confidence_coverage": [
+        {
+          "threshold": 0.6,
+          "n": 871,
+          "coverage": 0.708130081300813,
+          "accuracy": 0.7233065442020666
+        },
+        {
+          "threshold": 0.7,
+          "n": 543,
+          "coverage": 0.44146341463414634,
+          "accuracy": 0.7808471454880295
+        },
+        {
+          "threshold": 0.8,
+          "n": 234,
+          "coverage": 0.1902439024390244,
+          "accuracy": 0.8589743589743589
+        },
+        {
+          "threshold": 0.85,
+          "n": 120,
+          "coverage": 0.0975609756097561,
+          "accuracy": 0.8666666666666667
+        },
+        {
+          "threshold": 0.9,
+          "n": 33,
+          "coverage": 0.026829268292682926,
+          "accuracy": 0.9090909090909091
+        }
+      ],
+      "monthly": [
+        {
+          "month": "2025-10",
+          "games": 80,
+          "accuracy": 0.575,
+          "brier": 0.21812982049748736,
+          "log_loss": 0.6249886702991977
+        },
+        {
+          "month": "2025-11",
+          "games": 219,
+          "accuracy": 0.6894977168949772,
+          "brier": 0.19607194421025642,
+          "log_loss": 0.5743292982592593
+        },
+        {
+          "month": "2025-12",
+          "games": 197,
+          "accuracy": 0.5888324873096447,
+          "brier": 0.2502195383970988,
+          "log_loss": 0.6981029309555675
+        },
+        {
+          "month": "2026-01",
+          "games": 233,
+          "accuracy": 0.6094420600858369,
+          "brier": 0.23639530257204233,
+          "log_loss": 0.669220185156052
+        },
+        {
+          "month": "2026-02",
+          "games": 166,
+          "accuracy": 0.6566265060240963,
+          "brier": 0.2128857755409638,
+          "log_loss": 0.6174864765089262
+        },
+        {
+          "month": "2026-03",
+          "games": 239,
+          "accuracy": 0.7782426778242678,
+          "brier": 0.16465154293281745,
+          "log_loss": 0.5032956982216569
+        },
+        {
+          "month": "2026-04",
+          "games": 96,
+          "accuracy": 0.8020833333333334,
+          "brier": 0.14936090148672446,
+          "log_loss": 0.46704481713229873
+        }
+      ],
+      "weekly": [
+        {
+          "week": "2025-10-20/2025-10-26",
+          "games": 42,
+          "accuracy": 0.5238095238095238,
+          "brier": 0.23432306224801983,
+          "log_loss": 0.6617011454330942
+        },
+        {
+          "week": "2025-10-27/2025-11-02",
+          "games": 52,
+          "accuracy": 0.5961538461538461,
+          "brier": 0.2099704974507993,
+          "log_loss": 0.604151169223377
+        },
+        {
+          "week": "2025-11-03/2025-11-09",
+          "games": 53,
+          "accuracy": 0.6981132075471698,
+          "brier": 0.19272382197682086,
+          "log_loss": 0.5656829076343709
+        },
+        {
+          "week": "2025-11-10/2025-11-16",
+          "games": 52,
+          "accuracy": 0.7307692307692307,
+          "brier": 0.18511026364054411,
+          "log_loss": 0.5501989448925435
+        },
+        {
+          "week": "2025-11-17/2025-11-23",
+          "games": 51,
+          "accuracy": 0.7254901960784313,
+          "brier": 0.18877540166321932,
+          "log_loss": 0.5575485588919874
+        },
+        {
+          "week": "2025-11-24/2025-11-30",
+          "games": 49,
+          "accuracy": 0.6530612244897959,
+          "brier": 0.20739724859352568,
+          "log_loss": 0.6029262304567914
+        },
+        {
+          "week": "2025-12-01/2025-12-07",
+          "games": 55,
+          "accuracy": 0.6727272727272727,
+          "brier": 0.22697402699208918,
+          "log_loss": 0.6458751656209387
+        },
+        {
+          "week": "2025-12-08/2025-12-14",
+          "games": 28,
+          "accuracy": 0.4642857142857143,
+          "brier": 0.2861302396848623,
+          "log_loss": 0.7806005229564468
+        },
+        {
+          "week": "2025-12-15/2025-12-21",
+          "games": 40,
+          "accuracy": 0.525,
+          "brier": 0.2735662674107141,
+          "log_loss": 0.7481509701359522
+        },
+        {
+          "week": "2025-12-22/2025-12-28",
+          "games": 50,
+          "accuracy": 0.54,
+          "brier": 0.26822567867943337,
+          "log_loss": 0.7416770281441744
+        },
+        {
+          "week": "2025-12-29/2026-01-04",
+          "games": 55,
+          "accuracy": 0.6545454545454545,
+          "brier": 0.22429871764292322,
+          "log_loss": 0.6379987654722107
+        },
+        {
+          "week": "2026-01-05/2026-01-11",
+          "games": 55,
+          "accuracy": 0.6363636363636364,
+          "brier": 0.22251685541896257,
+          "log_loss": 0.6395785259579823
+        },
+        {
+          "week": "2026-01-12/2026-01-18",
+          "games": 50,
+          "accuracy": 0.76,
+          "brier": 0.21011168693747423,
+          "log_loss": 0.6104304315258557
+        },
+        {
+          "week": "2026-01-19/2026-01-25",
+          "games": 51,
+          "accuracy": 0.5490196078431373,
+          "brier": 0.2708329380165284,
+          "log_loss": 0.7571235771784058
+        },
+        {
+          "week": "2026-01-26/2026-02-01",
+          "games": 56,
+          "accuracy": 0.5535714285714286,
+          "brier": 0.21726639269917358,
+          "log_loss": 0.6151498108388551
+        },
+        {
+          "week": "2026-02-02/2026-02-08",
+          "games": 49,
+          "accuracy": 0.6530612244897959,
+          "brier": 0.23888717600078796,
+          "log_loss": 0.6846473823931276
+        },
+        {
+          "week": "2026-02-09/2026-02-15",
+          "games": 31,
+          "accuracy": 0.6774193548387096,
+          "brier": 0.21850709968954557,
+          "log_loss": 0.6348792856810864
+        },
+        {
+          "week": "2026-02-16/2026-02-22",
+          "games": 36,
+          "accuracy": 0.6388888888888888,
+          "brier": 0.20219431665014806,
+          "log_loss": 0.5873600077756164
+        },
+        {
+          "week": "2026-02-23/2026-03-01",
+          "games": 51,
+          "accuracy": 0.6470588235294118,
+          "brier": 0.1902278340834819,
+          "log_loss": 0.5592462632238182
+        },
+        {
+          "week": "2026-03-02/2026-03-08",
+          "games": 52,
+          "accuracy": 0.7692307692307693,
+          "brier": 0.17933310277350425,
+          "log_loss": 0.5460771742866
+        },
+        {
+          "week": "2026-03-09/2026-03-15",
+          "games": 53,
+          "accuracy": 0.7547169811320755,
+          "brier": 0.17479585028945077,
+          "log_loss": 0.527408179100039
+        },
+        {
+          "week": "2026-03-16/2026-03-22",
+          "games": 54,
+          "accuracy": 0.7962962962962963,
+          "brier": 0.1544132903098929,
+          "log_loss": 0.4745272731937224
+        },
+        {
+          "week": "2026-03-23/2026-03-29",
+          "games": 54,
+          "accuracy": 0.8148148148148148,
+          "brier": 0.15611891455588467,
+          "log_loss": 0.4818172659725448
+        },
+        {
+          "week": "2026-03-30/2026-04-05",
+          "games": 53,
+          "accuracy": 0.8301886792452831,
+          "brier": 0.13710092760959255,
+          "log_loss": 0.4387786662873208
+        },
+        {
+          "week": "2026-04-06/2026-04-12",
+          "games": 58,
+          "accuracy": 0.7586206896551724,
+          "brier": 0.16223053099770537,
+          "log_loss": 0.4948187287247046
+        }
+      ]
+    },
+    "current_reconstruction": {
+      "elo": {
+        "games": 325,
+        "accuracy": 0.6338461538461538,
+        "brier": 0.22443169413972705,
+        "log_loss": 0.640754412223235
+      },
+      "logistic": {
+        "games": 325,
+        "accuracy": 0.6492307692307693,
+        "brier": 0.21684014333307267,
+        "log_loss": 0.6232180912540536
+      },
+      "ridge_margin": {
+        "games": 325,
+        "accuracy": 0.6584615384615384,
+        "brier": 0.2177989982598826,
+        "log_loss": 0.6261274027677393
+      },
+      "gradient_boosting": {
+        "games": 325,
+        "accuracy": 0.6523076923076923,
+        "brier": 0.21769519894485423,
+        "log_loss": 0.6251138426405274
+      },
+      "coin_flip": {
+        "games": 325,
+        "accuracy": 0.5169230769230769,
+        "brier": 0.25,
+        "log_loss": 0.6931471805599453
+      },
+      "home_always": {
+        "accuracy": 0.5169230769230769
+      },
+      "raw_ensemble": {
+        "games": 325,
+        "accuracy": 0.6461538461538462,
+        "brier": 0.21763545276699706,
+        "log_loss": 0.6253751254153399
+      },
+      "calibrated_ensemble": {
+        "games": 325,
+        "accuracy": 0.6461538461538462,
+        "brier": 0.21851207789681998,
+        "log_loss": 0.6283502983802409,
+        "margin_mae": 11.124852243931041,
+        "total_mae": 15.018052065971888,
+        "total_bias": 3.3440227676796077
+      },
+      "confidence_coverage": [
+        {
+          "threshold": 0.6,
+          "n": 242,
+          "coverage": 0.7446153846153846,
+          "accuracy": 0.7066115702479339
+        },
+        {
+          "threshold": 0.7,
+          "n": 164,
+          "coverage": 0.5046153846153846,
+          "accuracy": 0.7134146341463414
+        },
+        {
+          "threshold": 0.8,
+          "n": 73,
+          "coverage": 0.2246153846153846,
+          "accuracy": 0.821917808219178
+        },
+        {
+          "threshold": 0.85,
+          "n": 41,
+          "coverage": 0.12615384615384614,
+          "accuracy": 0.8292682926829268
+        },
+        {
+          "threshold": 0.9,
+          "n": 9,
+          "coverage": 0.027692307692307693,
+          "accuracy": 0.8888888888888888
+        }
+      ],
+      "monthly": [
+        {
+          "month": "2026-10",
+          "games": 88,
+          "accuracy": 0.625,
+          "brier": 0.22241239625891468,
+          "log_loss": 0.6321079009779351
+        },
+        {
+          "month": "2026-11",
+          "games": 215,
+          "accuracy": 0.6651162790697674,
+          "brier": 0.21341735820118113,
+          "log_loss": 0.6188128138486458
+        },
+        {
+          "month": "2026-12",
+          "games": 22,
+          "accuracy": 0.5454545454545454,
+          "brier": 0.25270011056491215,
+          "log_loss": 0.7065271231845986
+        }
+      ],
+      "weekly": [
+        {
+          "week": "2026-10-19/2026-10-25",
+          "games": 43,
+          "accuracy": 0.6046511627906976,
+          "brier": 0.21568641863537125,
+          "log_loss": 0.6153120429004284
+        },
+        {
+          "week": "2026-10-26/2026-11-01",
+          "games": 49,
+          "accuracy": 0.6530612244897959,
+          "brier": 0.22597239239275488,
+          "log_loss": 0.6418301523622109
+        },
+        {
+          "week": "2026-11-02/2026-11-08",
+          "games": 54,
+          "accuracy": 0.7222222222222222,
+          "brier": 0.17280609498435795,
+          "log_loss": 0.520595108787901
+        },
+        {
+          "week": "2026-11-09/2026-11-15",
+          "games": 51,
+          "accuracy": 0.7450980392156863,
+          "brier": 0.17875780012884626,
+          "log_loss": 0.5380458956910289
+        },
+        {
+          "week": "2026-11-16/2026-11-22",
+          "games": 51,
+          "accuracy": 0.5686274509803921,
+          "brier": 0.26102186185841886,
+          "log_loss": 0.7324229656103444
+        },
+        {
+          "week": "2026-11-23/2026-11-29",
+          "games": 48,
+          "accuracy": 0.5833333333333334,
+          "brier": 0.25056183097386275,
+          "log_loss": 0.7035663839411895
+        },
+        {
+          "week": "2026-11-30/2026-12-06",
+          "games": 29,
+          "accuracy": 0.6206896551724138,
+          "brier": 0.2373104245051478,
+          "log_loss": 0.6768454287247507
+        }
+      ]
+    },
+    "qualification": {
+      "note": "Historical holdout previously examined by earlier research; only future frozen games establish prospective performance."
+    }
+  },
+  "promotion": {
+    "status": "SHADOW_ONLY",
+    "reason": "Historical reconstructed holdout and current-season diagnostic; prospective comparison required."
+  }
+}
