@@ -210,6 +210,8 @@ def build(args):
             try:
                 value=fn()
                 if value:d[key]=value
+                if key=='projected_starting_five' and value:
+                    d['confirmed_starting_lineups']=len(value)==2 and all(x.get('status')=='CONFIRMED' for x in value.values())
             except Exception as ex:challenger_errors.append(labels[g['game_id']]+': '+key+' '+type(ex).__name__)
         p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
         p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')

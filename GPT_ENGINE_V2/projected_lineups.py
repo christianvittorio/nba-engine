@@ -3,7 +3,7 @@ Postgame actual starter labels are never read on or after target date.
 """
 import argparse,json,sqlite3
 from pathlib import Path
-from datetime import datetime,timezone
+from datetime import datetime,timezone,timedelta
 from zoneinfo import ZoneInfo
 import duckdb
 from GPT_ENGINE_V2.learning import identifier
@@ -30,21 +30,24 @@ def capture(con):
         con.execute("INSERT OR IGNORE INTO gpt_v2_lineup_priors VALUES(?,?,?,?,?,?,?)",("player:nba:"+identifier(pid),"team:nba:"+identifier(tid),str(stamp),int(n),rate,minutes,iso(now)))
     con.commit();return {"players":len(rows),"source":urls,"retrieved_at":iso(now),"note":"Historical role priors only; not confirmed lineups."}
 def projected(con,g,doc):
-    if not con.execute("SELECT 1 FROM sqlite_master WHERE name='gpt_v2_lineup_priors'").fetchone():return {}
+    from GPT_ENGINE_V2.live_lineups import lookup
+    now=datetime.now(timezone.utc)
+    result=lookup(con,g,doc,now)
+    if not con.execute("SELECT 1 FROM sqlite_master WHERE name='gpt_v2_lineup_priors'").fetchone():return result
     known={a["player_id"]:a["normalized_status"] for a in doc.get("availability_reports",[])}
-    result={}
     for tid in (g["home_team_id"],g["away_team_id"]):
+        if tid in result:continue
         rs=con.execute("SELECT player_id,asof_date,n,start_rate,minutes,retrieved_at FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<? ORDER BY asof_date DESC",(tid,g["game_date_eastern"])).fetchall()
         if not rs:continue
         latest=rs[0][1];eligible=[]
         for pid,stamp,n,rate,min_,retrieved in rs:
-            if stamp!=latest or n<3 or rate is None or min_ is None or utc(retrieved)>=utc(g["tip_utc"]):continue
+            if stamp!=latest or n<3 or rate is None or min_ is None or not now-timedelta(minutes=90)<=utc(retrieved)<=now<utc(g["tip_utc"]):continue
             if (datetime.fromisoformat(g["game_date_eastern"]).date()-datetime.fromisoformat(stamp).date()).days>3:continue
             status=known.get(pid,"unknown")
             if status in ("out","doubtful"):continue
             eligible.append({"player_id":pid,"availability":status,"prior_start_rate":rate,"prior_minutes":min_,"sample":n})
         eligible.sort(key=lambda x:(-x["prior_start_rate"],-x["prior_minutes"],x["player_id"]))
-        if len(eligible)>=5:result[tid]={"status":"PROJECTED_NOT_CONFIRMED","roster_asof":latest,"players":eligible[:5]}
+        if len(eligible)>=5:result[tid]={"status":"PROJECTED_NOT_CONFIRMED","roster_asof":latest,"source":"historical_roster_and_start_rate","retrieved_at":rs[0][5],"players":eligible[:5]}
     return result
 def main():
     p=argparse.ArgumentParser();p.add_argument("--db",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args()

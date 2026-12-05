@@ -8,7 +8,7 @@ from gpt_engine.v2.contracts import utc
 ROOT=Path(__file__).resolve().parent
 CATEGORIES={"Pregame":"pregame","Player-Props":"player-props","Moneyline":"moneyline","Parlays":"parlays","Niche":"niche","Model-Reviews":"model-review"}
 LAYERS=("team_ensemble_shadow","advanced_stack_shadow","event_rate_shadow","injury_minutes_shadow","player_rotation_shadow","lineup_strength_shadow")
-REQUIRED=("forecast","fresh_moneyline","market_total_spread","prop_quotes","historical_dvp","official_both_teams","projected_both_teams","confirmed_lineups","model_layers","prior_results")
+REQUIRED=("forecast","fresh_moneyline","market_total_spread","prop_quotes","historical_dvp","official_both_teams","projected_both_teams","model_layers","prior_results")
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def name(cat,day):return ("nba-gpt-v2-" if cat=="Pregame" else "")+day+"-"+CATEGORIES[cat]+".md"
 def market_context(g,quotes,now):
@@ -25,6 +25,23 @@ def market_context(g,quotes,now):
         if kind=="total" and set(pair)=={"over","under"} and pair["over"]["line"]==pair["under"]["line"]:totals[(book,obs,stamp)]=pair["over"]["line"]
         if kind=="spread" and set(pair)=={"home","away"} and abs(pair["home"]["line"]+pair["away"]["line"])<1e-8:spreads[(book,obs,stamp)]=pair["home"]["line"]
     return [{"book":k[0],"observed_at_utc":k[1],"retrieved_at_utc":k[2],"game_total":totals[k],"home_spread":spreads[k],"implied_home":(totals[k]-spreads[k])/2,"implied_away":(totals[k]+spreads[k])/2} for k in sorted(totals.keys()&spreads.keys())]
+def lineup_evidence(g,doc,now):
+    observed={}
+    all_ids=set()
+    known={a["player_id"]:a["normalized_status"] for a in doc.get("availability_reports",[])}
+    for tid in (g["home_team_id"],g["away_team_id"]):
+        line=doc.get("projected_starting_five",{}).get(tid,{})
+        ps=line.get("players",[])
+        ids={p.get("player_id") for p in ps}
+        status=line.get("status")
+        try:
+            fresh=now-timedelta(minutes=90)<=utc(line["retrieved_at"])<=now<utc(g["tip_utc"])
+        except (KeyError,ValueError,TypeError):fresh=False
+        if fresh and len(ps)==len(ids)==5 and None not in ids and not ids&all_ids and line.get("source") and status in ("SOURCE_EXPECTED","CONFIRMED","PROJECTED_NOT_CONFIRMED") and not any(known.get(p) in ("out","doubtful") for p in ids):
+            observed[tid]={"status":status,"source":line["source"],"retrieved_at":line["retrieved_at"],"observed_at":line.get("observed_at")}
+            all_ids.update(ids)
+    return {"both_teams":len(observed)==2,"both_confirmed":len(observed)==2 and all(x["status"]=="CONFIRMED" for x in observed.values()),"teams":observed}
+
 def game_checks(g,doc,rows,coverage,market_count,context,now):
     d=doc or {};r=d.get("result",{})
     try:
@@ -42,8 +59,9 @@ def game_checks(g,doc,rows,coverage,market_count,context,now):
     exact=[x for x in quoted if x.get("position_source") and x.get("dvp_method")=="prior-date historical reconstruction" and x.get("rank") is not None]
     historical=coverage.get("historical",{})
     candidate=d.get("team_ensemble_shadow") or {}
-    checks={"forecast":bool(forecast),"fresh_moneyline":market_count>0,"market_total_spread":bool(context),"prop_quotes":bool(quoted),"historical_dvp":bool(exact) and len(exact)==len(quoted) and historical.get("target_rank_count",0)>0,"official_both_teams":teams<=observed,"projected_both_teams":teams<=set(d.get("projected_starting_five",{})),"confirmed_lineups":d.get("confirmed_starting_lineups") is True,"model_layers":all(layers.values()),"prior_results":candidate.get("missing_due_prior_games")==0 and not any("prior final/boxscore coverage incomplete" in x.get("reasons",[]) for x in rows)}
-    return {"checks":checks,"layers":layers,"quoted_rows":len(quoted),"historically_ranked_quoted_rows":len(exact),"screen_rows":len(rows),"official_teams":len(teams&observed),"note":"Observed coverage, not proof of every sportsbook offering or future accuracy."}
+    lineup=lineup_evidence(g,d,now)
+    checks={"forecast":bool(forecast),"fresh_moneyline":market_count>0,"market_total_spread":bool(context),"prop_quotes":bool(quoted),"historical_dvp":bool(exact) and len(exact)==len(quoted) and historical.get("target_rank_count",0)>0,"official_both_teams":teams<=observed,"projected_both_teams":lineup["both_teams"],"model_layers":all(layers.values()),"prior_results":candidate.get("missing_due_prior_games")==0 and not any("prior final/boxscore coverage incomplete" in x.get("reasons",[]) for x in rows)}
+    return {"checks":checks,"lineups":lineup,"layers":layers,"quoted_rows":len(quoted),"historically_ranked_quoted_rows":len(exact),"screen_rows":len(rows),"official_teams":len(teams&observed),"note":"Observed coverage, not proof of every sportsbook offering or future accuracy."}
 def inspect(project,day,expected=None):
     month=day[:7];base=project/"Manifests"/month
     mpath=base/(day+".json")
@@ -93,7 +111,9 @@ def write_status(project,day,expected,workflow_result,gate):
     for c,x in r["files"].items():lines.append(f"- [{c}](../../{x['path']}) — "+("checksum verified" if x["checksum_verified"] else "not checksum verified"))
     lines+=["## Missing evidence / integrity issues",*["- "+x for x in r["issues"]]]
     lines+=["## Per-game coverage"]
-    for gid,c in r.get("game_coverage",{}).items():lines.append("- "+gid+": "+", ".join(k+"="+("PASS" if v else "MISSING") for k,v in c["checks"].items()))
+    for gid,c in r.get("game_coverage",{}).items():
+        lines.append("- "+gid+": "+", ".join(k+"="+("PASS" if v else "MISSING") for k,v in c["checks"].items()))
+        lines.append("Lineup evidence: "+json.dumps(c.get("lineups",{}),sort_keys=True)+"; confirmation is informational at initial report time.")
     if r.get("build_run"):lines.append("Build: https://github.com/christianvittorio/nba-engine/actions/runs/"+r["build_run"])
     (folder/"latest.md").write_text("\n\n".join(lines)+"\n",encoding="utf-8")
     return r

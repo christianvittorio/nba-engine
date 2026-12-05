@@ -38,6 +38,11 @@ def roster(con,g,doc,tid):
         elif st=="confirmed_available":p=1.
         elif p is None:p=1. # explicit provisional availability scenario
         out.append({"id":pid,"status":st,"p":float(p),"minutes":float(minutes),"start":float(start or 0),"fga":rate("fga",.32),"three":rate("fg3a",.13),"tov":rate("tov",.055),"reb":rate("reb",.16),"ast":rate("ast",.105),"fta":rate("fta",.1),"p2":(total("fgm")-total("fg3m")+10.4)/(max(0,total("fga")-total("fg3a"))+20),"p3":(total("fg3m")+7.2)/(total("fg3a")+20),"pft":(total("ftm")+7.8)/(total("fta")+10),"impact":impact.get("player_impact",{}).get(identifier(pid))})
+    line=doc.get("projected_starting_five",{}).get(tid,{})
+    starters={x["player_id"] for x in line.get("players",[])}
+    for player in out:
+        player["source_starter"]=player["id"] in starters
+        if player["source_starter"] and line.get("status")=="CONFIRMED" and player["status"] not in ("out","doubtful"):player["p"]=1.
     return out
 
 def rotations(r,rng,n):
@@ -49,10 +54,12 @@ def rotations(r,rng,n):
     active=active[valid];n=len(active)
     w=np.array([max(.1,x["minutes"]) for x in r]);start=np.array([x["start"] for x in r])
     line=[]
+    source_starters=np.array([x.get("source_starter",False) for x in r])
     for block in range(12):
         weight=w*(1+2*start if block==0 else 1)
         u=np.maximum(rng.random((n,m)),1e-12)
         rank=np.where(active,-np.log(u)/weight,np.inf)
+        if block==0 and source_starters.any():rank=np.where(active & source_starters,-1.,rank)
         line.append(np.argpartition(rank,4,axis=1)[:,:5])
     return np.stack(line,axis=1),valid
 
@@ -123,4 +130,4 @@ def shadow(con,g,doc):
         known=[p for p in ps if p["impact"] is not None]
         data[team+"_impact_minutes_covered"]=sum(data["players"][p["id"]]["minutes_mean"] for p in known)
         data[team+"_weighted_impact_per48"]=sum(data["players"][p["id"]]["minutes_mean"]*p["impact"]/48 for p in known)
-    return {**data,"version":"player-rotation-event-shadow-0.1","status":"SHADOW_UNVALIDATED","feature_cutoff_utc":iso(now),"note":"Four-minute rotation blocks, five players per side, prior player shot/usage rates and fitted team events; unknown availability provisionally active; no confirmed lineup, overtime, validated player calibration or bet probabilities."}
+    return {**data,"version":"player-rotation-event-shadow-0.1","status":"SHADOW_UNVALIDATED","feature_cutoff_utc":iso(now),"note":"Four-minute rotation blocks, five players per side, prior player shot/usage rates and fitted team events; unknown availability provisionally active; selected starters prioritized in opening block when active and represented; no overtime, validated player calibration or bet probabilities."}

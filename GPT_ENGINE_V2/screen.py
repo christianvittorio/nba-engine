@@ -111,7 +111,9 @@ def screen(con, game, quotes, doc, now):
                 se,re,sp=hits(vals,line,side),hits(vals[-10:],line,side),hits(split,line,side)
                 availability=next((a for a in (doc or {}).get('availability_reports',[]) if a['player_id']==pid),{})
                 projected=(doc or {}).get('result',{}).get('player_statistics',{}).get(pid,{})
-                confirmed=bool((doc or {}).get('confirmed_starting_lineups') is True and availability.get('normalized_status') in ('confirmed_available','available','active'))
+                lineup=(doc or {}).get('projected_starting_five',{}).get(tid,{})
+                confirmed_starter=lineup.get('status')=='CONFIRMED' and pid in {p['player_id'] for p in lineup.get('players',[])}
+                confirmed=bool(confirmed_starter or availability.get('normalized_status')=='confirmed_available')
                 fresh=bool(q and now-utc(q['retrieved_at_utc'])<=timedelta(minutes=90) and now-utc(q['observed_at_utc'])<=timedelta(minutes=90))
                 status,reasons=classify(se,re,sp,r,q['decimal_odds'] if q else None,exact_position=position in ('PG','SG','SF','PF','C') and ((pid,tid) in position_metadata or position=='C'),confirmed=confirmed,fresh=fresh,stale=stale,unavailable=availability.get('normalized_status') in ('out','doubtful'),identity_known=identity_known)
                 if mode!='prior-date historical reconstruction':

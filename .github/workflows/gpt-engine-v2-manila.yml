@@ -51,6 +51,12 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
         run: python -m GPT_ENGINE_V2.projected_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-lineups.json
+      - name: Capture authorized current lineup source
+        if: steps.gate.outputs.eligible == 'true'
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+          GPT_V2_LICENSED_LINEUPS_JSON: ${{ secrets.GPT_V2_LICENSED_LINEUPS_JSON }}
+        run: python -m GPT_ENGINE_V2.live_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-live-lineups.json
       - name: Capture current named-book market data
         if: steps.gate.outputs.eligible == 'true'
         env:
