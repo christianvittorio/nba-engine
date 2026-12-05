@@ -1,0 +1,40 @@
+name: GPT_ENGINE_V2 recover verified roadmap evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gpt-engine-v2-recover-evidence.yml'
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: gpt-engine-v2-evidence-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gpt-v2-roadmap-47457473601
+          run-id: 47457473601
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/roadmap-evidence
+      - name: Validate and persist the original generated artifacts
+        run: |
+          DEST=GPT_ENGINE_V2/Models/Evidence/2026-12-05/47457473601
+          mkdir -p "$DEST"
+          for f in legacy-benchmark warehouse-audit event-model injury-model walk-forward; do
+            test -s "/tmp/roadmap-evidence/$f.json"
+            python -m json.tool "/tmp/roadmap-evidence/$f.json" >/dev/null
+            if [ -e "$DEST/$f.json" ]; then cmp "$DEST/$f.json" "/tmp/roadmap-evidence/$f.json"; else cp "/tmp/roadmap-evidence/$f.json" "$DEST/"; fi
+          done
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f "$DEST"
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: preserve original verified roadmap training artifacts"
+          bash GPT_ENGINE_V2/scripts/publish.sh

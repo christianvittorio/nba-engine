@@ -8,7 +8,6 @@ on:
     paths:
       - 'GPT_ENGINE_V2/*.py'
       - 'GPT_ENGINE_V2/tests/**'
-      - '.github/workflows/gpt-engine-v2-manila.yml'
 permissions:
   contents: write
   actions: read
@@ -51,8 +50,7 @@ jobs:
           git config user.email gpt-engine-v2-bot@users.noreply.github.com
           git add -f GPT_ENGINE_V2/Library GPT_ENGINE_V2/Forecasts GPT_ENGINE_V2/Manifests GPT_ENGINE_V2/References
           git diff --cached --quiet || git commit -m "GPT_ENGINE_V2: archive first actual pretip research"
-          git pull --rebase
-          git push
+          bash GPT_ENGINE_V2/scripts/publish.sh
       - id: gate
         run: python -m GPT_ENGINE_V2.run gate
       - name: Ingest independently sourced NBA warehouse
@@ -114,5 +112,4 @@ jobs:
           if [ -d GPT_ENGINE_V2/References ]; then git add -f GPT_ENGINE_V2/References; fi
           git diff --cached --quiet && exit 0
           git commit -m "GPT_ENGINE_V2: archive Manila daily research package"
-          git pull --rebase
-          git push
+          bash GPT_ENGINE_V2/scripts/publish.sh

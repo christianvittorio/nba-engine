@@ -8,7 +8,6 @@ on:
       - 'GPT_ENGINE_V2/event_model.py'
       - 'GPT_ENGINE_V2/injury_model.py'
       - 'GPT_ENGINE_V2/validation.py'
-      - '.github/workflows/gpt-engine-v2-roadmap.yml'
 permissions:
   contents: write
 concurrency:
@@ -66,8 +65,7 @@ jobs:
           git add -f "$DEST"
           git diff --cached --quiet && exit 0
           git commit -m "GPT_ENGINE_V2: archive independent roadmap evidence"
-          git pull --rebase
-          git push
+          bash GPT_ENGINE_V2/scripts/publish.sh
       - name: Enforce evidence completeness
         if: always()
         run: |

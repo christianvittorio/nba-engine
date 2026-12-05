@@ -8,7 +8,6 @@ on:
     paths:
       - 'GPT_ENGINE_V2/monitor.py'
       - 'GPT_ENGINE_V2/tests/test_monitor.py'
-      - '.github/workflows/gpt-engine-v2-monitor.yml'
 permissions:
   contents: write
 concurrency:
@@ -33,5 +32,4 @@ jobs:
           if [ -f GPT_ENGINE_V2/Models/champion.json ]; then git add -f GPT_ENGINE_V2/Models/champion.json; fi
           git diff --cached --quiet && exit 0
           git commit -m "GPT_ENGINE_V2: independent prospective monitoring"
-          git pull --rebase
-          git push
+          bash GPT_ENGINE_V2/scripts/publish.sh
