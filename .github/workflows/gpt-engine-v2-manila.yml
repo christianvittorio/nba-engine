@@ -93,7 +93,7 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         env:
           GPT_V2_ODDS_REDISTRIBUTION_ALLOWED: ${{ vars.GPT_V2_ODDS_REDISTRIBUTION_ALLOWED }}
-        run: python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package
+        run: python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --expected-game-ids "${{ steps.gate.outputs.game_ids }}"
       - name: Preserve incomplete attempts separately from completed report archive
         if: always() && steps.gate.outputs.eligible == 'true'
         uses: actions/upload-artifact@v4

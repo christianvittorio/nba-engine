@@ -56,7 +56,7 @@ def gate():
     now=now_utc(); local=now.astimezone(MANILA); day=local.date().isoformat()
     season=local.year+(local.month>=7)
     sched=source_schedule(season)
-    tips=[]
+    tips=[];game_ids=[]
     for row in sched.itertuples(index=False):
         if pd.isna(row.home_team_id) or pd.isna(row.away_team_id): continue
         if pd.isna(row.start_time):
@@ -64,14 +64,18 @@ def gate():
                 raise ValueError('Named game missing official start time')
             continue
         t=utc(iso(row.start_time))
-        if t.astimezone(MANILA).date()==local.date(): tips.append(t)
+        if t.astimezone(MANILA).date()==local.date():
+            tips.append(t)
+            from GPT_ENGINE_V2.learning import identifier
+            game_ids.append('game:nba:'+identifier(row.game_id).zfill(10))
     state='ALREADY_COMPLETE' if complete(day) else window(tips,now)
-    result={'date':day,'state':state,'game_count':len(tips),'first_tip':iso(min(tips)) if tips else None,'checked_at':iso(now)}
+    result={'date':day,'state':state,'game_count':len(tips),'game_ids':game_ids,'first_tip':iso(min(tips)) if tips else None,'checked_at':iso(now)}
     print(json.dumps(result))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
             f.write('eligible='+str(state=='ELIGIBLE').lower()+'\n')
             f.write('date='+day+'\n')
+            f.write('game_ids='+','.join(sorted(game_ids))+'\n')
     return result
 
 def read_quotes(path):
@@ -155,6 +159,9 @@ def build(args):
     output=args.output; output.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(args.db); con.row_factory=sqlite3.Row
     games=[dict(x) for x in con.execute("SELECT * FROM games WHERE tip_utc IS NOT NULL AND status NOT IN ('postponed','cancelled') ORDER BY tip_utc,game_id") if utc(x['tip_utc']).astimezone(MANILA).date().isoformat()==day]
+    expected=getattr(args,'expected_game_ids',None)
+    if expected and {g['game_id'] for g in games}!=set(expected.split(',')):
+        raise ValueError('Ingested slate differs from official gate slate; refusing partial coverage')
     tips=[utc(g['tip_utc']) for g in games]
     if window(tips,start)!='ELIGIBLE':
         print('No eligible full-slate build at actual start; no late pregame generated.')
@@ -308,7 +315,7 @@ def build(args):
 def main():
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='command',required=True)
     sub.add_parser('gate')
-    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000)
+    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids')
     a=ap.parse_args()
     if a.command=='gate': gate();return 0
     return build(a)
