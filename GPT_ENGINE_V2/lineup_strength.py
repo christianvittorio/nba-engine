@@ -43,26 +43,30 @@ def pair(h,a):
     return np.r_[h,a,h-a]
 def observations(year,cutoff):
     urls={k:season_url(k,year) for k in ("schedule","rosters_daily","player_game_status","player_game_logs","injury_report")}
+    # The provider's saved daily roster feed starts in 2026-27.
+    # For older seasons, reconstruct membership only from earlier box-score
+    # status observations, never the target game's actual roster.
     q="""WITH games AS(
       SELECT game_id,game_date,start_time,home_team_id AS team_id FROM read_parquet(?) WHERE status='final' AND game_date<? AND starts_with(lpad(CAST(game_id AS VARCHAR),10,'0'),'002')
       UNION ALL SELECT game_id,game_date,start_time,away_team_id AS team_id FROM read_parquet(?) WHERE status='final' AND game_date<? AND starts_with(lpad(CAST(game_id AS VARCHAR),10,'0'),'002')),
-      roster AS(SELECT DISTINCT team_id,as_of_date FROM read_parquet(?)),
-      gr AS(SELECT g.*,r.as_of_date FROM games g ASOF LEFT JOIN roster r ON g.team_id=r.team_id AND g.game_date>r.as_of_date),
-      members AS(SELECT g.*,r.player_id FROM gr g JOIN read_parquet(?) r ON g.team_id=r.team_id AND g.as_of_date=r.as_of_date
-       WHERE date_diff('day',g.as_of_date,g.game_date)<=3),
       history AS(SELECT s.team_id,s.player_id,g.game_date,avg(CASE WHEN s.played THEN a.min ELSE 0 END) OVER w AS minutes,count(*) OVER w AS n
        FROM read_parquet(?) s JOIN read_parquet(?) g USING(game_id)
        LEFT JOIN read_parquet(?) a ON s.game_id=a.game_id AND s.player_id=a.player_id AND s.team_id=a.team_id
        WHERE g.status='final' AND starts_with(lpad(CAST(s.game_id AS VARCHAR),10,'0'),'002')
        WINDOW w AS(PARTITION BY s.team_id,s.player_id ORDER BY g.game_date ROWS BETWEEN 9 PRECEDING AND CURRENT ROW)),
-      prior AS(SELECT m.*,h.minutes,h.n FROM members m ASOF LEFT JOIN history h ON m.team_id=h.team_id AND m.player_id=h.player_id AND m.game_date>h.game_date),
+      days AS(SELECT DISTINCT game_date FROM games),
+      players AS(SELECT DISTINCT player_id FROM history),
+      membership AS(SELECT d.game_date AS target_date,h.* FROM (SELECT * FROM days CROSS JOIN players) d
+       ASOF LEFT JOIN history h ON d.player_id=h.player_id AND d.game_date>h.game_date
+       WHERE date_diff('day',h.game_date,d.game_date)<=30),
+      prior AS(SELECT g.game_id,g.team_id,m.player_id,m.minutes,m.n FROM games g JOIN membership m ON g.game_date=m.target_date AND g.team_id=m.team_id),
       injury AS(SELECT i.game_id,i.team_id,i.player_id,i.status,i.report_time FROM read_parquet(?) i JOIN games g ON i.game_id=g.game_id AND i.team_id=g.team_id
        WHERE i.report_time<=g.start_time-INTERVAL '2 hours' AND i.report_time>=g.start_time-INTERVAL '36 hours'
        QUALIFY i.report_time=max(i.report_time) OVER(PARTITION BY i.game_id,i.team_id)),
       j AS(SELECT p.game_id,p.team_id,p.player_id,p.minutes,p.n,i.status FROM prior p LEFT JOIN injury i ON p.game_id=i.game_id AND p.team_id=i.team_id AND p.player_id=i.player_id)
       SELECT DISTINCT game_id,team_id,player_id,minutes,status FROM j WHERE n>=3 AND minutes IS NOT NULL"""
     with duckdb.connect() as c:
-        d=c.execute(q,[urls["schedule"],cutoff,urls["schedule"],cutoff,urls["rosters_daily"],urls["rosters_daily"],urls["player_game_status"],urls["schedule"],urls["player_game_logs"],urls["injury_report"]]).df()
+        d=c.execute(q,[urls["schedule"],cutoff,urls["schedule"],cutoff,urls["player_game_status"],urls["schedule"],urls["player_game_logs"],urls["injury_report"]]).df()
     out=defaultdict(list)
     for r in d.to_dict("records"):
         out[(identifier(r["game_id"]).zfill(10),identifier(r["team_id"]))].append(r)
@@ -101,7 +105,7 @@ def train(last,cutoff,output):
         reg=Ridge(alpha=150).fit(Z[tr],margin[tr])
         result[label]={**prob_metrics(pp,y[te]),"margin_mae":float(np.mean(abs(reg.predict(Z[te])-margin[te])))}
         export[label]={"mean":scale.mean_.tolist(),"scale":scale.scale_.tolist(),"logistic":linear_export(lr),"calibration":linear_export(cal),"margin":linear_export(reg)}
-    obj={"version":"prior-roster-apm-strength-0.1","trained_at":iso(datetime.now(timezone.utc)),"season":last,"coverage":counts,"metrics":result,"models":export,"current_season_preseason_impact":impact_by_year[last],"checkpoint":checkpoint,"qualification":"Historical corrected roster/archive data; unknown unlisted players provisionally eligible, official T-2h rows only. Player strength observational, not causal. Actual starters excluded from features."}
+    obj={"version":"prior-roster-apm-strength-0.1","trained_at":iso(datetime.now(timezone.utc)),"season":last,"coverage":counts,"metrics":result,"models":export,"current_season_preseason_impact":impact_by_year[last],"checkpoint":checkpoint,"qualification":"Historical membership reconstructed from most recent prior box-score player-status observations within 30 days; daily roster snapshots only available in 2026-27. Live roster source differs; trade, long absence and roster completeness risks remain. Unknown unlisted players provisionally eligible, official T-2h rows only. Player strength observational, not causal. Actual starters excluded from features."}
     output.write_text(json.dumps(obj,allow_nan=False),encoding="utf-8")
     print(json.dumps({k:obj[k] for k in ("coverage","metrics","qualification")}),flush=True)
 def shadow(con,g,doc):
