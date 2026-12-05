@@ -39,7 +39,7 @@ def event_shadow(con,g):
     seed=int(hashlib.sha256(g["game_id"].encode()).hexdigest()[:8],16)
     raw,score=simulate_pair(pred,np.asarray(m["residuals"]),seed,10000)
     cp=float(sigmoid(m["calibration"]["a"]*logit(raw)+m["calibration"]["b"]))
-    return {"status":"SHADOW_ONLY","model_version":m["version"],"model_path":str(p.relative_to(ROOT)),"model_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"feature_cutoff_utc":iso(now),"trials":10000,"raw_p_home":raw,"home_win_probability":cp,"expected_home_score":float(score[0]),"expected_away_score":float(score[1]),"note":"Fitted team box-score event rates, separate from possession simulation; no confirmed lineups or player-level probability calibration."}
+    return {"status":"SHADOW_ONLY","model_version":m["version"],"model_path":str(p.relative_to(ROOT)),"model_sha256":hashlib.sha256(p.read_bytes()).hexdigest(),"feature_cutoff_utc":iso(now),"trials":10000,"predicted_rates":pred.tolist(),"raw_p_home":raw,"home_win_probability":cp,"expected_home_score":float(score[0]),"expected_away_score":float(score[1]),"note":"Fitted team box-score event rates, separate from possession simulation; no confirmed lineups or player-level probability calibration."}
 def injury_shadow(con,g,doc):
     m,p=artifact("injury-model.json")
     if not m:return None

@@ -20,6 +20,7 @@ from GPT_ENGINE_V2.monitor import primary
 from GPT_ENGINE_V2.registry import predict_active
 from GPT_ENGINE_V2.live_evidence import event_shadow, injury_shadow
 from GPT_ENGINE_V2.projected_lineups import projected
+from GPT_ENGINE_V2.player_sim import shadow as player_shadow
 
 ROOT=Path(__file__).resolve().parents[1]
 PROJECT=ROOT/'GPT_ENGINE_V2'
@@ -195,7 +196,7 @@ def build(args):
     for g in games:
         d=docs.get(g['game_id'])
         if not d: continue
-        for key,fn in (('event_rate_shadow',lambda:event_shadow(con,g)),('injury_minutes_shadow',lambda:injury_shadow(con,g,d)),('projected_starting_five',lambda:projected(con,g,d))):
+        for key,fn in (('event_rate_shadow',lambda:event_shadow(con,g)),('injury_minutes_shadow',lambda:injury_shadow(con,g,d)),('projected_starting_five',lambda:projected(con,g,d)),('player_rotation_shadow',lambda:player_shadow(con,g,d))):
             try:
                 value=fn()
                 if value:d[key]=value
@@ -225,7 +226,7 @@ def build(args):
             if doc.get('active_challengers'):breakdown.append('Active candidate cohort: '+json.dumps([{k:c[k] for k in ('model_sha256','home_win_probability','feature_cutoff_utc','missing_due_prior_games')} for c in doc['active_challengers']]))
             promoted=doc.get('primary_winner_prediction')
             if promoted: breakdown.append(f"Promoted winner predictor: home win {promoted['home_win_probability']:.1%}; raw possession score and probabilities retained for independent grading.")
-            for key in ('event_rate_shadow','injury_minutes_shadow','projected_starting_five'):
+            for key in ('event_rate_shadow','injury_minutes_shadow','projected_starting_five','player_rotation_shadow'):
                 if doc.get(key):breakdown.append(key+' (research, not confirmed): '+json.dumps(doc[key],sort_keys=True))
             comparison_data=comparison(g,doc,names,games)
             breakdown.append('Cross-model disagreement (separate cutoffs): '+json.dumps(comparison_data,sort_keys=True))
