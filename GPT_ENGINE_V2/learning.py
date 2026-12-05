@@ -238,7 +238,7 @@ def train(rows,audit,last):
     m["residuals"]=np.column_stack([margin[cal]-pm[cal],total[cal]-pt[cal]]).tolist()
     m["checkpoint"]=checkpoint
     m["trained_at"]=datetime.now(timezone.utc).isoformat()
-    m["data_audit"]=audit;m["fit_dates"]={"train_before":str(days[tr].max()),"selection_end":str(days[select].max()),"calibration_end":str(days[cal].max()),"holdout_season":test_season,"current_season":last}
+    m["data_audit"]=audit;m["fit_dates"]={"train_before":str(max(days[tr])),"selection_end":str(max(days[select])),"calibration_end":str(max(days[cal])),"holdout_season":test_season,"current_season":last}
     m["validation"]={}
     for label,mask in (("holdout",test),("current_reconstruction",current)):
         if not mask.any():continue
@@ -250,12 +250,18 @@ def train(rows,audit,last):
         report["calibrated_ensemble"]=prob_metrics(pred[mask],yy)
         report["calibrated_ensemble"].update({"margin_mae":float(np.mean(abs(pm[mask]-margin[mask]))),"total_mae":float(np.mean(abs(pt[mask]-total[mask]))),"total_bias":float(np.mean(pt[mask]-total[mask]))})
         report["confidence_coverage"]=bands(pred[mask],yy)
+        report["monthly"]=[]
+        months=pd.to_datetime(days[mask]).to_period("M").astype(str)
+        for month in sorted(set(months)):
+            mm=months==month
+            report["monthly"].append({"month":month,**prob_metrics(pred[mask][mm],yy[mm])})
         report["weekly"]=[]
         weeks=pd.to_datetime(days[mask]).to_period("W-SUN").astype(str)
         for week in sorted(set(weeks)):
             wm=weeks==week
             report["weekly"].append({"week":week,**prob_metrics(pred[mask][wm],yy[wm])})
         m["validation"][label]=report
+    m["validation"]["qualification"]={"note":"Historical holdout previously examined by earlier research; only future frozen games establish prospective performance."}
     m["promotion"]={"status":"SHADOW_ONLY","reason":"Historical reconstructed holdout and current-season diagnostic; prospective comparison required."}
     return m
 
@@ -306,5 +312,5 @@ def main():
     summary={k:m[k] for k in ("version","trained_at","data_audit","fit_dates","weights","calibration","validation","promotion")}
     (a.output/"training-evidence.json").write_text(json.dumps(summary,indent=2,allow_nan=False),encoding="utf-8")
     print(json.dumps({k:summary[k] for k in ("version","fit_dates","weights","promotion")}))
-    for label,report in m["validation"].items():print(label,json.dumps({k:v for k,v in report.items() if k!="weekly"}))
+    for label,report in m["validation"].items():print(label,json.dumps({k:v for k,v in report.items() if k not in ("weekly","monthly")}))
 if __name__=="__main__":main()
