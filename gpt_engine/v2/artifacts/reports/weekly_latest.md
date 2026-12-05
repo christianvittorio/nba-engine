@@ -1,18 +1,18 @@
 # NBA Engine — Rolling weekly forecast postmortem — 2026-11-28 to 2026-12-04 ET
 
-**Generated (UTC):** 2026-12-05T18:52:47Z
+**Generated (UTC):** 2026-12-05T23:22:26Z
 **Method:** original immutable first-issue forecasts only, joined by NBA game ID to independently sourced verified finals.
 **Missing results remain UNGRADED**, not losses or wins.
 **Status:** research / not statistically validated.
 
 ## Weekly metrics
 
-- **Graded games:** 44.
-- **Correct winners:** 21/44 (47.7%).
-- **Total MAE:** 15.243 points; **signed total bias (pred minus actual):** 9.804 points.
-- **Margin MAE:** 11.304 points.
-- **Brier:** 0.2589; **log loss:** 0.7098.
-- **Actual minutes matched to earlier projected minutes:** 764; **minutes MAE:** 5.196.
+- **Graded games:** 46.
+- **Correct winners:** 23/46 (50.0%).
+- **Total MAE:** 15.637 points; **signed total bias (pred minus actual):** 9.614 points.
+- **Margin MAE:** 10.986 points.
+- **Brier:** 0.2555; **log loss:** 0.7029.
+- **Actual minutes matched to earlier projected minutes:** 796; **minutes MAE:** 5.267.
 
 ## Biggest forecast misses
 
@@ -22,12 +22,12 @@
 | 2026-11-29 | game:nba:0022600302 | 57.9% | away | NO | 241.5 | 198 | +43.5 | +10.9 |
 | 2026-12-01 | game:nba:0022600320 | 59.8% | home | NO | 240.0 | 200 | +40.0 | -10.0 |
 | 2026-12-01 | game:nba:0022600321 | 60.4% | home | YES | 238.5 | 205 | +33.5 | -0.1 |
+| 2026-12-04 | game:nba:0022601202 | 53.7% | home | YES | 234.7 | 205 | +29.7 | -6.9 |
 | 2026-12-01 | game:nba:0022600324 | 66.2% | away | NO | 227.2 | 198 | +29.2 | +17.1 |
 | 2026-11-30 | game:nba:0022600317 | 70.6% | home | NO | 229.4 | 257 | -27.6 | -16.7 |
 | 2026-11-30 | game:nba:0022600315 | 62.6% | home | YES | 239.6 | 215 | +24.6 | +0.0 |
 | 2026-12-02 | game:nba:0022600330 | 63.6% | away | NO | 223.8 | 200 | +23.8 | +14.4 |
 | 2026-11-29 | game:nba:0022600310 | 64.5% | home | YES | 230.7 | 208 | +22.7 | +4.4 |
-| 2026-12-03 | game:nba:0022600338 | 51.4% | away | YES | 242.6 | 220 | +22.6 | +11.5 |
 
 ## Evidence-driven error diagnosis
 
@@ -37,10 +37,10 @@
 
 ## Guarded online scoring-bias experiment
 
-- **Walk-forward games meeting the 12-prior-final gate:** 22.
-- **Raw → shadow total MAE:** 15.767 → 14.103.
-- **Improvement in MAE:** 1.664.
-- **Positive dates:** 2/3.
+- **Walk-forward games meeting the 12-prior-final gate:** 24.
+- **Raw → shadow total MAE:** 16.477 → 14.952.
+- **Improvement in MAE:** 1.525.
+- **Positive dates:** 2/4.
 - **Evidence gate:** PASSED (research only).
 - No automatic release of corrections, odds, player props or winner probabilities. Candidate evaluated strictly against games after each of its actual training-time cutoffs.
 
