@@ -18,6 +18,9 @@ def active_paths(project=PROJECT,now=None):
         raw=path.read_bytes();sha=hashlib.sha256(raw).hexdigest()
         if sha in seen:continue
         seen.add(sha);m=json.loads(raw)
+        dates=m.get("fit_dates",{})
+        # Reject invalid chronological artifacts, including superseded first adaptive experiment.
+        if not dates.get("train_before") or not dates["train_before"]<dates.get("selection_end","")<dates.get("calibration_end",""):continue
         stamp=utc(m["trained_at"])
         if stamp>now:continue
         if path==paths[0] or sha==champion_sha:out.append(path)

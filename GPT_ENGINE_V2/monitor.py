@@ -74,7 +74,7 @@ def run(project=PROJECT):
             old=finals.get(gid)
             if not old or (old["home_score"],old["away_score"])!=(row["home_score"],row["away_score"]):
                 f.write(json.dumps(row,sort_keys=True)+"\n");finals[gid]=row
-    baseline=[];paired=defaultdict(list);missing=0
+    baseline=[];paired=defaultdict(list);specialized=defaultdict(list);missing=0
     for gid,d in docs.items():
         f=finals.get(gid)
         if not f or utc(f["tip_utc"])!=utc(d["tip_utc"]):continue
@@ -91,6 +91,13 @@ def run(project=PROJECT):
             seen.add(c["model_sha256"])
             paired[c["model_sha256"]].append({**r,"candidate":c["home_win_probability"],"total_error":c["expected_home_score"]+c["expected_away_score"]-h-a,"margin_error":c["expected_home_score"]-c["expected_away_score"]-h+a})
         if not seen:missing+=1
+        for kind in ("advanced_stack_shadow","event_rate_shadow","player_rotation_shadow","lineup_strength_shadow"):
+            c=d.get(kind)
+            if not c or not c.get("feature_cutoff_utc") or utc(c["feature_cutoff_utc"])>=utc(d["tip_utc"]):continue
+            p=c.get("home_win_probability",c.get("regulation_win_share_half_ties"))
+            if p is None:continue
+            key=kind+":"+c.get("model_sha256",c.get("version","unversioned"))
+            specialized[key].append({**r,"candidate":p})
     week=[r for r in baseline if (datetime.fromisoformat(today).date()-timedelta(days=7)).isoformat()<=r["day"]<today]
     result={"issued_at_utc":iso(now),"forecast_count":len(docs),"settled":len(baseline),"ungraded":len(docs)-len(baseline),"baseline_all":score(baseline,"baseline"),"baseline_last7_completed_pht":score(week,"baseline"),"missing_or_stale_challenger":missing,"models":{}}
     for key,rows in paired.items():
@@ -117,6 +124,7 @@ def run(project=PROJECT):
             key,gate=min(eligible,key=lambda x:x[1]["brier_delta"])
             registry.write_text(json.dumps({"status":"PROMOTED_WINNER_ONLY","model_sha256":key,"promoted_at_utc":iso(now),"validation":gate,"note":"Winner probability only; raw possession baseline retained."},indent=2)+"\n")
     result["active_candidate_hashes"]=sorted(active)
+    result["specialized_shadow_models"]={k:{"baseline":score(v,"baseline"),"candidate":score(v,"candidate"),"note":"Research only; regulation-only probabilities are diagnostics, not final-game calibrated."} for k,v in specialized.items()}
     result["error_diagnosis"]={"baseline_total_bias":float(np.mean([r["total_error"] for r in baseline])) if baseline else None,"baseline_margin_mae":float(np.mean([abs(r["margin_error"]) for r in baseline])) if baseline else None,"candidate_score_errors":{k:{"total_bias":float(np.mean([r["total_error"] for r in z])),"margin_mae":float(np.mean([abs(r["margin_error"]) for r in z]))} for k,z in paired.items()}}
     dest=folder/"latest.json";dest.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     report=project/"Library/Model-Reviews"/today[:7]/(today+"-monitor.md")

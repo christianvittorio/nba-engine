@@ -1,0 +1,37 @@
+name: GPT_ENGINE_V2 recover corrected adaptive evidence
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/gpt-engine-v2-recover-adaptive.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gpt-v2-training-47459736528
+          run-id: 47459736528
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: /tmp/gpt-v2-adapted
+      - run: |
+          DEST=GPT_ENGINE_V2/Models/Candidates/2026-12-05/47459736528
+          mkdir -p "$DEST"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('/tmp/gpt-v2-adapted/training-evidence.json').read_text())['fit_dates']
+          assert d['adapt_current'] and d['train_before']<d['selection_end']<d['calibration_end']
+          PY
+          cp /tmp/gpt-v2-adapted/challenger.json /tmp/gpt-v2-adapted/training-evidence.json "$DEST/"
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f "$DEST"
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: register verified chronological current-season challenger"
+          bash GPT_ENGINE_V2/scripts/publish.sh
