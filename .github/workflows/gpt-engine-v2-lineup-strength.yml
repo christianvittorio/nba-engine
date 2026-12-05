@@ -1,0 +1,41 @@
+name: GPT_ENGINE_V2 pregame lineup strength ablation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/lineup_strength.py'
+      - '.github/workflows/gpt-engine-v2-lineup-strength.yml'
+permissions:
+  contents: write
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
+      - run: python -m pytest -q GPT_ENGINE_V2/tests/test_lineup_strength.py
+      - name: Evaluate genuinely pregame roster and player-strength features
+        run: |
+          S=$(TZ=America/New_York date +%Y)
+          M=$(TZ=America/New_York date +%m)
+          if [ "$((10#$M))" -ge 7 ]; then S=$((S+1)); fi
+          python -m GPT_ENGINE_V2.lineup_strength --last "$S" --cutoff "$(TZ=America/New_York date +%Y-%m-%d)" --output /tmp/lineup-strength.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lineup-strength-${{ github.run_id }}
+          path: /tmp/lineup-strength.json
+          if-no-files-found: warn
+      - run: |
+          cp /tmp/lineup-strength.json GPT_ENGINE_V2/Models/
+          git config user.name gpt-engine-v2-bot
+          git config user.email gpt-engine-v2-bot@users.noreply.github.com
+          git add -f GPT_ENGINE_V2/Models/lineup-strength.json
+          git diff --cached --quiet && exit 0
+          git commit -m "GPT_ENGINE_V2: register pregame lineup-strength evidence"
+          bash GPT_ENGINE_V2/scripts/publish.sh
