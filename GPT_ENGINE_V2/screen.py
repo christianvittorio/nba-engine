@@ -40,6 +40,12 @@ def screen(con, game, quotes, doc, now):
     history,teams=_history(con,season,day)
     pos,position_metadata=positions(con,season,day,now)
     ranks,coverage=defense_ranks(history,pos,{tid for _,tid in teams})
+    try:
+        from GPT_ENGINE_V2.dvp_history import capture
+        historical,historical_roles,historical_audit=capture(con,season,day,history)
+    except Exception as e:
+        historical,historical_roles={},{};historical_audit={'error':type(e).__name__}
+    coverage['historical']=historical_audit
     roster=defaultdict(list)
     by_player=defaultdict(list)
     for h in history:
@@ -85,13 +91,31 @@ def screen(con, game, quotes, doc, now):
                     d=ranks.get((t,position,stat))
                     if not d: return None
                     return d['rank_most_allowed'] if side=='over' else d['rank_least_allowed']
-                r=rank(opp)
-                split=[v for h,v in history_rows if rank(h['opponent_id']) is not None and rank(h['opponent_id'])<=10]
+                target_key=(opp,position,stat)
+                target=historical.get(day,{}).get(target_key)
+                mode='prior-date historical reconstruction' if target else 'retrospective current ranks'
+                if target:
+                    direction=0 if side=='over' else 1
+                    r=target[direction]
+                    eligible=[]
+                    for h,v in history_rows:
+                        if historical_roles.get((h['game_id'],h['player_id']))!=position:continue
+                        old=historical.get(h['day'],{}).get((h['opponent_id'],position,stat))
+                        if old:eligible.append((v,old[direction]))
+                    split=[v for v,k in eligible if k<=10]
+                    rankable=len(eligible)
+                else:
+                    r=rank(opp)
+                    split=[v for h,v in history_rows if rank(h['opponent_id']) is not None and rank(h['opponent_id'])<=10]
+                    rankable=sum(rank(h['opponent_id']) is not None for h,v in history_rows)
                 se,re,sp=hits(vals,line,side),hits(vals[-10:],line,side),hits(split,line,side)
                 availability=next((a for a in (doc or {}).get('availability_reports',[]) if a['player_id']==pid),{})
                 projected=(doc or {}).get('result',{}).get('player_statistics',{}).get(pid,{})
                 confirmed=bool((doc or {}).get('confirmed_starting_lineups') is True and availability.get('normalized_status') in ('confirmed_available','available','active'))
                 fresh=bool(q and now-utc(q['retrieved_at_utc'])<=timedelta(minutes=90) and now-utc(q['observed_at_utc'])<=timedelta(minutes=90))
                 status,reasons=classify(se,re,sp,r,q['decimal_odds'] if q else None,exact_position=position in ('PG','SG','SF','PF','C') and ((pid,tid) in position_metadata or position=='C'),confirmed=confirmed,fresh=fresh,stale=stale,unavailable=availability.get('normalized_status') in ('out','doubtful'),identity_known=identity_known)
-                rows.append(dict(game_id=game['game_id'],player=player,stat=stat,side=side,line=line,position=position,position_source=position_metadata.get((pid,tid)),season=se,last10=re,dvp=sp,rank=r,book=book,odds=q['decimal_odds'] if q else None,quote_time=q.get('retrieved_at_utc') if q else None,minutes=projected.get('minutes',{}).get('mean'),availability=availability.get('normalized_status','unknown'),status=status,reasons=reasons))
+                if mode!='prior-date historical reconstruction':
+                    if status=='PASS':status='CONDITIONAL'
+                    reasons.append('historical pregame DvP ranks unavailable; retrospective split only')
+                rows.append(dict(dvp_method=mode,dvp_rankable=rankable,game_id=game['game_id'],player=player,stat=stat,side=side,line=line,position=position,position_source=position_metadata.get((pid,tid)),season=se,last10=re,dvp=sp,rank=r,book=book,odds=q['decimal_odds'] if q else None,quote_time=q.get('retrieved_at_utc') if q else None,minutes=projected.get('minutes',{}).get('mean'),availability=availability.get('normalized_status','unknown'),status=status,reasons=reasons))
     return rows,coverage

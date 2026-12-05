@@ -91,7 +91,7 @@ def markdown_table(rows):
     permitted=os.getenv('GPT_V2_ODDS_REDISTRIBUTION_ALLOWED')=='true'
     for x in rows:
         price=('not quoted' if x['odds'] is None else f"{x['odds']:.2f}" if permitted else '>=1.50' if x['odds']>=1.50 else '<1.50')
-        fields=[x['player'],f"{x['stat']} {x['side']} {x['line']:g}",pct(x['season']),pct(x['last10']),pct(x['dvp']),str(x['rank'] or 'N/A'),(x['position'] or 'unknown')+(' / '+x['position_source']['asof_date'] if x.get('position_source') else ''),price,(x['book'] or 'none')+' / '+str(x['quote_time'] or 'N/A'),f"{x['minutes']:.1f}" if x['minutes'] is not None else 'N/A',x['availability'],x['status']+' — '+('; '.join(x['reasons']) or 'all historical gates met; not calibrated')]
+        fields=[x['player'],f"{x['stat']} {x['side']} {x['line']:g}",pct(x['season']),pct(x['last10']),pct(x['dvp'])+' / '+x.get('dvp_method','unknown')+' / rankable '+str(x.get('dvp_rankable','N/A')),str(x['rank'] or 'N/A'),(x['position'] or 'unknown')+(' / '+x['position_source']['asof_date'] if x.get('position_source') else ''),price,(x['book'] or 'none')+' / '+str(x['quote_time'] or 'N/A'),f"{x['minutes']:.1f}" if x['minutes'] is not None else 'N/A',x['availability'],x['status']+' — '+('; '.join(x['reasons']) or 'all historical gates met; not calibrated')]
         lines.append('| '+' | '.join(str(v).replace('|','/') for v in fields)+' |')
     return '\n'.join(lines)
 
@@ -216,7 +216,7 @@ def build(args):
         except Exception as ex:challenger_errors.append(labels[g['game_id']]+': advanced_stack_shadow '+type(ex).__name__)
     now=now_utc()
     quotes=read_quotes(args.odds)
-    props=['# 70/70/70 player-prop research — '+day+' PHT','Retrospective DvP ranks from current-season prior-date boxscores and published exact role when available; broad G/F labels remain conditional. Not a walk-forward ranking. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
+    props=['# 70/70/70 player-prop research — '+day+' PHT','Prior-date reconstructed DvP ranks preferred; any fallback using current rankings is marked retrospective and conditional. Archive reconstruction is not proof of original pregame capture. No historical hit rate equals a predictive probability. Exact provider prices are redacted unless redistribution is permitted.']
     money=['# Moneyline research — '+day+' PHT']
     slate=['| Game / PHT tip | Score (away/home) | Win probability (away/home) | Cutoff UTC / simulations |','|---|---|---|---|']
     breakdown=[]; market_coverage=0; prop_quote_games=0
