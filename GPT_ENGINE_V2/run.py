@@ -17,6 +17,7 @@ from GPT_ENGINE_V2.learning import shadow, MODEL
 from GPT_ENGINE_V2.prospective import review as prospective_review
 from GPT_ENGINE_V2.comparison import comparison
 from GPT_ENGINE_V2.monitor import primary
+from GPT_ENGINE_V2.registry import predict_active
 from GPT_ENGINE_V2.live_evidence import event_shadow, injury_shadow
 from GPT_ENGINE_V2.projected_lineups import projected
 
@@ -179,11 +180,14 @@ def build(args):
         d=docs.get(g['game_id'])
         if not d: continue
         try:
-            candidate=shadow(con,g)
-            if candidate:
-                d['team_ensemble_shadow']=candidate
-                promoted=primary(candidate)
-                if promoted: d['primary_winner_prediction']=promoted
+            candidates,errors=predict_active(con,g,PROJECT)
+            challenger_errors.extend(labels[g['game_id']]+': '+str(e) for e in errors)
+            if candidates:
+                d['team_ensemble_shadow']=candidates[0]
+                d['active_challengers']=candidates
+                for candidate in candidates:
+                    promoted=primary(candidate)
+                    if promoted:d['primary_winner_prediction']=promoted
                 p=next(p for p in forecasts.glob('*.json') if json.loads(p.read_text())['game_id']==g['game_id'])
                 p.write_text(json.dumps(d,indent=2,allow_nan=False)+'\n',encoding='utf-8')
             else: challenger_errors.append(labels[g['game_id']]+': no trained artifact yet')
@@ -218,6 +222,7 @@ def build(args):
             candidate=doc.get('team_ensemble_shadow')
             if candidate:
                 breakdown.append(f"Trained challenger (SHADOW ONLY): {candidate['expected_away_score']:.1f}–{candidate['expected_home_score']:.1f}; home win {candidate['home_win_probability']:.1%}; component home probabilities {json.dumps(candidate['component_home_probabilities'])}; missing prior games {candidate['missing_due_prior_games']}; cutoff {candidate['feature_cutoff_utc']}.")
+            if doc.get('active_challengers'):breakdown.append('Active candidate cohort: '+json.dumps([{k:c[k] for k in ('model_sha256','home_win_probability','feature_cutoff_utc','missing_due_prior_games')} for c in doc['active_challengers']]))
             promoted=doc.get('primary_winner_prediction')
             if promoted: breakdown.append(f"Promoted winner predictor: home win {promoted['home_win_probability']:.1%}; raw possession score and probabilities retained for independent grading.")
             for key in ('event_rate_shadow','injury_minutes_shadow','projected_starting_five'):

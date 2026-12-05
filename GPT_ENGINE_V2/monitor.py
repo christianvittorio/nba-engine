@@ -83,22 +83,41 @@ def run(project=PROJECT):
         day=utc(d["tip_utc"]).astimezone(MANILA).date().isoformat()
         p=d["result"]["home_win_probability"];r={"game_id":gid,"day":day,"y":int(h>a),"baseline":p}
         baseline.append(r)
-        c=d.get("team_ensemble_shadow")
-        if not c or c.get("missing_due_prior_games") or not utc(c["model_trained_at"])<=utc(c["feature_cutoff_utc"])<utc(d["tip_utc"]):missing+=1;continue
-        paired[c["model_sha256"]].append({**r,"candidate":c["home_win_probability"]})
+        r.update(total_error=d["result"]["expected_home_score"]+d["result"]["expected_away_score"]-h-a,margin_error=d["result"]["expected_home_score"]-d["result"]["expected_away_score"]-h+a)
+        candidates=d.get("active_challengers") or ([d["team_ensemble_shadow"]] if d.get("team_ensemble_shadow") else [])
+        seen=set()
+        for c in candidates:
+            if c["model_sha256"] in seen or c.get("missing_due_prior_games") or not utc(c["model_trained_at"])<=utc(c["feature_cutoff_utc"])<utc(d["tip_utc"]):continue
+            seen.add(c["model_sha256"])
+            paired[c["model_sha256"]].append({**r,"candidate":c["home_win_probability"],"total_error":c["expected_home_score"]+c["expected_away_score"]-h-a,"margin_error":c["expected_home_score"]-c["expected_away_score"]-h+a})
+        if not seen:missing+=1
     week=[r for r in baseline if (datetime.fromisoformat(today).date()-timedelta(days=7)).isoformat()<=r["day"]<today]
     result={"issued_at_utc":iso(now),"forecast_count":len(docs),"settled":len(baseline),"ungraded":len(docs)-len(baseline),"baseline_all":score(baseline,"baseline"),"baseline_last7_completed_pht":score(week,"baseline"),"missing_or_stale_challenger":missing,"models":{}}
     for key,rows in paired.items():
         result["models"][key]={"baseline":score(rows,"baseline"),"challenger":score(rows,"candidate"),"gate":paired_gate(rows)}
-    model=project/"Models/challenger.json"
     registry=project/"Models/champion.json"
-    if model.is_file():
-        sha=hashlib.sha256(model.read_bytes()).hexdigest()
-        candidate=result["models"].get(sha,{}).get("gate",{})
-        if candidate.get("eligible"):
-            old=json.loads(registry.read_text()) if registry.is_file() else {}
-            if old.get("model_sha256")!=sha:
-                registry.write_text(json.dumps({"status":"PROMOTED_WINNER_ONLY","model_sha256":sha,"promoted_at_utc":iso(now),"validation":candidate,"note":"Only winner probability; possession score/player baseline preserved."},indent=2)+"\n")
+    from GPT_ENGINE_V2.registry import active_paths
+    active={hashlib.sha256(p.read_bytes()).hexdigest() for p in active_paths(project,now)}
+    incumbent=json.loads(registry.read_text()) if registry.is_file() else {}
+    incumbent_sha=incumbent.get("model_sha256")
+    # Never silently switch a live model. Roll back to the original baseline
+    # if a promoted candidate has convincingly deteriorated after promotion.
+    if incumbent.get("status")=="PROMOTED_WINNER_ONLY":
+        recent=[r for r in paired.get(incumbent_sha,[]) if r["day"]>utc(incumbent["promoted_at_utc"]).astimezone(MANILA).date().isoformat()]
+        reverse=[{**r,"baseline":r["candidate"],"candidate":r["baseline"]} for r in recent]
+        rollback=paired_gate(reverse)
+        if rollback.get("eligible"):
+            incumbent={**incumbent,"status":"ROLLED_BACK","rollback_at_utc":iso(now),"rollback_evidence":rollback}
+            registry.write_text(json.dumps(incumbent,indent=2)+"\n")
+    # First promotion only. Subsequent replacement needs a direct comparison
+    # with the incumbent, not merely improvement against the old baseline.
+    if not incumbent or incumbent.get("status")=="ROLLED_BACK":
+        eligible=[(key,v["gate"]) for key,v in result["models"].items() if key in active and v["gate"].get("eligible") and key!=incumbent_sha]
+        if eligible:
+            key,gate=min(eligible,key=lambda x:x[1]["brier_delta"])
+            registry.write_text(json.dumps({"status":"PROMOTED_WINNER_ONLY","model_sha256":key,"promoted_at_utc":iso(now),"validation":gate,"note":"Winner probability only; raw possession baseline retained."},indent=2)+"\n")
+    result["active_candidate_hashes"]=sorted(active)
+    result["error_diagnosis"]={"baseline_total_bias":float(np.mean([r["total_error"] for r in baseline])) if baseline else None,"baseline_margin_mae":float(np.mean([abs(r["margin_error"]) for r in baseline])) if baseline else None,"candidate_score_errors":{k:{"total_bias":float(np.mean([r["total_error"] for r in z])),"margin_mae":float(np.mean([abs(r["margin_error"]) for r in z]))} for k,z in paired.items()}}
     dest=folder/"latest.json";dest.write_text(json.dumps(result,indent=2,allow_nan=False)+"\n")
     report=project/"Library/Model-Reviews"/today[:7]/(today+"-monitor.md")
     report.parent.mkdir(parents=True,exist_ok=True)
