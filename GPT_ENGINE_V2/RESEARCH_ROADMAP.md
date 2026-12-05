@@ -1,0 +1,6 @@
+# Implementation and release gates
+1. Ten completed seasons plus current regular-season team logs; strict expected counts, explicit source audit. Historical corrected data is not original point-in-time capture.
+2. Team-level Elo, regularized logistic/Ridge, gradient-boosting classifier and margin/total regressors. Recency weighting; independent selection/calibration/holdout. Ensemble and Platt calibration with paired residual score bootstrap. Publish only as shadow until prospective validation.
+3. Grade shadow and possession baseline on identical game IDs; require at least 200 new independently settled paired games, improvement in Brier and log loss, no worse winner accuracy, and examine margin/total error and confidence coverage. 90% is an aspiration, not a guaranteed target. Keep full slate denominator.
+4. Next: verified current official injury reports and starting lineups, point-in-time player impact and replacement minutes, historical travel/schedule/venue data, opponent-adjusted possession event parameter fit and independent walk-forward validation, five-position DvP and source-priced prop data, same-cutoff Claude comparison. A missing provider is a data blocker, not a synthetic feature.
+5. Keep all existing source data and predictions immutable. Never train on forecasted outcomes. Never modify the old engines. No change to 70/70/70 screen.

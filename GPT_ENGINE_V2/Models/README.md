@@ -1,0 +1,2 @@
+# Model registry
+The JSON challenger is a versioned, data-trained team-level probability and score model. The live possession model remains the baseline. Training uses chronological train/selection/calibration/holdout windows and reports all-game accuracy plus confidence coverage. Current-season reconstruction is not prospective evaluation. No promotion based on a single week. Artifacts contain only derived model parameters and limited historical state; check provider redistribution permissions before commercial use.
