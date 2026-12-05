@@ -10,6 +10,7 @@ def archive(source, project=PROJECT):
     manifests=list((source/'Manifests').glob('*/*.json'))
     if len(manifests)!=1: raise ValueError('Expected exactly one daily manifest')
     m=json.loads(manifests[0].read_text(encoding='utf-8'))
+    if m.get('preview'):raise ValueError('Early preview cannot enter canonical forecast archive')
     day=m['date']; month=day[:7]; good=m['complete'] is True
     suffix='' if good else '-incomplete'
     dest_manifest=project/'Manifests'/month/(day+suffix+'.json')

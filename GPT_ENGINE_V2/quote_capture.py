@@ -11,12 +11,12 @@ from gpt_engine.v2.contracts import iso,utc
 from gpt_engine.v2.odds_ingest import fetch_live_odds,normalize_provider_events,append_odds_ledger,PROPS
 from gpt_engine.v2.odds_map import map_provider_events
 
-def capture(con,ledger):
+def capture(con,ledger,target_day=None):
     if os.environ.get("GPT_V2_ENABLE_LICENSED_PROPS")!="true" or not os.environ.get("THE_ODDS_API_KEY"):
         return {"status":"NOT_CONFIGURED","quotes":0,"reason":"Licensed source not explicitly enabled/configured. No paid requests made."}
     exists=con.execute("SELECT 1 FROM sqlite_master WHERE name='gpt_v2_lineup_priors'").fetchone()
     if not exists:return {"status":"ROSTER_SOURCE_UNAVAILABLE","quotes":0}
-    now=datetime.now(timezone.utc);day=now.astimezone(ZoneInfo("Asia/Manila")).date()
+    now=datetime.now(timezone.utc);day=datetime.fromisoformat(target_day).date() if target_day else now.astimezone(ZoneInfo("Asia/Manila")).date()
     games={r["game_id"]:dict(r) for r in con.execute("SELECT * FROM games WHERE status='scheduled' AND tip_utc IS NOT NULL") if utc(r["tip_utc"])>now and utc(r["tip_utc"]).astimezone(ZoneInfo("Asia/Manila")).date()==day}
     if not games:return {"status":"NO_ELIGIBLE_GAMES","quotes":0}
     base=fetch_live_odds(markets=("h2h",))
@@ -47,10 +47,10 @@ def capture(con,ledger):
     saved=append_odds_ledger(ledger,quotes)
     return {"status":"OBSERVED","quotes":len(quotes),"events_requested":requests,"skipped_count":len(skipped),"ledger":saved,"note":"Original exact provider observations only; redistribution requires permission. Not wagering."}
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--db",type=Path,required=True);p.add_argument("--ledger",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--db",type=Path,required=True);p.add_argument("--ledger",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument('--target-day');a=p.parse_args()
     try:
         with sqlite3.connect(a.db) as con:
-            con.row_factory=sqlite3.Row;r=capture(con,a.ledger)
+            con.row_factory=sqlite3.Row;r=capture(con,a.ledger,a.target_day)
     except Exception as e:r={"status":"SOURCE_ERROR","quotes":0,"error":type(e).__name__}
     a.output.write_text(json.dumps(r,indent=2));print(json.dumps(r),flush=True)
 if __name__=="__main__":main()

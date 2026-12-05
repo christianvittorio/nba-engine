@@ -48,10 +48,10 @@ def import_rows(con,rows,games,retrieved):
     con.commit()
     return {"rows":imported,"unresolved":missing,"game_reports":{gid:stamp for gid,(stamp,_) in grouped.items()},"retrieved_at":retrieved,"source":SOURCE,"coverage_limit":"Archive may be delayed; absence of rows is not proof of player availability or a team's submission."}
 
-def capture(con):
+def capture(con,target_day=None):
     con.row_factory=sqlite3.Row
     now=datetime.now(timezone.utc)
-    day=now.astimezone(MANILA).date()
+    day=datetime.fromisoformat(target_day).date() if target_day else now.astimezone(MANILA).date()
     games={g["game_id"]:dict(g) for g in con.execute("SELECT * FROM games WHERE status='scheduled' AND tip_utc IS NOT NULL") if utc(g["tip_utc"])>now and utc(g["tip_utc"]).astimezone(MANILA).date()==day}
     rows=[]
     with duckdb.connect() as db:
@@ -78,9 +78,9 @@ def official_asof(con,game_id,cutoff):
     return list(result.values())
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument("--db",type=Path,required=True);p.add_argument("--output",type=Path,required=True);a=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument("--db",type=Path,required=True);p.add_argument("--output",type=Path,required=True);p.add_argument('--target-day');a=p.parse_args()
     try:
-        with sqlite3.connect(a.db) as con:report=capture(con)
+        with sqlite3.connect(a.db) as con:report=capture(con,a.target_day)
     except Exception as ex:
         report={"source":SOURCE,"rows":0,"error":type(ex).__name__,"coverage_limit":"Source unavailable; no injuries or active statuses fabricated."}
         print(json.dumps(report),flush=True)

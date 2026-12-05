@@ -69,6 +69,7 @@ def inspect(project,day,expected=None):
     if not mpath.is_file():suffix="-incomplete";mpath=base/(day+suffix+".json")
     if not mpath.is_file():return {"date":day,"status":"NOT_PUBLISHED","issues":["No archived daily manifest"],"files":{}}
     m=json.loads(mpath.read_text());issues=list(m.get("failures",[]));files={}
+    if m.get('preview'):issues.append('Early preview is not an official pregame report')
     for c in CATEGORIES:
         rel=f"Library/{c}/{month}/{name(c,day)[:-3]+suffix}.md";p=project/rel
         exists=p.is_file() and p.stat().st_size>0

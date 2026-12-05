@@ -51,10 +51,14 @@ def complete(day):
         return inspect(PROJECT,day)['status']=='READY'
     except (ValueError,OSError): return False
 
-def gate():
+def gate(preview_day=None):
     from gpt_engine.v2.ingest import source_schedule
     import pandas as pd
     now=now_utc(); local=now.astimezone(MANILA); day=local.date().isoformat()
+    if preview_day:
+        target=datetime.fromisoformat(preview_day).date()
+        if target!=local.date()+timedelta(days=1):raise ValueError('Preview only supports the next Philippine date')
+        local=datetime.combine(target,datetime.min.time(),tzinfo=MANILA);day=preview_day
     season=local.year+(local.month>=7)
     sched=source_schedule(season)
     tips=[];game_ids=[]
@@ -69,13 +73,13 @@ def gate():
             tips.append(t)
             from GPT_ENGINE_V2.learning import identifier
             game_ids.append('game:nba:'+identifier(row.game_id).zfill(10))
-    state='ALREADY_COMPLETE' if complete(day) else window(tips,now)
+    state=('PREVIEW_ELIGIBLE' if tips and now<min(tips) else 'NO_GAMES' if not tips else 'AFTER_FIRST_TIP') if preview_day else ('ALREADY_COMPLETE' if complete(day) else window(tips,now))
     result={'date':day,'state':state,'game_count':len(tips),'game_ids':game_ids,'first_tip':iso(min(tips)) if tips else None,'checked_at':iso(now)}
     print(json.dumps(result))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
             f.write('state='+state+'\n')
-            f.write('eligible='+str(state=='ELIGIBLE').lower()+'\n')
+            f.write('eligible='+str(state in ('ELIGIBLE','PREVIEW_ELIGIBLE')).lower()+'\n')
             f.write('date='+day+'\n')
             f.write('game_ids='+','.join(sorted(game_ids))+'\n')
     return result
@@ -157,7 +161,11 @@ def build(args):
     from gpt_engine.v2.feature_ablation import load_teams
     from gpt_engine.v2.situational_streaks import add_finished_game_context, season_from_eastern_date
     start=now_utc(); day=start.astimezone(MANILA).date().isoformat()
-    if complete(day): return 0
+    preview=getattr(args,'preview_day',None)
+    if preview:
+        if datetime.fromisoformat(preview).date()!=start.astimezone(MANILA).date()+timedelta(days=1):raise ValueError('Preview only supports tomorrow PHT')
+        day=preview
+    elif complete(day): return 0
     output=args.output; output.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(args.db); con.row_factory=sqlite3.Row
     games=[dict(x) for x in con.execute("SELECT * FROM games WHERE tip_utc IS NOT NULL AND status NOT IN ('postponed','cancelled') ORDER BY tip_utc,game_id") if utc(x['tip_utc']).astimezone(MANILA).date().isoformat()==day]
@@ -165,7 +173,7 @@ def build(args):
     if expected and {g['game_id'] for g in games}!=set(expected.split(',')):
         raise ValueError('Ingested slate differs from official gate slate; refusing partial coverage')
     tips=[utc(g['tip_utc']) for g in games]
-    if window(tips,start)!='ELIGIBLE':
+    if (not tips or start>=min(tips)) if preview else window(tips,start)!='ELIGIBLE':
         print('No eligible full-slate build at actual start; no late pregame generated.')
         return 2
     names=dict(con.execute('SELECT team_id,current_name FROM teams').fetchall())
@@ -307,7 +315,7 @@ def build(args):
         failures.append('Granular five-position DvP source coverage not established')
     if now_utc()>=min(tips): failures.append('Build ended after first tip; cannot issue a pregame package')
     if challenger_errors:failures.append('Challenger execution errors: '+str(len(challenger_errors)))
-    status='INCOMPLETE_RESEARCH' if failures else 'COMPLETE'
+    status='EARLY_PREVIEW — '+('INCOMPLETE_RESEARCH' if failures else 'CHECKS_PASSED_AT_EARLY_CUTOFF') if preview else ('INCOMPLETE_RESEARCH' if failures else 'COMPLETE')
     head=f'# GPT_ENGINE_V2 — {day} PHT\nIssued {now_utc().astimezone(MANILA).isoformat()}; first tip {min(tips).astimezone(MANILA).isoformat()}; {status}.\nSource commit: {os.getenv("GITHUB_SHA","local")}. All simulations uncalibrated.\n'
     head+='\n'.join('- '+f for f in failures)+'\n'
     source='\nSources: official schedule via https://basketball-data.billmill.org/nba/stats/schedule ; existing NBA archive / sportsdataverse ingestion; https://www.espn.com/nba/scoreboard ; https://github.com/christianvittorio/nba-engine/tree/main/gpt_engine/v2 ; https://hashtagbasketball.com/nba-defense-vs-position (reference only, not ingested).\n'
@@ -316,7 +324,7 @@ def build(args):
     for cat,content in sections.items():
         p=output/'Library'/cat/day[:7]/report_name(cat,day);p.parent.mkdir(parents=True,exist_ok=True)
         p.write_text((head+'\n' if cat!='Pregame' else '')+'\n\n'.join(content)+source,encoding='utf-8')
-    manifest={'schema':1,'first_tip_utc':iso(min(tips)),'source_commit':os.getenv('GITHUB_SHA','local'),'build_run':os.getenv('GITHUB_RUN_ID','local'),'game_coverage':game_coverage,'file_sha256':{c:sha(output/'Library'/c/day[:7]/report_name(c,day)) for c in CATEGORIES},'forecast_sha256':{json.loads(p.read_text())['game_id']:sha(p) for p in forecasts.glob('*.json')},'date':day,'complete':not failures,'games':list(labels),'new_forecast_count':len(docs),'screen_rows':len(all_rows),'pass_count':len(passes),'failures':failures,'issued_at':iso(now_utc())}
+    manifest={'preview':bool(preview),'schema':1,'first_tip_utc':iso(min(tips)),'source_commit':os.getenv('GITHUB_SHA','local'),'build_run':os.getenv('GITHUB_RUN_ID','local'),'game_coverage':game_coverage,'file_sha256':{c:sha(output/'Library'/c/day[:7]/report_name(c,day)) for c in CATEGORIES},'forecast_sha256':{json.loads(p.read_text())['game_id']:sha(p) for p in forecasts.glob('*.json')},'date':day,'complete':not failures and not preview,'games':list(labels),'new_forecast_count':len(docs),'screen_rows':len(all_rows),'pass_count':len(passes),'failures':failures,'issued_at':iso(now_utc())}
     p=output/'Manifests'/day[:7]/(day+'.json');p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(manifest,indent=2)+'\n',encoding='utf-8')
     assert all((output/'Library'/cat/day[:7]/report_name(cat,day)).stat().st_size>0 for cat in CATEGORIES)
     print(json.dumps(manifest))
@@ -324,10 +332,10 @@ def build(args):
 
 def main():
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='command',required=True)
-    sub.add_parser('gate')
-    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids')
+    gate_parser=sub.add_parser('gate');gate_parser.add_argument('--preview-day')
+    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids');b.add_argument('--preview-day')
     a=ap.parse_args()
-    if a.command=='gate': gate();return 0
+    if a.command=='gate': gate(a.preview_day);return 0
     return build(a)
 
 if __name__=='__main__': sys.exit(main())
