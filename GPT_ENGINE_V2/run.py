@@ -158,6 +158,8 @@ def build(args):
     forecasts=output/'Forecasts'/day[:7]; forecasts.mkdir(parents=True,exist_ok=True)
     # Redirect all writes from the legacy simulator to this isolated staging folder.
     research.REPORTS=forecasts
+    from GPT_ENGINE_V2.official_availability import official_asof
+    research.asof_availability=official_asof
     failures=[]
     for et in dates:
         try:

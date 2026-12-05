@@ -62,6 +62,10 @@ jobs:
           MONTH=$(TZ=Asia/Manila date +%m)
           if [ "$((10#$MONTH))" -ge 7 ]; then SEASON=$((SEASON+1)); fi
           python -m gpt_engine.v2.ingest --seasons $((SEASON-3)) $((SEASON-2)) $((SEASON-1)) "$SEASON" --output /tmp/gpt-v2-manila.sqlite
+      - name: Capture official NBA injury report observations
+        if: steps.gate.outputs.eligible == 'true'
+        continue-on-error: true
+        run: python -m GPT_ENGINE_V2.official_availability --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-official-injuries.json
       - name: Capture current named-book market data
         if: steps.gate.outputs.eligible == 'true'
         env:
