@@ -1,0 +1,29 @@
+name: GPT_ENGINE_V2 code checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/**/*.py'
+      - 'GPT_ENGINE_V2/requirements*.txt'
+      - 'GPT_ENGINE_V2/scripts/**'
+      - '.github/workflows/gpt-engine-v2-*.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gpt-engine-v2-code-checks
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: gpt_engine/v2/requirements-test.txt
+      - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
+      - run: python -m compileall -q GPT_ENGINE_V2
+      - run: python -m pytest -q GPT_ENGINE_V2/tests

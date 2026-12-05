@@ -3,11 +3,6 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '45 8 * * 1'
-  push:
-    branches: [main]
-    paths:
-      - 'GPT_ENGINE_V2/lineup_impact.py'
-      - '.github/workflows/gpt-engine-v2-lineup-impact.yml'
 permissions:
   contents: write
 concurrency:

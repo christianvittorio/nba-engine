@@ -1,13 +1,6 @@
 name: GPT_ENGINE_V2 historical roadmap validation
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'GPT_ENGINE_V2/historical.py'
-      - 'GPT_ENGINE_V2/event_model.py'
-      - 'GPT_ENGINE_V2/injury_model.py'
-      - 'GPT_ENGINE_V2/validation.py'
 permissions:
   contents: write
 concurrency:

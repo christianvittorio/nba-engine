@@ -3,12 +3,6 @@ on:
   schedule:
     - cron: '15 9 * * 1'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'GPT_ENGINE_V2/learning.py'
-      - '.github/workflows/gpt-engine-v2-training.yml'
-      - 'GPT_ENGINE_V2/tests/test_learning.py'
 permissions:
   contents: write
 concurrency:
@@ -54,7 +48,13 @@ jobs:
           else
             cp /tmp/gpt-v2-training/challenger.json /tmp/gpt-v2-training/training-evidence.json GPT_ENGINE_V2/Models/
           fi
-          if [ -f /tmp/gpt-v2-training/event-rate-evidence.json ]; then cp /tmp/gpt-v2-training/event-rate-evidence.json GPT_ENGINE_V2/Models/; fi
+          # Each run's research artifact has its own immutable destination.
+          EVIDENCE=GPT_ENGINE_V2/Models/Evidence/$(TZ=Asia/Manila date +%Y-%m-%d)/${{ github.run_id }}
+          if [ -f /tmp/gpt-v2-training/event-rate-evidence.json ]; then
+            mkdir -p "$EVIDENCE"
+            cp /tmp/gpt-v2-training/event-rate-evidence.json "$EVIDENCE/"
+            git add -f "$EVIDENCE"
+          fi
           git config user.name gpt-engine-v2-bot
           git config user.email gpt-engine-v2-bot@users.noreply.github.com
           git add -f GPT_ENGINE_V2/Models/*.json

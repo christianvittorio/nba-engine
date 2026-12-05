@@ -3,11 +3,6 @@ on:
   schedule:
     - cron: '30 8 * * *'
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'GPT_ENGINE_V2/monitor.py'
-      - 'GPT_ENGINE_V2/tests/test_monitor.py'
 permissions:
   contents: write
 concurrency:

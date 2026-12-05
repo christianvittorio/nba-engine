@@ -1,11 +1,6 @@
 name: GPT_ENGINE_V2 source-backed integration QA
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'GPT_ENGINE_V2/qa_source_pipeline.py'
-      - '.github/workflows/gpt-engine-v2-source-integration.yml'
 permissions:
   contents: read
 jobs:
