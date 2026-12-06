@@ -1,18 +1,18 @@
-# NBA Engine — Rolling weekly forecast postmortem — 2026-11-28 to 2026-12-04 ET
+# NBA Engine — Rolling weekly forecast postmortem — 2026-11-29 to 2026-12-05 ET
 
-**Generated (UTC):** 2026-12-06T03:25:47Z
+**Generated (UTC):** 2026-12-06T08:01:42Z
 **Method:** original immutable first-issue forecasts only, joined by NBA game ID to independently sourced verified finals.
 **Missing results remain UNGRADED**, not losses or wins.
 **Status:** research / not statistically validated.
 
 ## Weekly metrics
 
-- **Graded games:** 46.
-- **Correct winners:** 23/46 (50.0%).
-- **Total MAE:** 15.637 points; **signed total bias (pred minus actual):** 9.614 points.
-- **Margin MAE:** 10.986 points.
-- **Brier:** 0.2555; **log loss:** 0.7029.
-- **Actual minutes matched to earlier projected minutes:** 796; **minutes MAE:** 5.267.
+- **Graded games:** 41.
+- **Correct winners:** 21/41 (51.2%).
+- **Total MAE:** 15.875 points; **signed total bias (pred minus actual):** 9.824 points.
+- **Margin MAE:** 10.432 points.
+- **Brier:** 0.2565; **log loss:** 0.705.
+- **Actual minutes matched to earlier projected minutes:** 709; **minutes MAE:** 5.226.
 
 ## Biggest forecast misses
 
