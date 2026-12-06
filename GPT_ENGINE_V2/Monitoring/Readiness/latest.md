@@ -1,28 +1,77 @@
-# Daily report readiness — 2026-12-05 PHT
+# Daily report readiness — 2026-12-06 PHT
 
-**INCOMPLETE** — Original package generated before tip, but full evidence not established.
+**INCOMPLETE**
 
-This is a retrospective repository inventory, not a new prediction. All six archived reports exist; original SHA-256 checksums were not recorded. The new strict readiness schema applies to future runs.
+Checked UTC: 2026-12-06T00:04:14.645411+00:00
 
-- Slate: 2 games; 2 frozen forecasts.
-- Prop screen: 390 rows; 0 verified passes.
-- Original issue: 2026-12-04T23:53:00Z UTC (07:53 PHT).
-- Original manifest: [view](../../Manifests/2026-12/2026-12-05-incomplete.json).
+Production job result: failure; gate: ELIGIBLE
+
+This verifies committed archives and documented evidence, not prediction accuracy.
 
 ## Reports
 
-- [Pregame](../../Library/Pregame/2026-12/nba-gpt-v2-2026-12-05-pregame-incomplete.md) — file present; original checksum unavailable
-- [Player-Props](../../Library/Player-Props/2026-12/2026-12-05-player-props-incomplete.md) — file present; original checksum unavailable
-- [Moneyline](../../Library/Moneyline/2026-12/2026-12-05-moneyline-incomplete.md) — file present; original checksum unavailable
-- [Parlays](../../Library/Parlays/2026-12/2026-12-05-parlays-incomplete.md) — file present; original checksum unavailable
-- [Niche](../../Library/Niche/2026-12/2026-12-05-niche-incomplete.md) — file present; original checksum unavailable
-- [Model-Reviews](../../Library/Model-Reviews/2026-12/2026-12-05-model-review-incomplete.md) — file present; original checksum unavailable
+- [Pregame](../../Library/Pregame/2026-12/nba-gpt-v2-2026-12-06-pregame-incomplete.md) — checksum verified
 
-## Blockers
+- [Player-Props](../../Library/Player-Props/2026-12/2026-12-06-player-props-incomplete.md) — checksum verified
+
+- [Moneyline](../../Library/Moneyline/2026-12/2026-12-06-moneyline-incomplete.md) — checksum verified
+
+- [Parlays](../../Library/Parlays/2026-12/2026-12-06-parlays-incomplete.md) — checksum verified
+
+- [Niche](../../Library/Niche/2026-12/2026-12-06-niche-incomplete.md) — checksum verified
+
+- [Model-Reviews](../../Library/Model-Reviews/2026-12/2026-12-06-model-review-incomplete.md) — checksum verified
+
+## Missing evidence / integrity issues
+
+- BOS @ DET: readiness market_total_spread missing
+
+- BOS @ DET: readiness prop_quotes missing
+
+- BOS @ DET: readiness historical_dvp missing
+
+- BOS @ DET: readiness official_both_teams missing
+
+- BOS @ DET: readiness prior_results missing
+
+- MEM @ POR: readiness market_total_spread missing
+
+- MEM @ POR: readiness prop_quotes missing
+
+- MEM @ POR: readiness historical_dvp missing
+
+- MEM @ POR: readiness prior_results missing
 
 - Player quote coverage 0/2
-- Official injury/confirmed lineup and granular five-position DvP source coverage not established
-- Legacy manifest; strict integrity schema not present
-- Per-game evidence and original SHA-256 checksums not recorded
 
-Do not interpret an incomplete report or green workflow as verified full-slate data readiness or prediction accuracy.
+- game:nba:0022601201: market_total_spread
+
+- game:nba:0022601201: prop_quotes
+
+- game:nba:0022601201: historical_dvp
+
+- game:nba:0022601201: official_both_teams
+
+- game:nba:0022601201: prior_results
+
+- game:nba:0022601204: market_total_spread
+
+- game:nba:0022601204: prop_quotes
+
+- game:nba:0022601204: historical_dvp
+
+- game:nba:0022601204: prior_results
+
+- Builder did not mark complete
+
+## Per-game coverage
+
+- game:nba:0022601201: forecast=PASS, fresh_moneyline=PASS, market_total_spread=MISSING, prop_quotes=MISSING, historical_dvp=MISSING, official_both_teams=MISSING, projected_both_teams=PASS, model_layers=PASS, prior_results=MISSING
+
+Lineup evidence: {"both_confirmed": false, "both_teams": true, "teams": {"team:nba:1610612738": {"observed_at": null, "retrieved_at": "2026-12-06T00:03:23Z", "source": "historical_roster_and_start_rate", "status": "PROJECTED_NOT_CONFIRMED"}, "team:nba:1610612765": {"observed_at": null, "retrieved_at": "2026-12-06T00:03:23Z", "source": "historical_roster_and_start_rate", "status": "PROJECTED_NOT_CONFIRMED"}}}; confirmation is informational at initial report time.
+
+- game:nba:0022601204: forecast=PASS, fresh_moneyline=PASS, market_total_spread=MISSING, prop_quotes=MISSING, historical_dvp=MISSING, official_both_teams=PASS, projected_both_teams=PASS, model_layers=PASS, prior_results=MISSING
+
+Lineup evidence: {"both_confirmed": false, "both_teams": true, "teams": {"team:nba:1610612757": {"observed_at": null, "retrieved_at": "2026-12-06T00:03:23Z", "source": "historical_roster_and_start_rate", "status": "PROJECTED_NOT_CONFIRMED"}, "team:nba:1610612763": {"observed_at": null, "retrieved_at": "2026-12-06T00:03:23Z", "source": "historical_roster_and_start_rate", "status": "PROJECTED_NOT_CONFIRMED"}}}; confirmation is informational at initial report time.
+
+Build: https://github.com/christianvittorio/nba-engine/actions/runs/47585550052
