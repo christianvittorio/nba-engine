@@ -1,7 +1,11 @@
 name: GPT_ENGINE_V2 Manila daily
 on:
   schedule:
-    - cron: '0 * * * *'
+    - cron: '*/15 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - 'GPT_ENGINE_V2/Operations/manual-refresh.request'
   workflow_dispatch:
 permissions:
   contents: write
