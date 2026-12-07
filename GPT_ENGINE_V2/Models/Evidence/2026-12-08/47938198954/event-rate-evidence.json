@@ -1,0 +1,334 @@
+{
+  "version": "gpt-v2-opponent-event-blend-research-0.1",
+  "generated_utc": "2026-12-07T22:53:13.644306+00:00",
+  "counts": {
+    "train": 7380,
+    "selection": 1388,
+    "calibration": 1062,
+    "test": 2450
+  },
+  "split": {
+    "train_before": "2024-10-01",
+    "selection_before": "2025-01-30",
+    "calibration_before": "2025-07-01",
+    "test_from": "2025-10-01",
+    "test_to": "2026-07-01"
+  },
+  "results": {
+    "three_point_rate": {
+      "validation_candidates": [
+        {
+          "opponent_weight": 0.0,
+          "n_valid": 1388,
+          "mae": 0.052804,
+          "signed_bias": -0.017201
+        },
+        {
+          "opponent_weight": 0.2,
+          "n_valid": 1388,
+          "mae": 0.053046,
+          "signed_bias": -0.017216
+        },
+        {
+          "opponent_weight": 0.4,
+          "n_valid": 1388,
+          "mae": 0.053704,
+          "signed_bias": -0.017232
+        },
+        {
+          "opponent_weight": 0.6,
+          "n_valid": 1388,
+          "mae": 0.054648,
+          "signed_bias": -0.017247
+        },
+        {
+          "opponent_weight": 0.8,
+          "n_valid": 1388,
+          "mae": 0.056024,
+          "signed_bias": -0.017263
+        },
+        {
+          "opponent_weight": 1.0,
+          "n_valid": 1388,
+          "mae": 0.057752,
+          "signed_bias": -0.017279
+        }
+      ],
+      "chosen_on_validation_only": 0.0,
+      "selected_opponent_weight_before_fallback": 0.0,
+      "selection_improves_baseline": false,
+      "calibration_period_diagnostic": {
+        "own_only": {
+          "n_valid": 1062,
+          "mae": 0.053213,
+          "signed_bias": -0.015904
+        },
+        "candidate": {
+          "n_valid": 1062,
+          "mae": 0.053213,
+          "signed_bias": -0.015904
+        }
+      },
+      "frozen_holdout": {
+        "own_only": {
+          "n_valid": 2450,
+          "mae": 0.052116,
+          "signed_bias": -0.012173
+        },
+        "candidate": {
+          "n_valid": 2450,
+          "mae": 0.052116,
+          "signed_bias": -0.012173
+        }
+      },
+      "input_coverage": {
+        "opponent_rate_missing_on_selection": 0.0,
+        "opponent_rate_missing_on_test": 0.0
+      },
+      "predictor_definition": "prior-20-game attack rate blended with opponent prior-20-game allowance",
+      "range": [
+        0.12,
+        0.68
+      ]
+    },
+    "turnover_rate": {
+      "validation_candidates": [
+        {
+          "opponent_weight": 0.0,
+          "n_valid": 1388,
+          "mae": 0.030872,
+          "signed_bias": -0.005031
+        },
+        {
+          "opponent_weight": 0.2,
+          "n_valid": 1388,
+          "mae": 0.030529,
+          "signed_bias": -0.005422
+        },
+        {
+          "opponent_weight": 0.4,
+          "n_valid": 1388,
+          "mae": 0.030367,
+          "signed_bias": -0.005813
+        },
+        {
+          "opponent_weight": 0.6,
+          "n_valid": 1388,
+          "mae": 0.030377,
+          "signed_bias": -0.006204
+        },
+        {
+          "opponent_weight": 0.8,
+          "n_valid": 1388,
+          "mae": 0.030548,
+          "signed_bias": -0.006595
+        },
+        {
+          "opponent_weight": 1.0,
+          "n_valid": 1388,
+          "mae": 0.0309,
+          "signed_bias": -0.006987
+        }
+      ],
+      "chosen_on_validation_only": 0.4,
+      "selected_opponent_weight_before_fallback": 0.4,
+      "selection_improves_baseline": true,
+      "calibration_period_diagnostic": {
+        "own_only": {
+          "n_valid": 1062,
+          "mae": 0.030149,
+          "signed_bias": -0.001687
+        },
+        "candidate": {
+          "n_valid": 1062,
+          "mae": 0.029364,
+          "signed_bias": -0.002413
+        }
+      },
+      "frozen_holdout": {
+        "own_only": {
+          "n_valid": 2450,
+          "mae": 0.030705,
+          "signed_bias": -0.004229
+        },
+        "candidate": {
+          "n_valid": 2450,
+          "mae": 0.030001,
+          "signed_bias": -0.00498
+        }
+      },
+      "input_coverage": {
+        "opponent_rate_missing_on_selection": 0.0,
+        "opponent_rate_missing_on_test": 0.0
+      },
+      "predictor_definition": "prior-20-game attack rate blended with opponent prior-20-game allowance",
+      "range": [
+        0.055,
+        0.28
+      ]
+    },
+    "offensive_rebound_rate": {
+      "validation_candidates": [
+        {
+          "opponent_weight": 0.0,
+          "n_valid": 1388,
+          "mae": 0.057828,
+          "signed_bias": -0.011667
+        },
+        {
+          "opponent_weight": 0.2,
+          "n_valid": 1388,
+          "mae": 0.058504,
+          "signed_bias": -0.01704
+        },
+        {
+          "opponent_weight": 0.4,
+          "n_valid": 1388,
+          "mae": 0.059887,
+          "signed_bias": -0.022413
+        },
+        {
+          "opponent_weight": 0.6,
+          "n_valid": 1388,
+          "mae": 0.061806,
+          "signed_bias": -0.027786
+        },
+        {
+          "opponent_weight": 0.8,
+          "n_valid": 1388,
+          "mae": 0.064124,
+          "signed_bias": -0.033159
+        },
+        {
+          "opponent_weight": 1.0,
+          "n_valid": 1388,
+          "mae": 0.06696,
+          "signed_bias": -0.038532
+        }
+      ],
+      "chosen_on_validation_only": 0.0,
+      "selected_opponent_weight_before_fallback": 0.0,
+      "selection_improves_baseline": false,
+      "calibration_period_diagnostic": {
+        "own_only": {
+          "n_valid": 1062,
+          "mae": 0.059132,
+          "signed_bias": -0.008538
+        },
+        "candidate": {
+          "n_valid": 1062,
+          "mae": 0.059132,
+          "signed_bias": -0.008538
+        }
+      },
+      "frozen_holdout": {
+        "own_only": {
+          "n_valid": 2450,
+          "mae": 0.059311,
+          "signed_bias": -0.013432
+        },
+        "candidate": {
+          "n_valid": 2450,
+          "mae": 0.059311,
+          "signed_bias": -0.013432
+        }
+      },
+      "input_coverage": {
+        "opponent_rate_missing_on_selection": 0.0,
+        "opponent_rate_missing_on_test": 0.0
+      },
+      "predictor_definition": "prior-20-game attack rate blended with opponent prior-20-game allowance",
+      "range": [
+        0.08,
+        0.48
+      ]
+    },
+    "free_throw_rate": {
+      "validation_candidates": [
+        {
+          "opponent_weight": 0.0,
+          "n_valid": 1388,
+          "mae": 0.068282,
+          "signed_bias": -0.001374
+        },
+        {
+          "opponent_weight": 0.2,
+          "n_valid": 1388,
+          "mae": 0.067444,
+          "signed_bias": -0.001381
+        },
+        {
+          "opponent_weight": 0.4,
+          "n_valid": 1388,
+          "mae": 0.066889,
+          "signed_bias": -0.001387
+        },
+        {
+          "opponent_weight": 0.6,
+          "n_valid": 1388,
+          "mae": 0.066571,
+          "signed_bias": -0.001394
+        },
+        {
+          "opponent_weight": 0.8,
+          "n_valid": 1388,
+          "mae": 0.066549,
+          "signed_bias": -0.001401
+        },
+        {
+          "opponent_weight": 1.0,
+          "n_valid": 1388,
+          "mae": 0.066837,
+          "signed_bias": -0.001408
+        }
+      ],
+      "chosen_on_validation_only": 0.8,
+      "selected_opponent_weight_before_fallback": 0.8,
+      "selection_improves_baseline": true,
+      "calibration_period_diagnostic": {
+        "own_only": {
+          "n_valid": 1062,
+          "mae": 0.066931,
+          "signed_bias": 0.002644
+        },
+        "candidate": {
+          "n_valid": 1062,
+          "mae": 0.066214,
+          "signed_bias": 0.002677
+        }
+      },
+      "frozen_holdout": {
+        "own_only": {
+          "n_valid": 2450,
+          "mae": 0.070469,
+          "signed_bias": -0.006812
+        },
+        "candidate": {
+          "n_valid": 2450,
+          "mae": 0.070478,
+          "signed_bias": -0.006749
+        }
+      },
+      "input_coverage": {
+        "opponent_rate_missing_on_selection": 0.0,
+        "opponent_rate_missing_on_test": 0.0
+      },
+      "predictor_definition": "prior-20-game attack rate blended with opponent prior-20-game allowance",
+      "range": [
+        0.06,
+        0.62
+      ]
+    }
+  },
+  "holdout_event_rates_with_lower_mae": 1,
+  "available_as_research_candidate": true,
+  "production_simulator_changed": false,
+  "warnings": [
+    "This evaluates single-game team event rates, not full possession simulations or score accuracy.",
+    "The 2025-26 holdout has been examined in other GPT v2 work; this is a frozen chronological diagnostic, not a newly pristine final test.",
+    "Rate blends selected on validation only; no 2025-26 labels were used for weight selection.",
+    "Current-game event targets are joined exclusively AFTER prior game features have been constructed.",
+    "Missing defensive allowance columns shrink to predefined league-level priors.",
+    "Even lower event-rate MAE does not establish lower win-probability log loss or betting value."
+  ]
+}
