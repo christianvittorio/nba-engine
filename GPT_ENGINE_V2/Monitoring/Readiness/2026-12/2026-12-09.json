@@ -1,0 +1,162 @@
+{
+  "date": "2026-12-09",
+  "status": "INCOMPLETE",
+  "issues": [
+    "BOS @ ATL: readiness market_total_spread missing",
+    "BOS @ ATL: readiness prop_quotes missing",
+    "BOS @ ATL: readiness historical_dvp missing",
+    "BOS @ ATL: readiness official_both_teams missing",
+    "BOS @ ATL: readiness prior_results missing",
+    "SAS @ MEM: readiness market_total_spread missing",
+    "SAS @ MEM: readiness prop_quotes missing",
+    "SAS @ MEM: readiness historical_dvp missing",
+    "SAS @ MEM: readiness official_both_teams missing",
+    "SAS @ MEM: readiness prior_results missing",
+    "Player quote coverage 0/2",
+    "Official injury source coverage 0/2",
+    "game:nba:0022601229: market_total_spread",
+    "game:nba:0022601229: prop_quotes",
+    "game:nba:0022601229: historical_dvp",
+    "game:nba:0022601229: official_both_teams",
+    "game:nba:0022601229: prior_results",
+    "game:nba:0022601230: market_total_spread",
+    "game:nba:0022601230: prop_quotes",
+    "game:nba:0022601230: historical_dvp",
+    "game:nba:0022601230: official_both_teams",
+    "game:nba:0022601230: prior_results",
+    "Builder did not mark complete"
+  ],
+  "files": {
+    "Pregame": {
+      "path": "Library/Pregame/2026-12/nba-gpt-v2-2026-12-09-pregame-incomplete.md",
+      "exists": true,
+      "checksum_verified": true
+    },
+    "Player-Props": {
+      "path": "Library/Player-Props/2026-12/2026-12-09-player-props-incomplete.md",
+      "exists": true,
+      "checksum_verified": true
+    },
+    "Moneyline": {
+      "path": "Library/Moneyline/2026-12/2026-12-09-moneyline-incomplete.md",
+      "exists": true,
+      "checksum_verified": true
+    },
+    "Parlays": {
+      "path": "Library/Parlays/2026-12/2026-12-09-parlays-incomplete.md",
+      "exists": true,
+      "checksum_verified": true
+    },
+    "Niche": {
+      "path": "Library/Niche/2026-12/2026-12-09-niche-incomplete.md",
+      "exists": true,
+      "checksum_verified": true
+    },
+    "Model-Reviews": {
+      "path": "Library/Model-Reviews/2026-12/2026-12-09-model-review-incomplete.md",
+      "exists": true,
+      "checksum_verified": true
+    }
+  },
+  "game_coverage": {
+    "game:nba:0022601229": {
+      "checks": {
+        "forecast": true,
+        "fresh_moneyline": true,
+        "market_total_spread": false,
+        "prop_quotes": false,
+        "historical_dvp": false,
+        "official_both_teams": false,
+        "projected_both_teams": true,
+        "model_layers": true,
+        "prior_results": false
+      },
+      "lineups": {
+        "both_teams": true,
+        "both_confirmed": false,
+        "teams": {
+          "team:nba:1610612737": {
+            "status": "PROJECTED_NOT_CONFIRMED",
+            "source": "historical_roster_and_start_rate",
+            "retrieved_at": "2026-12-08T23:36:03Z",
+            "observed_at": null
+          },
+          "team:nba:1610612738": {
+            "status": "PROJECTED_NOT_CONFIRMED",
+            "source": "historical_roster_and_start_rate",
+            "retrieved_at": "2026-12-08T23:36:03Z",
+            "observed_at": null
+          }
+        }
+      },
+      "layers": {
+        "team_ensemble_shadow": true,
+        "advanced_stack_shadow": true,
+        "event_rate_shadow": true,
+        "injury_minutes_shadow": true,
+        "player_rotation_shadow": true,
+        "lineup_strength_shadow": true
+      },
+      "quoted_rows": 0,
+      "historically_ranked_quoted_rows": 0,
+      "screen_rows": 489,
+      "official_teams": 0,
+      "note": "Observed coverage, not proof of every sportsbook offering or future accuracy."
+    },
+    "game:nba:0022601230": {
+      "checks": {
+        "forecast": true,
+        "fresh_moneyline": true,
+        "market_total_spread": false,
+        "prop_quotes": false,
+        "historical_dvp": false,
+        "official_both_teams": false,
+        "projected_both_teams": true,
+        "model_layers": true,
+        "prior_results": false
+      },
+      "lineups": {
+        "both_teams": true,
+        "both_confirmed": false,
+        "teams": {
+          "team:nba:1610612763": {
+            "status": "PROJECTED_NOT_CONFIRMED",
+            "source": "historical_roster_and_start_rate",
+            "retrieved_at": "2026-12-08T23:36:03Z",
+            "observed_at": null
+          },
+          "team:nba:1610612759": {
+            "status": "PROJECTED_NOT_CONFIRMED",
+            "source": "historical_roster_and_start_rate",
+            "retrieved_at": "2026-12-08T23:36:03Z",
+            "observed_at": null
+          }
+        }
+      },
+      "layers": {
+        "team_ensemble_shadow": true,
+        "advanced_stack_shadow": true,
+        "event_rate_shadow": true,
+        "injury_minutes_shadow": true,
+        "player_rotation_shadow": true,
+        "lineup_strength_shadow": true
+      },
+      "quoted_rows": 0,
+      "historically_ranked_quoted_rows": 0,
+      "screen_rows": 520,
+      "official_teams": 0,
+      "note": "Observed coverage, not proof of every sportsbook offering or future accuracy."
+    }
+  },
+  "games": [
+    "game:nba:0022601229",
+    "game:nba:0022601230"
+  ],
+  "issued_at": "2026-12-08T23:36:28Z",
+  "source_commit": "13abb8832447d88aec4b7b604ef4ecde066733bf",
+  "build_run": "48188052708",
+  "manifest": "Manifests/2026-12/2026-12-09-incomplete.json",
+  "checked_at": "2026-12-08T23:36:52.532265+00:00",
+  "workflow_result": "failure",
+  "gate": "ELIGIBLE"
+}
