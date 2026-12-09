@@ -413,10 +413,10 @@ def build(args):
 
 def main():
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='command',required=True)
-    gate_parser=sub.add_parser('gate');gate_parser.add_argument('--preview-day')
-    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids');b.add_argument('--preview-day')
+    gate_parser=sub.add_parser('gate');gate_parser.add_argument('--preview-day');gate_parser.add_argument('--game-id')
+    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids');b.add_argument('--preview-day');b.add_argument('--game-id')
     a=ap.parse_args()
-    if a.command=='gate': gate(a.preview_day);return 0
+    if a.command=='gate': gate(a.preview_day,a.game_id);return 0
     return build(a)
 
 if __name__=='__main__': sys.exit(main())
