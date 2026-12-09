@@ -207,8 +207,14 @@ def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status,con=
             current="expected_available" if player.get("source_status")=="expected" else "confirmed_available"
         player["availability"]=current
         candidates.append(player)
-    # Include all official Questionable/Probable players that are on the
-    # current RotoWire depth chart, even when not listed in the starting five.
+    # Every official Questionable/Probable player on the current NBA roster
+    # must also be represented in the fresh RotoWire depth chart.
+    missing_uncertain=[
+        pid for pid,current in status.items()
+        if pid in rostered_ids and current in ("questionable","probable") and pid not in depth_ids
+    ]
+    if missing_uncertain:
+        raise ValueError("Questionable/Probable NBA player missing from RotoWire depth chart for "+team)
     for pid,current in status.items():
         if pid in seen or pid not in depth_ids or pid not in rostered_ids:
             continue
@@ -239,7 +245,7 @@ def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status,con=
         seen.add(pid)
         if len(candidates)>=12:
             break
-    candidates.sort(key=lambda p:(p["player_id"] not in starters))
+    candidates.sort(key=lambda p:(p["player_id"] not in starters,p.get("availability") not in ("questionable","probable")))
     if len(candidates)<8:
         raise ValueError("fewer than 8 eligible current-roster rotation players after OUT/Doubtful removal for "+team)
     return candidates[:12]
