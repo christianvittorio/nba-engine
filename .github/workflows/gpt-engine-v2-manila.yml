@@ -95,8 +95,12 @@ jobs:
           GAME_ID: ${{ inputs.game_id }}
         run: |
           EXTRA_ARGS=()
-          if [ -n "$GAME_ID" ]; then EXTRA_ARGS+=(--game-id "$GAME_ID"); fi
-          python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --expected-game-ids "${{ steps.gate.outputs.game_ids }}" "${EXTRA_ARGS[@]}"
+          SIMULATIONS=1000
+          if [ -n "$GAME_ID" ]; then
+            EXTRA_ARGS+=(--game-id "$GAME_ID")
+            SIMULATIONS=10000
+          fi
+          python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --simulations "$SIMULATIONS" --expected-game-ids "${{ steps.gate.outputs.game_ids }}" "${EXTRA_ARGS[@]}"
       - name: Preserve incomplete attempts separately from completed report archive
         if: always() && steps.gate.outputs.eligible == 'true'
         uses: actions/upload-artifact@v4
