@@ -174,18 +174,27 @@ def build(args):
     from gpt_engine.v2.situational_streaks import add_finished_game_context, season_from_eastern_date
     start=now_utc(); day=start.astimezone(MANILA).date().isoformat()
     preview=getattr(args,'preview_day',None)
+    target_game_id=getattr(args,'game_id',None)
+    if preview and target_game_id: raise ValueError('Preview day and game-specific refresh cannot be combined')
     if preview:
         if datetime.fromisoformat(preview).date()!=start.astimezone(MANILA).date()+timedelta(days=1):raise ValueError('Preview only supports tomorrow PHT')
         day=preview
-    elif complete(day): return 0
+    elif complete(day) and not target_game_id: return 0
     output=args.output; output.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(args.db); con.row_factory=sqlite3.Row
     games=[dict(x) for x in con.execute("SELECT * FROM games WHERE tip_utc IS NOT NULL AND status NOT IN ('postponed','cancelled') ORDER BY tip_utc,game_id") if utc(x['tip_utc']).astimezone(MANILA).date().isoformat()==day]
+    if target_game_id:
+        games=[g for g in games if g["game_id"]==target_game_id]
+        if len(games)!=1: raise ValueError("Requested game ID is not scheduled for the current PHT date: "+target_game_id)
     expected=getattr(args,'expected_game_ids',None)
     if expected and {g['game_id'] for g in games}!=set(expected.split(',')):
         raise ValueError('Ingested slate differs from official gate slate; refusing partial coverage')
     tips=[utc(g['tip_utc']) for g in games]
-    if (not tips or start>=min(tips)) if preview else window(tips,start)!='ELIGIBLE':
+    if target_game_id:
+        if not tips or start>=min(tips):
+            print('Target game has already tipped; refusing a post-tip forecast.')
+            return 2
+    elif (not tips or start>=min(tips)) if preview else window(tips,start)!='ELIGIBLE':
         print('No eligible full-slate build at actual start; no late pregame generated.')
         return 2
     names=dict(con.execute('SELECT team_id,current_name FROM teams').fetchall())
