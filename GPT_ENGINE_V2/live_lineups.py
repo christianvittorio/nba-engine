@@ -92,7 +92,7 @@ def import_feed(con, payload, now, source):
                     if role not in ("starter", "rotation", "bench"):
                         raise ValueError("invalid role")
                     p_status = p.get("status", status)
-                    if p_status not in ("expected", "confirmed") or p_status != status:
+                    if p_status not in ("expected", "confirmed"):
                         raise ValueError("invalid player source status")
                     if utc(p["since"]) > now:
                         raise ValueError("future player status")
