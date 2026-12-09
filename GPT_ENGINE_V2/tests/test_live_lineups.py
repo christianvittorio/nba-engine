@@ -140,3 +140,80 @@ def test_five_starter_only_feed_is_accepted_for_model_bench_completion():
     lineups = lookup(con, G, {}, NOW)
     assert len(lineups["h"]["players"]) == 5
     assert len(lineups["h"]["rotation"]) == 5
+
+
+def test_rotowire_api_lineups_and_depth_chart_map_to_nba_ids():
+    from GPT_ENGINE_V2.live_lineups import _normalize_rotowire_api
+
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute(
+        "CREATE TABLE games(game_id,game_date_eastern,tip_utc,home_team_id,away_team_id,status)"
+    )
+    con.execute(
+        "INSERT INTO games VALUES(?,?,?,?,?,?)",
+        (G["game_id"], "2026-12-04", G["tip_utc"], "h", "a", "scheduled"),
+    )
+    con.execute("CREATE TABLE teams(team_id,current_name)")
+    con.executemany("INSERT INTO teams VALUES(?,?)", [("h", "ATL"), ("a", "PHI")])
+    con.execute("CREATE TABLE players(player_id,canonical_name)")
+    con.execute(
+        "CREATE TABLE gpt_v2_lineup_priors(player_id,team_id,asof_date,retrieved_at)"
+    )
+    for team_id, prefix, start in (("h", "Home", 0), ("a", "Away", 8)):
+        for i in range(8):
+            con.execute(
+                "INSERT INTO players VALUES(?,?)",
+                (f"player:nba:{start+i}", f"{prefix} Player{i}"),
+            )
+            con.execute(
+                "INSERT INTO gpt_v2_lineup_priors VALUES(?,?,?,?)",
+                (f"player:nba:{start+i}", team_id, "2026-12-04", "2026-12-04T23:50:00Z"),
+            )
+
+    def api_team(code, prefix, start):
+        return {
+            "Code": code,
+            "Status": "Expected",
+            "Players": [
+                {
+                    "FirstName": prefix,
+                    "LastName": f"Player{i}",
+                    "Position": "PG",
+                }
+                for i in range(5)
+            ],
+        }
+
+    def depth_team(code, prefix, start):
+        return {
+            "Code": code,
+            "Players": [
+                {
+                    "FirstName": prefix,
+                    "LastName": f"Player{i}",
+                    "Position": "PG",
+                    "Rank": str(i + 1),
+                    "_Rank": str(i + 1),
+                    "Id": str(start + i),
+                }
+                for i in range(8)
+            ],
+        }
+
+    lineups = {
+        "Date": "2026-12-04",
+        "Games": [{
+            "HomeTeam": api_team("ATL", "Home", 0),
+            "AwayTeam": api_team("PHI", "Away", 8),
+        }],
+    }
+    depth = {"Teams": [depth_team("ATL", "Home", 0), depth_team("PHI", "Away", 8)]}
+    normalized = _normalize_rotowire_api(lineups, depth, con, NOW)
+    assert normalized["depth_chart_summary"] == {"ATL": 8, "PHI": 8}
+    assert len(normalized["games"]) == 1
+    assert import_feed(con, normalized, NOW, "rotowire_licensed_normalized")["team_lineups"] == 2
+    assert con.execute("SELECT count(*) FROM gpt_v2_rotowire_depth_roster").fetchone()[0] == 16
+    lineups_by_team = lookup(con, G, {}, NOW)
+    assert len(lineups_by_team["h"]["players"]) == 5
+    assert lineups_by_team["h"]["players"][0]["player_id"] == "player:nba:0"
