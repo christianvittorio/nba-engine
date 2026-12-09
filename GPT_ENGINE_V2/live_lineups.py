@@ -567,6 +567,17 @@ def _fetch_rotowire_lineups(api_key):
         payload = json.load(response)
     return payload
 
+
+def _fetch_rotowire_endpoint(endpoint, api_key):
+    query = urlencode({"key": api_key, "format": "json"})
+    url = endpoint + "?" + query
+    request = Request(
+        url,
+        headers={"Accept": "application/json", "User-Agent": "GPT-Engine/1.0"},
+    )
+    with urlopen(request, timeout=25) as response:
+        return json.load(response)
+
 def main():
     parser = argparse.ArgumentParser()
     from pathlib import Path
@@ -576,19 +587,23 @@ def main():
     result = {"status": "NOT_CONFIGURED", "team_lineups": 0}
     try:
         rotowire = os.environ.get("ROTOWIRE_LINEUPS_JSON")
+        rotowire_key = os.environ.get("ROTOWIRE_API_KEY")
         generic = os.environ.get("GPT_V2_LICENSED_LINEUPS_JSON")
         key = os.environ.get("PROPLINE_API_KEY")
         with sqlite3.connect(args.db) as con:
             con.row_factory = sqlite3.Row
             now = datetime.now(timezone.utc)
-            if rotowire:
-                result = import_feed(
-                    con, json.loads(rotowire), now, "rotowire_licensed_normalized"
-                )
+            if rotowire_key:
+                lineups_payload = _fetch_rotowire_endpoint(ROTOWIRE_LINEUPS_API, rotowire_key)
+                depth_payload = _fetch_rotowire_endpoint(ROTOWIRE_DEPTH_API, rotowire_key)
+                normalized = _normalize_rotowire_api(lineups_payload, depth_payload, con, now)
+                result = import_feed(con, normalized, now, "rotowire_licensed_normalized")
+                result["depth_chart"] = normalized["depth_chart_summary"]
+                result["source"] = "rotowire_api"
+            elif rotowire:
+                result = import_feed(con, json.loads(rotowire), now, "rotowire_licensed_normalized")
             elif generic:
-                result = import_feed(
-                    con, json.loads(generic), now, "licensed_normalized_input"
-                )
+                result = import_feed(con, json.loads(generic), now, "licensed_normalized_input")
             elif key:
                 request = Request(URL, headers={"X-API-Key": key, "Accept": "application/json"})
                 with urlopen(request, timeout=20) as response:
