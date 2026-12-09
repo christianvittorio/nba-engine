@@ -7,6 +7,11 @@ on:
     paths:
       - 'GPT_ENGINE_V2/Operations/manual-refresh.request'
   workflow_dispatch:
+    inputs:
+      game_id:
+        description: 'Optional NBA game ID for a single-game pre-tip refresh (example: game:nba:0022601230)'
+        required: false
+        type: string
 permissions:
   contents: write
   actions: read
@@ -31,7 +36,14 @@ jobs:
       - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
       - run: python -m pytest -q GPT_ENGINE_V2/tests
       - id: gate
-        run: python -m GPT_ENGINE_V2.run gate
+        env:
+          GAME_ID: ${{ inputs.game_id }}
+        run: |
+          if [ -n "$GAME_ID" ]; then
+            python -m GPT_ENGINE_V2.run gate --game-id "$GAME_ID"
+          else
+            python -m GPT_ENGINE_V2.run gate
+          fi
       - name: Install optional advanced challenger runtime
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
@@ -80,7 +92,11 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         env:
           GPT_V2_ODDS_REDISTRIBUTION_ALLOWED: ${{ vars.GPT_V2_ODDS_REDISTRIBUTION_ALLOWED }}
-        run: python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --expected-game-ids "${{ steps.gate.outputs.game_ids }}"
+          GAME_ID: ${{ inputs.game_id }}
+        run: |
+          EXTRA_ARGS=()
+          if [ -n "$GAME_ID" ]; then EXTRA_ARGS+=(--game-id "$GAME_ID"); fi
+          python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --expected-game-ids "${{ steps.gate.outputs.game_ids }}" "${EXTRA_ARGS[@]}"
       - name: Preserve incomplete attempts separately from completed report archive
         if: always() && steps.gate.outputs.eligible == 'true'
         uses: actions/upload-artifact@v4
@@ -90,7 +106,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Archive verified six-file research attempt even when evidence is incomplete
-        if: always() && steps.gate.outputs.eligible == 'true'
+        if: always() && steps.gate.outputs.eligible == 'true' && steps.gate.outputs.state != 'SINGLE_GAME_ELIGIBLE'
         run: |
           if [ ! -d /tmp/gpt-v2-package/Manifests ]; then
             echo "No six-file package available to archive"
@@ -106,7 +122,7 @@ jobs:
           bash GPT_ENGINE_V2/scripts/publish.sh
   readiness:
     needs: report
-    if: always() && needs.report.outputs.state != 'TOO_EARLY'
+    if: always() && needs.report.outputs.state != 'TOO_EARLY' && needs.report.outputs.state != 'SINGLE_GAME_ELIGIBLE'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
