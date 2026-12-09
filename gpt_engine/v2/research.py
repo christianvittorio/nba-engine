@@ -5,7 +5,7 @@ Run from repository root after ingesting historical seasons:
   python -m gpt_engine.v2.research --db /tmp/nba-v2.sqlite --date 2026-11-21 --n 1000
 
 This never overwrites prior forecasts. No games after their sourced tipoffs.
-Moneyline forecasts require a fresh licensed RotoWire 8-12 player rotation,
+Moneyline forecasts require a fresh licensed RotoWire five-player starting lineup,
 current NBA roster membership, and the latest official injury report for both
 teams. Missing evidence blocks the forecast. Injury probabilities are research
 estimates conditional on the supplied rotation, not betting recommendations.
@@ -427,8 +427,9 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
                 starters=lineup.get("players",[])
                 if len(starters)!=5:
                     blockers.append("RotoWire must supply exactly five starters for "+team_id)
-                if any(p.get("player_id") not in roster_ids for p in starters):
-                    blockers.append("RotoWire starter NBA ID does not match current team roster for "+team_id)
+                feed_ids={p.get("player_id") for p in lineup.get("rotation",[])}
+                if any(pid not in roster_ids for pid in feed_ids):
+                    blockers.append("RotoWire NBA ID does not match current team roster for "+team_id)
                 if any(p.get("availability") in (None,"unknown") for p in lineup.get("rotation",[])):
                     blockers.append("unknown status in supplied RotoWire rotation for "+team_id)
                 rotation_players_by_team[team_id]=_build_rotation_players(
