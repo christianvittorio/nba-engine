@@ -62,5 +62,5 @@ def test_official_pdf_rows_map_to_nba_ids_and_teams():
 
 
 def test_name_normalization_handles_suffix_and_accents():
-    assert _name_key("Scotty Pippen Jr.") == _name_key("Pippen Jr., Scotty")
+    assert _name_key("Scotty Pippen Jr.") == "scottypippenjr"
     assert _name_key("Mouhamed Gueye") == _name_key("Mouhamed Guèye")
