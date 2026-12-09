@@ -98,7 +98,7 @@ def _current_roster_membership(con,team_id,game_date,now):
         raise ValueError("current NBA daily roster table missing")
     rows=con.execute(
         "SELECT player_id,asof_date,retrieved_at FROM gpt_v2_lineup_priors "
-        "WHERE team_id=? AND asof_date<? ORDER BY asof_date DESC",
+        "WHERE team_id=? AND asof_date<=? ORDER BY asof_date DESC",
         (team_id,game_date)
     ).fetchall()
     if not rows:
