@@ -29,11 +29,12 @@ def minute_allocation(w):
         out[idx[cap]]=48;active[idx[cap]]=False
     return out if abs(out.sum()-240)<1e-5 else None
 def vector(rows,impact):
-    # Unknown availability is a distinct scenario, not a confirmed active status.
+    # Never turn an unlisted/unknown player into a confirmed active player.
     if len(rows)<5:return None
+    if any(r.get("status") not in STATUS for r in rows):return None
     w=np.array([max(0,float(r["minutes"] or 0)) for r in rows])
-    p=np.array([STATUS.get(r.get("status"),1.) for r in rows])
-    known=np.array([r.get("status") in STATUS for r in rows])
+    p=np.array([STATUS[r["status"]] for r in rows])
+    known=np.ones(len(rows),dtype=bool)
     apm=np.array([impact.get(identifier(r["player_id"]),0.) for r in rows])
     present=np.array([identifier(r["player_id"]) in impact for r in rows])
     baseline=minute_allocation(w);adjusted=minute_allocation(w*p)
