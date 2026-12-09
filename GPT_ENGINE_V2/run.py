@@ -52,6 +52,8 @@ def complete(day):
     except (ValueError,OSError): return False
 
 def gate(preview_day=None,game_id=None):
+    if preview_day and game_id:
+        raise ValueError('Preview day and game-specific refresh cannot be combined')
     from gpt_engine.v2.ingest import source_schedule
     import pandas as pd
     now=now_utc(); local=now.astimezone(MANILA); day=local.date().isoformat()
