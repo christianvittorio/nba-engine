@@ -203,7 +203,7 @@ def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status):
     return candidates[:12]
 
 def _injury_adjusted_simulation(match,home,away,n,seed,baseline):
-    uncertain=[p for p in home+away if p.availability in ("questionable","doubtful","probable")]
+    uncertain=[p for p in home+away if p.availability in ("questionable","probable")]
     if not uncertain:
         return {
             "status":"INJURY_ADJUSTED_NO_CONDITIONAL_PLAYERS",
