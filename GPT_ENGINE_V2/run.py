@@ -221,6 +221,13 @@ def build(args):
         for key,fn in (('event_rate_shadow',lambda:event_shadow(con,g)),('injury_minutes_shadow',lambda:injury_shadow(con,g,d)),('projected_starting_five',lambda:projected(con,g,d)),('player_rotation_shadow',lambda:player_shadow(con,g,d)),('lineup_strength_shadow',lambda:lineup_strength_shadow(con,g,d))):
             try:
                 value=fn()
+                if key=='projected_starting_five' and value:
+                    # Keep the full current-roster rotation built by the
+                    # simulator while refreshing the five RotoWire starters.
+                    existing=d.get('projected_starting_five',{})
+                    for tid,line in value.items():
+                        if tid in existing and existing[tid].get('rotation'):
+                            line['rotation']=existing[tid]['rotation']
                 if value:d[key]=value
                 if key=='projected_starting_five' and value:
                     d['confirmed_starting_lineups']=len(value)==2 and all(x.get('status')=='CONFIRMED' for x in value.values())
