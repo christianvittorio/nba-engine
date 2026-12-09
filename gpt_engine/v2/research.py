@@ -279,7 +279,7 @@ def _injury_adjusted_simulation(match,home,away,n,seed,baseline):
             "home_win_probability":r["home_win_probability"],
             "label":label
         } for w,r,label in weighted],
-        "note":"Questionable/Doubtful/Probable players are scenario-weighted using the historical official-report play model. RotoWire expected players remain expected, never relabelled confirmed. Probability is conditional on the supplied RotoWire rotation."
+        "note":"Questionable/Probable players are scenario-weighted using the historical official-report play model. RotoWire expected players and unlisted current-roster bench participants remain expected, never relabelled confirmed. Probability is conditional on the RotoWire starters, current-roster bench rotation, and no additional unreported scratches."
     }
 
 
