@@ -60,18 +60,18 @@ ALIASES = {
     "UTAH": "UTA", "WSH": "WAS", "PHO": "PHX", "BRK": "BKN",
 }
 LINK_RE = re.compile(
-    r"Injury-Report_(\\d{4}-\\d{2}-\\d{2})_(\\d{2})_(\\d{2})(AM|PM)\\.pdf",
+    r"Injury-Report_(\d{4}-\d{2}-\d{2})_(\d{2})_(\d{2})(AM|PM)\.pdf",
     re.I,
 )
 HEADER_RE = re.compile(
-    r"(\\d{2}/\\d{2}/\\d{4})\\s+(\\d{2}:\\d{2})\\s*\\(ET\\)\\s*"
+    r"(\d{2}/\d{2}/\d{4})\s+(\d{2}:\d{2})\s*\(ET\)\s*"
     r"([A-Z]{2,3})@([A-Z]{2,3})",
     re.I,
 )
 PLAYER_RE = re.compile(
-    r"(?P<last>[A-ZÀ-ÖØ-Þ][\\wÀ-ÖØ-öø-ÿ'.-]*(?:\\s+(?:Jr\\.|Sr\\.|II|III|IV))?),"
-    r"\\s*(?P<first>[A-ZÀ-ÖØ-Þ][\\wÀ-ÖØ-öø-ÿ'.-]+)\\s+"
-    r"(?P<status>Out|Doubtful|Questionable|Probable|Available)\\b",
+    r"(?P<last>[A-ZÀ-ÖØ-Þ][\wÀ-ÖØ-öø-ÿ'.-]*(?:\s+(?:Jr\.|Sr\.|II|III|IV))?),"
+    r"\s*(?P<first>[A-ZÀ-ÖØ-Þ][\wÀ-ÖØ-öø-ÿ'.-]+)\s+"
+    r"(?P<status>Out|Doubtful|Questionable|Probable|Available)\b",
     re.I,
 )
 
@@ -226,7 +226,7 @@ def _capture_official_pdf(con, games, now):
     with urlopen(request, timeout=25) as response:
         payload = response.read()
     reader = PdfReader(io.BytesIO(payload))
-    text = "\\n".join(page.extract_text() or "" for page in reader.pages)
+    text = "\n".join(page.extract_text() or "" for page in reader.pages)
     rows, unresolved = _parse_report_text(text, report_time, games, con)
     if not rows:
         raise ValueError("Latest official NBA PDF contained no mapped rows for today's games")
