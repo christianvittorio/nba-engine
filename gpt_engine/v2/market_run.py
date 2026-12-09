@@ -14,6 +14,7 @@ from .contracts import iso, utc
 from .market_value import compare_markets, _validate_quote
 from .odds_ingest import PROPS
 from .market_probabilities import exact_line_probabilities
+from .moneyline_readiness import assess_moneyline_game
 
 VERSION = "gpt-v2-market-asof-report-0.1"
 
@@ -59,6 +60,7 @@ def asof_market_report(forecasts: list[dict], quotes: list[dict], *,
             raise ValueError("Invalid model win probability")
         model_by_game[gid] = doc
 
+    readiness = {gid: assess_moneyline_game(doc, now_utc=doc['cutoff_utc']) for gid, doc in model_by_game.items()}
     observed, excluded = {}, []
     for raw in quotes:
         q = _validate_quote(raw)
@@ -91,6 +93,8 @@ def asof_market_report(forecasts: list[dict], quotes: list[dict], *,
     picked = list(observed.values())
     preds = []
     for gid, doc in model_by_game.items():
+        if not readiness[gid]['eligible']:
+            continue
         base = {
             "game_id": gid, "tip_utc": iso(doc["tip_utc"]),
             "asof_utc": iso(doc["cutoff_utc"]),
