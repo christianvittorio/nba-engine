@@ -72,12 +72,13 @@ def fixture(with_roster=False, players_per_team=9):
 
 def test_expected_rotation_is_valid_but_not_confirmed():
     con, payload = fixture()
+    payload["games"][0]["teams"][0]["players"][0]["status"] = "confirmed"
     result = import_feed(con, payload, NOW, "rotowire_licensed_normalized")
     assert result["team_lineups"] == 2, result
     lineups = lookup(con, G, {}, NOW)
     assert len(lineups["h"]["players"]) == 5
     assert len(lineups["h"]["rotation"]) == 9
-    assert {p["availability"] for p in lineups["h"]["rotation"]} == {"expected_available"}
+    assert {p["availability"] for p in lineups["h"]["rotation"]} == {"expected_available", "confirmed_available"}
     evidence = lineup_evidence(G, {"projected_starting_five": lineups}, NOW)
     assert evidence["both_teams"] and not evidence["both_confirmed"]
     assert "confirmed_lineups" not in REQUIRED
