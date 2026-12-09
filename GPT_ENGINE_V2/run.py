@@ -51,7 +51,7 @@ def complete(day):
         return inspect(PROJECT,day)['status']=='READY'
     except (ValueError,OSError): return False
 
-def gate(preview_day=None):
+def gate(preview_day=None,game_id=None):
     from gpt_engine.v2.ingest import source_schedule
     import pandas as pd
     now=now_utc(); local=now.astimezone(MANILA); day=local.date().isoformat()
@@ -73,13 +73,21 @@ def gate(preview_day=None):
             tips.append(t)
             from GPT_ENGINE_V2.learning import identifier
             game_ids.append('game:nba:'+identifier(row.game_id).zfill(10))
-    state=('PREVIEW_ELIGIBLE' if tips and now<min(tips) else 'NO_GAMES' if not tips else 'AFTER_FIRST_TIP') if preview_day else ('ALREADY_COMPLETE' if complete(day) else window(tips,now))
+    if game_id:
+        selected=[(t,gid) for t,gid in zip(tips,game_ids) if gid==game_id]
+        if len(selected)!=1:
+            raise ValueError('Requested game ID is not on the current Philippine-date slate: '+game_id)
+        tips=[selected[0][0]]
+        game_ids=[selected[0][1]]
+        state='SINGLE_GAME_ELIGIBLE' if now<tips[0] else 'AFTER_TARGET_TIP'
+    else:
+        state=('PREVIEW_ELIGIBLE' if tips and now<min(tips) else 'NO_GAMES' if not tips else 'AFTER_FIRST_TIP') if preview_day else ('ALREADY_COMPLETE' if complete(day) else window(tips,now))
     result={'date':day,'state':state,'game_count':len(tips),'game_ids':game_ids,'first_tip':iso(min(tips)) if tips else None,'checked_at':iso(now)}
     print(json.dumps(result))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
             f.write('state='+state+'\n')
-            f.write('eligible='+str(state in ('ELIGIBLE','PREVIEW_ELIGIBLE')).lower()+'\n')
+            f.write('eligible='+str(state in ('ELIGIBLE','PREVIEW_ELIGIBLE','SINGLE_GAME_ELIGIBLE')).lower()+'\n')
             f.write('date='+day+'\n')
             f.write('game_ids='+','.join(sorted(game_ids))+'\n')
     return result
