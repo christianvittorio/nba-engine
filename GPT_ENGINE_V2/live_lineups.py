@@ -42,6 +42,7 @@ def import_feed(con, payload, now, source):
         "PRIMARY KEY(game_id,team_id,retrieved_at,source))"
     )
     accepted = rejected = 0
+    rejection_reasons = []
     for game in payload.get("games", []):
         raw = str(game.get("source_game_id", ""))
         if not raw.isdigit():
@@ -126,8 +127,9 @@ def import_feed(con, payload, now, source):
                     gid, tid, iso(stamp), iso(now), source, status,
                     json.dumps(players, sort_keys=True),
                 ))
-            except (ValueError, KeyError, TypeError, IndexError):
+            except (ValueError, KeyError, TypeError, IndexError) as error:
                 rejected += 1
+                rejection_reasons.append(str(error))
         # The same player cannot be assigned to both teams.
         all_ids = [p["player_id"] for row in pending for p in json.loads(row[-1])]
         if len(all_ids) != len(set(all_ids)):
@@ -146,6 +148,7 @@ def import_feed(con, payload, now, source):
         "rejected": rejected,
         "retrieved_at": iso(now),
         "minimum_rotation_players": MIN_ROTATION,
+        "rejection_reasons": rejection_reasons,
     }
 
 
