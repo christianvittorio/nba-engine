@@ -13,7 +13,7 @@ G = {
 }
 
 
-def fixture(with_roster=False):
+def fixture(with_roster=False, players_per_team=9):
     con = sqlite3.connect(":memory:")
     con.execute(
         "CREATE TABLE games(game_id,game_date_eastern,tip_utc,home_team_id,away_team_id,status)"
@@ -57,7 +57,7 @@ def fixture(with_roster=False):
                     "player_id": f"nba:{i}",
                     "since": "2026-12-04T23:45:00Z",
                 }
-                for i in range(start, start + 9)
+                for i in range(start, start + players_per_team)
             ],
         }
 
@@ -128,3 +128,12 @@ def test_incomplete_starting_five_is_rejected_by_readiness():
     lineups["h"]["players"].pop()
     evidence = lineup_evidence(G, {"projected_starting_five": lineups}, NOW)
     assert not evidence["both_teams"]
+
+
+def test_five_starter_only_feed_is_accepted_for_model_bench_completion():
+    con, payload = fixture(players_per_team=5)
+    result = import_feed(con, payload, NOW, "rotowire_licensed_normalized")
+    assert result["team_lineups"] == 2
+    lineups = lookup(con, G, {}, NOW)
+    assert len(lineups["h"]["players"]) == 5
+    assert len(lineups["h"]["rotation"]) == 5
