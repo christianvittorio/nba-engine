@@ -13,7 +13,7 @@ G = {
 }
 
 
-def fixture():
+def fixture(with_roster=False):
     con = sqlite3.connect(":memory:")
     con.execute(
         "CREATE TABLE games(game_id,game_date_eastern,tip_utc,home_team_id,away_team_id,status)"
@@ -27,8 +27,22 @@ def fixture():
     con.execute("CREATE TABLE players(player_id)")
     con.executemany(
         "INSERT INTO players VALUES(?)",
-        [(f"player:nba:{i}",) for i in range(16)],
+        [(f"player:nba:{i}",) for i in range(18)],
     )
+    if with_roster:
+        con.execute(
+            "CREATE TABLE gpt_v2_lineup_priors(player_id,team_id,asof_date,retrieved_at)"
+        )
+        con.executemany(
+            "INSERT INTO gpt_v2_lineup_priors VALUES(?,?,?,?)",
+            [
+                (f"player:nba:{i}", "h", "2026-12-03", "2026-12-04T23:50:00Z")
+                for i in range(9)
+            ] + [
+                (f"player:nba:{i}", "a", "2026-12-03", "2026-12-04T23:50:00Z")
+                for i in range(9, 18)
+            ],
+        )
 
     def team(home, start):
         return {
@@ -43,7 +57,7 @@ def fixture():
                     "player_id": f"nba:{i}",
                     "since": "2026-12-04T23:45:00Z",
                 }
-                for i in range(start, start + 8)
+                for i in range(start, start + 9)
             ],
         }
 
@@ -51,7 +65,7 @@ def fixture():
         "games": [{
             "source_game_id": "0022600001",
             "game_date": "2026-12-04",
-            "teams": [team(True, 0), team(False, 8)],
+            "teams": [team(True, 0), team(False, 9)],
         }]
     }
 
@@ -61,39 +75,50 @@ def test_expected_rotation_is_valid_but_not_confirmed():
     assert import_feed(con, payload, NOW, "rotowire_licensed_normalized")["team_lineups"] == 2
     lineups = lookup(con, G, {}, NOW)
     assert len(lineups["h"]["players"]) == 5
-    assert len(lineups["h"]["rotation"]) == 8
+    assert len(lineups["h"]["rotation"]) == 9
     assert {p["availability"] for p in lineups["h"]["rotation"]} == {"expected_available"}
     evidence = lineup_evidence(G, {"projected_starting_five": lineups}, NOW)
     assert evidence["both_teams"] and not evidence["both_confirmed"]
     assert "confirmed_lineups" not in REQUIRED
 
 
-def test_duplicate_player_id_rejects_that_team():
+def test_duplicate_player_id_rejects_that_team_only():
     con, payload = fixture()
     payload["games"][0]["teams"][0]["players"][1]["player_id"] = "nba:0"
     assert import_feed(con, payload, NOW, "rotowire_licensed_normalized")["team_lineups"] == 1
-    assert not lookup(con, G, {}, NOW)
+    lineups = lookup(con, G, {}, NOW)
+    assert "h" not in lineups and "a" in lineups
 
 
-def test_out_starter_invalidates_stale_expected_five():
+def test_out_starter_invalidates_that_team_lineup():
     con, payload = fixture()
     import_feed(con, payload, NOW, "rotowire_licensed_normalized")
     doc = {"availability_reports": [{
-        "player_id": "player:nba:8",
+        "player_id": "player:nba:0",
         "normalized_status": "out",
     }]}
-    assert not lookup(con, G, doc, NOW)
+    lineups = lookup(con, G, doc, NOW)
+    assert "h" not in lineups and "a" in lineups
 
 
 def test_out_rotation_player_is_removed_not_marked_available():
     con, payload = fixture()
     import_feed(con, payload, NOW, "rotowire_licensed_normalized")
     doc = {"availability_reports": [{
-        "player_id": "player:nba:13",
+        "player_id": "player:nba:8",
         "normalized_status": "out",
     }]}
     lineups = lookup(con, G, doc, NOW)
-    assert "player:nba:13" not in {p["player_id"] for p in lineups["a"]["rotation"]}
+    assert "player:nba:8" not in {p["player_id"] for p in lineups["h"]["rotation"]}
+    assert len(lineups["h"]["rotation"]) == 8
+
+
+def test_current_team_membership_rejects_mismatched_roster_id():
+    con, payload = fixture(with_roster=True)
+    payload["games"][0]["teams"][0]["players"][0]["player_id"] = "nba:9"
+    assert import_feed(con, payload, NOW, "rotowire_licensed_normalized")["team_lineups"] == 1
+    lineups = lookup(con, G, {}, NOW)
+    assert "h" not in lineups and "a" in lineups
 
 
 def test_incomplete_starting_five_is_rejected_by_readiness():
