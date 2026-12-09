@@ -189,6 +189,7 @@ def build(args):
     from GPT_ENGINE_V2.official_availability import official_asof
     research.asof_availability=official_asof
     failures=[]
+    research.BLOCKED_GAMES.clear()
     for et in dates:
         try:
             research.run_day(str(args.db),et,n=args.simulations,only_game_ids={g['game_id'] for g in games if g['game_date_eastern']==et})
