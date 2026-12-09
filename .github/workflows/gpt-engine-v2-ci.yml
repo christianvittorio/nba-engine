@@ -5,8 +5,21 @@ on:
     paths:
       - 'GPT_ENGINE_V2/**/*.py'
       - 'GPT_ENGINE_V2/requirements*.txt'
+      - 'GPT_ENGINE_V2/tests/**'
+      - 'gpt_engine/v2/players.py'
+      - 'gpt_engine/v2/research.py'
+      - 'gpt_engine/v2/requirements-test.txt'
       - 'GPT_ENGINE_V2/scripts/**'
       - '.github/workflows/gpt-engine-v2-*.yml'
+  pull_request:
+    paths:
+      - 'GPT_ENGINE_V2/**/*.py'
+      - 'GPT_ENGINE_V2/requirements*.txt'
+      - 'GPT_ENGINE_V2/tests/**'
+      - 'gpt_engine/v2/players.py'
+      - 'gpt_engine/v2/research.py'
+      - 'gpt_engine/v2/requirements-test.txt'
+      - '.github/workflows/gpt-engine-v2-ci.yml'
   workflow_dispatch:
 permissions:
   contents: read
