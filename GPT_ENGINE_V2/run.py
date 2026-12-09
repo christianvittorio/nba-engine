@@ -122,7 +122,11 @@ def market_lines(g,quotes,doc,now):
         prices=f'{a:.3f} / {h:.3f}' if permitted else 'withheld (redistribution permission not established)'
         compare='not compared: no matching model cutoff'
         if doc and utc(retrieved)<=utc(doc['cutoff_utc']) and utc(doc['cutoff_utc'])-utc(retrieved)<=timedelta(minutes=30):
-            compare=f"raw uncalibrated home model minus no-vig market: {doc['result']['home_win_probability']-(1-p):+.1%}"
+            adjusted=(doc.get('result',{}).get('injury_adjusted') or {}).get('home_win_probability')
+            if adjusted is not None:
+                compare=f"injury-adjusted conditional home model minus no-vig market: {adjusted-(1-p):+.1%}"
+            else:
+                compare='not compared: injury-adjusted model unavailable'
         lines.append(f'- {book}; odds away/home: {prices}; no-vig away/home {p:.1%}/{1-p:.1%}; source {stamp}; retrieved {retrieved}; {compare}.')
     if not lines: lines=['- No verified current two-way moneyline pair; no market probability or edge inferred.']
     return '\n'.join(lines),count
@@ -245,8 +249,14 @@ def build(args):
         gid=g['game_id']; label=labels[gid]; doc=docs.get(gid); tip=utc(g['tip_utc']).astimezone(MANILA)
         if doc:
             r=doc['result']
-            slate.append(f"| {label} / {tip:%H:%M} | {r['expected_away_score']:.1f} / {r['expected_home_score']:.1f} | {r['away_win_probability']:.1%} / {r['home_win_probability']:.1%} | {doc['cutoff_utc']} / {r['simulation_count']} |")
-            breakdown.append(f"## {label}\nSource-observed availability (not necessarily official) and provisional minutes: confirmed lineup = {doc.get('confirmed_starting_lineups',False)}.\n")
+            adjusted=r.get('injury_adjusted') or {}
+            display_home_p=adjusted.get('home_win_probability',r['home_win_probability'])
+            display_away_p=adjusted.get('away_win_probability',r['away_win_probability'])
+            display_home_score=adjusted.get('expected_home_score',r['expected_home_score'])
+            display_away_score=adjusted.get('expected_away_score',r['expected_away_score'])
+            slate.append(f"| {label} / {tip:%H:%M} | {display_away_score:.1f} / {display_home_score:.1f} | {display_away_p:.1%} / {display_home_p:.1%} | {doc['cutoff_utc']} / {r['simulation_count']} base + {adjusted.get('simulation_count',0)} scenario |")
+            breakdown.append(f"## {label}\nRotoWire rotation and official NBA injury report applied; starting five confirmed = {doc.get('confirmed_starting_lineups',False)}.\n")
+            breakdown.append(f"Baseline unadjusted home win probability: {r['home_win_probability']:.1%}; injury-adjusted conditional home win probability: {display_home_p:.1%}.")
             for a in doc.get('availability_reports',[]):
                 if a.get('normalized_status') not in ('unknown','available','active'):
                     pname=con.execute('SELECT canonical_name FROM players WHERE player_id=?',(a['player_id'],)).fetchone()
@@ -268,11 +278,51 @@ def build(args):
                     o=od['result']; breakdown.append(f"Legacy GPT comparison (separate cutoff {od['cutoff_utc']}): {o['expected_away_score']:.1f}–{o['expected_home_score']:.1f}; home win {o['home_win_probability']:.1%}.")
             breakdown.append('Claude availability source is reused only when its original capture is accepted by the simulator. Claude score evidence is not treated as ground truth; exact same-ID, same-cutoff score join still pending.')
         else:
-            slate.append(f'| {label} / {tip:%H:%M} | unavailable | unavailable | no new pretip simulation |')
+            slate.append(f'| {label} / {tip:%H:%M} | NO BET — DATA INCOMPLETE | unavailable | no forecast passed the pregame data gate |')
             failures.append('No new forecast for '+label)
         ml,count=market_lines(g,quotes,doc,now)
         context=market_context(g,quotes,now)
-        money.extend(['## '+label,ml,'Market-implied points (total/spread, not separately quoted team totals): '+json.dumps(context) if context else 'No verified same-snapshot total/spread pair.'])
+        money.append('## '+label)
+        if doc:
+            r=doc['result']
+            adjusted=r.get('injury_adjusted') or {}
+            money.append(f"Baseline (unadjusted) model — away/home: {r['away_win_probability']:.1%}/{r['home_win_probability']:.1%}.")
+            if adjusted.get('home_win_probability') is not None:
+                money.append(
+                    f"Injury-adjusted conditional model — away/home: "
+                    f"{adjusted['away_win_probability']:.1%}/{adjusted['home_win_probability']:.1%}; "
+                    f"scenario count {adjusted.get('scenario_count',0)}; "
+                    f"injury model {adjusted.get('injury_model') or 'not needed'}."
+                )
+            else:
+                money.append("NO BET — DATA INCOMPLETE: injury-adjusted probability missing.")
+            ensemble=doc.get('team_ensemble_shadow') or {}
+            if ensemble:
+                money.append(
+                    f"Trained team ensemble (SHADOW ONLY) — away/home: "
+                    f"{1-ensemble['home_win_probability']:.1%}/{ensemble['home_win_probability']:.1%}; "
+                    f"missing prior games {ensemble.get('missing_due_prior_games','N/A')}."
+                )
+            else:
+                money.append("Trained team ensemble: unavailable.")
+            advanced=doc.get('advanced_stack_shadow') or {}
+            if advanced:
+                money.append(
+                    f"Advanced stack (SHADOW ONLY) — away/home: "
+                    f"{1-advanced['home_win_probability']:.1%}/{advanced['home_win_probability']:.1%}."
+                )
+            else:
+                money.append("Advanced stack: unavailable.")
+            if not count:
+                money.append("NO BET — DATA INCOMPLETE: no fresh two-way moneyline market quote.")
+            else:
+                money.append("Decision: research estimate only; model remains uncalibrated and no bet is authorized.")
+        else:
+            blocked=getattr(research,'BLOCKED_GAMES',{}).get(gid,[])
+            reason='; '.join(blocked) if blocked else 'no forecast passed the pregame data gate'
+            money.append("NO BET — DATA INCOMPLETE: "+reason+".")
+        money.append(ml)
+        money.append('Market-implied points (total/spread, not separately quoted team totals): '+json.dumps(context) if context else 'No verified same-snapshot total/spread pair.')
         market_coverage+=bool(count)
         try: rows,coverage=screen(con,g,quotes,doc,now)
         except Exception as ex:
@@ -307,7 +357,13 @@ def build(args):
     review.append('Experimental work: isolate pace and efficiency bias, test minutes/rotation shifts and compare against both baselines on matching game IDs with point-in-time cutoffs. No automatic promotion without forward validation.')
     if market_coverage!=len(games): failures.append(f'Current two-way moneyline coverage {market_coverage}/{len(games)}')
     if prop_quote_games!=len(games): failures.append(f'Player quote coverage {prop_quote_games}/{len(games)}')
-    official_coverage=sum(any(a.get('source_id') in ('nba_official_injury_report','official_nba_injury_report') and a.get('report_utc') and now-utc(a['report_utc'])<=timedelta(hours=12) for a in d.get('availability_reports',[])) for d in docs.values())
+    official_coverage=sum(
+        {a.get('team_id') for a in d.get('availability_reports',[])
+         if a.get('source_id')=='nba_official_injury_report'
+         and a.get('report_utc') and now-utc(a['report_utc'])<=timedelta(hours=12)}
+        >= {g['home_team_id'],g['away_team_id']}
+        for g in games for d in [docs.get(g['game_id']) or {}]
+    )
     if official_coverage!=len(games): failures.append(f'Official injury source coverage {official_coverage}/{len(games)}')
     # Confirmed lineups need not exist two hours before tip. Keep individual
     # rows conditional; never treat projected starters as confirmed.
