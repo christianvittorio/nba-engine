@@ -14,6 +14,9 @@ from gpt_engine.v2.contracts import utc,iso
 
 def roster(con,g,doc,tid):
     if not con.execute("SELECT 1 FROM sqlite_master WHERE name='gpt_v2_lineup_priors'").fetchone():return []
+    line=doc.get("projected_starting_five",{}).get(tid,{})
+    rotation_info={x["player_id"]:x for x in line.get("rotation",[])}
+    if len(rotation_info)<8:return []
     rows=con.execute("""SELECT player_id,asof_date,n,start_rate,minutes FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<? ORDER BY asof_date DESC""",(tid,g["game_date_eastern"])).fetchall()
     if not rows:return []
     stamp=rows[0][1]
@@ -24,7 +27,7 @@ def roster(con,g,doc,tid):
     if impact and (utc(impact["trained_at"])>=utc(g["tip_utc"]) or impact["prior_date_exclusive"]>g["game_date_eastern"]):impact={}
     out=[]
     for pid,date,n,start,minutes in rows:
-        if date!=stamp or n<3 or minutes is None:continue
+        if date!=stamp or n<3 or minutes is None or pid not in rotation_info:continue
         hist=con.execute("""SELECT s.stats_json FROM player_game_stats s JOIN games g USING(game_id)
          WHERE s.player_id=? AND s.team_id=? AND g.game_date_eastern<? AND g.status='final' AND g.game_type='regular_season'
          AND s.source_id='nba_stats_archive' ORDER BY g.game_date_eastern DESC,g.game_id DESC LIMIT 20""",(pid,tid,g["game_date_eastern"])).fetchall()
@@ -33,16 +36,22 @@ def roster(con,g,doc,tid):
         mins=sum(float(x["min"]) for x in h)
         def total(k):return sum(float(x.get(k) or 0) for x in h)
         def rate(k,prior):return (total(k)+prior*50)/(mins+50)
-        st=status.get(pid,"unknown");p=learned.get(st.replace("confirmed_","").title(),{}).get("play_probability")
+        st=status.get(pid)
+        if st in (None,"unknown"):
+            st=rotation_info[pid].get("availability","unknown")
         if st=="out":p=0.
         elif st=="confirmed_available":p=1.
-        elif p is None:p=1. # explicit provisional availability scenario
+        elif st=="expected_available":p=1. # Conditional on the licensed source's expected rotation; not confirmed.
+        else:
+            learned_row=learned.get(st.replace("confirmed_","").title())
+            if not learned_row or learned_row.get("play_probability") is None:
+                return []  # Unknown availability is not silently treated as active.
+            p=float(learned_row["play_probability"])
         out.append({"id":pid,"status":st,"p":float(p),"minutes":float(minutes),"start":float(start or 0),"fga":rate("fga",.32),"three":rate("fg3a",.13),"tov":rate("tov",.055),"reb":rate("reb",.16),"ast":rate("ast",.105),"fta":rate("fta",.1),"p2":(total("fgm")-total("fg3m")+10.4)/(max(0,total("fga")-total("fg3a"))+20),"p3":(total("fg3m")+7.2)/(total("fg3a")+20),"pft":(total("ftm")+7.8)/(total("fta")+10),"impact":impact.get("player_impact",{}).get(identifier(pid))})
-    line=doc.get("projected_starting_five",{}).get(tid,{})
+    if len(out)<8:return []
     starters={x["player_id"] for x in line.get("players",[])}
     for player in out:
         player["source_starter"]=player["id"] in starters
-        if player["source_starter"] and line.get("status")=="CONFIRMED" and player["status"] not in ("out","doubtful"):player["p"]=1.
     return out
 
 def rotations(r,rng,n):
@@ -130,4 +139,4 @@ def shadow(con,g,doc):
         known=[p for p in ps if p["impact"] is not None]
         data[team+"_impact_minutes_covered"]=sum(data["players"][p["id"]]["minutes_mean"] for p in known)
         data[team+"_weighted_impact_per48"]=sum(data["players"][p["id"]]["minutes_mean"]*p["impact"]/48 for p in known)
-    return {**data,"version":"player-rotation-event-shadow-0.1","status":"SHADOW_UNVALIDATED","feature_cutoff_utc":iso(now),"note":"Four-minute rotation blocks, five players per side, prior player shot/usage rates and fitted team events; unknown availability provisionally active; selected starters prioritized in opening block when active and represented; no overtime, validated player calibration or bet probabilities."}
+    return {**data,"version":"player-rotation-event-shadow-0.1","status":"SHADOW_UNVALIDATED","feature_cutoff_utc":iso(now),"note":"Four-minute rotation blocks, five players per side, prior player shot/usage rates and fitted team events; RotoWire expected availability is conditional, unknown players are excluded rather than promoted to active; selected starters are prioritized in the opening block; no overtime, validated player calibration or bet probabilities."}
