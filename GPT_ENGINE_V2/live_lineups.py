@@ -371,7 +371,64 @@ def _team_objects(game_obj):
     raise ValueError("RotoWire API game is missing explicit home/away team objects")
 
 
-def _normalize_rotowire_api(payload, con, now):
+
+def _import_rotowire_depth_chart(depth_payload, con, code_to_id, scheduled, now):
+    teams = _get(depth_payload, "Teams", "teams")
+    if not isinstance(teams, list):
+        raise ValueError("RotoWire depth-chart API response has no Teams array")
+    by_code = {_team_code(team): team for team in teams if _team_code(team)}
+    team_dates = {}
+    for game in scheduled:
+        for team_id in (game["home_team_id"], game["away_team_id"]):
+            team_dates.setdefault(team_id, set()).add(str(game["game_date_eastern"])[:10])
+    con.execute(
+        "CREATE TABLE IF NOT EXISTS gpt_v2_rotowire_depth_roster("
+        "team_id TEXT,game_date TEXT,player_id TEXT,position TEXT,depth_rank INTEGER,"
+        "overall_rank INTEGER,rotowire_player_id TEXT,retrieved_at TEXT,source TEXT,"
+        "PRIMARY KEY(team_id,game_date,player_id,retrieved_at))"
+    )
+    summary = {}
+    for team_id, dates in team_dates.items():
+        code = next((c for c, tid in code_to_id.items() if tid == team_id), None)
+        team = by_code.get(code)
+        if not team:
+            raise ValueError("RotoWire depth chart missing current team: " + str(code))
+        raw_players = _get(team, "Players", "players")
+        if not isinstance(raw_players, list):
+            raise ValueError("RotoWire depth chart has no Players array for " + str(code))
+        mapped = []
+        for player in raw_players:
+            pid = _map_rotowire_player(con, team_id, sorted(dates)[0], player)
+            try:
+                rank = int(_get(player, "Rank", "rank", default=99))
+            except (ValueError, TypeError):
+                rank = 99
+            try:
+                overall = int(_get(player, "_Rank", "OverallRank", "overall_rank", default=rank))
+            except (ValueError, TypeError):
+                overall = rank
+            mapped.append({
+                "player_id": pid,
+                "position": _get(player, "Position", "Pos"),
+                "depth_rank": rank,
+                "overall_rank": overall,
+                "rotowire_player_id": str(_get(player, "Id", "PlayerId", default="")),
+            })
+        if len(mapped) < 8 or len({p["player_id"] for p in mapped}) != len(mapped):
+            raise ValueError("RotoWire depth chart has fewer than 8 unique mapped players for " + str(code))
+        for game_date in dates:
+            for player in mapped:
+                con.execute(
+                    "INSERT OR REPLACE INTO gpt_v2_rotowire_depth_roster VALUES(?,?,?,?,?,?,?,?,?)",
+                    (team_id,game_date,player["player_id"],player["position"],
+                     player["depth_rank"],player["overall_rank"],
+                     player["rotowire_player_id"],iso(now),"rotowire_api")
+                )
+        summary[code] = len(mapped)
+    con.commit()
+    return summary
+
+def _normalize_rotowire_api(payload, depth_payload, con, now):
     if not isinstance(payload, dict):
         raise ValueError("RotoWire lineups API response is not an object")
     raw_games = _get(payload, "Games", "games", "Lineups", "lineups")
@@ -399,6 +456,9 @@ def _normalize_rotowire_api(payload, con, now):
         acode = next((c for c, tid in code_to_id.items() if tid == game["away_team_id"]), None)
         if hcode and acode:
             schedule[(str(game["game_date_eastern"])[:10], acode, hcode)] = game
+    depth_summary = _import_rotowire_depth_chart(
+        depth_payload, con, code_to_id, scheduled, now
+    )
     top_date = _get(payload, "Date", "date")
     normalized_games = []
     for raw_game in raw_games:
@@ -493,7 +553,7 @@ def _normalize_rotowire_api(payload, con, now):
         })
     if not normalized_games:
         raise ValueError("RotoWire API response had no matchups matching the current NBA schedule")
-    return {"games": normalized_games}
+    return {"games": normalized_games, "depth_chart_summary": depth_summary}
 
 
 def _fetch_rotowire_lineups(api_key):
