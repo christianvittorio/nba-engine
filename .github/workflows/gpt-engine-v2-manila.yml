@@ -58,7 +58,8 @@ jobs:
       - name: Capture authorized RotoWire rotation source
         if: steps.gate.outputs.eligible == 'true'
         env:
-          ROTOWIRE_LINEUPS_JSON: ${{ secrets.ROTOWIRE_LINEUPS_JSON }}
+          ROTOWIRE_API_KEY: ${{ secrets.ROTOWIRE_API_KEY }}
+      ROTOWIRE_LINEUPS_JSON: ${{ secrets.ROTOWIRE_LINEUPS_JSON }}
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
           GPT_V2_LICENSED_LINEUPS_JSON: ${{ secrets.GPT_V2_LICENSED_LINEUPS_JSON }}
         run: python -m GPT_ENGINE_V2.live_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-live-lineups.json
