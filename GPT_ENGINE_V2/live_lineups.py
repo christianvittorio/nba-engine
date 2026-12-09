@@ -190,7 +190,7 @@ def lookup(con, game, doc, now):
             if availability in (None, "unknown"):
                 availability = (
                     "expected_available" if p["source_status"] == "expected"
-                    else "unknown"
+                    else "confirmed_available"
                 )
             rotation.append({**p, "availability": availability})
         if len(rotation) < MIN_ROTATION:
@@ -208,8 +208,9 @@ def lookup(con, game, doc, now):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--db", type=__import__("pathlib").Path, required=True)
-    parser.add_argument("--output", type=__import__("pathlib").Path, required=True)
+    from pathlib import Path
+    parser.add_argument("--db", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     result = {"status": "NOT_CONFIGURED", "team_lineups": 0}
     try:
