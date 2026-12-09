@@ -194,10 +194,10 @@ def lookup(con, game, doc, now):
             if availability in ("out", "doubtful"):
                 continue
             if availability in (None, "unknown"):
-                availability = (
-                    "expected_available" if p["source_status"] == "expected"
-                    else "confirmed_available"
-                )
+                # A lineup feed confirms a role, not medical availability.
+                # Without an explicit official NBA injury-report status,
+                # keep the player conditional even when the lineup is confirmed.
+                availability = "expected_available"
             rotation.append({**p, "availability": availability})
         if len(rotation) < MIN_ROTATION:
             continue
