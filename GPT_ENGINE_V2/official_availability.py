@@ -126,24 +126,6 @@ def _name_key(value):
     return re.sub(r"[^a-z0-9]+", "", value)
 
 
-def _current_player_names(con, team_id):
-    if not con.execute(
-        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gpt_v2_lineup_priors'"
-    ).fetchone():
-        return {}
-    rows = con.execute(
-        "SELECT p.player_id,p.canonical_name,r.asof_date "
-        "FROM gpt_v2_lineup_priors r JOIN players p ON p.player_id=r.player_id "
-        "WHERE r.team_id=? AND r.asof_date=("
-        "SELECT max(asof_date) FROM gpt_v2_lineup_priors WHERE team_id=? "
-        "AND asof_date < (SELECT game_date_eastern FROM games WHERE game_id=?))",
-        (team_id, team_id, "__unused__"),
-    ).fetchall()
-    # The caller may use the general players table if the current roster table
-    # is not yet populated; the forecast gate still requires fresh membership.
-    return {_name_key(name): pid for pid, name, _ in rows if name}
-
-
 def _parse_report_text(text, report_time, games, con):
     team_ids = {}
     for team_id, code in con.execute(
@@ -313,25 +295,24 @@ def import_rows(con, rows, games, retrieved):
             )
             imported += 1
     con.commit()
+    team_coverage = {}
+    for gid, (stamp, _) in grouped.items():
+        flags_rows = con.execute(
+            "SELECT quality_flags_json FROM availability_reports "
+            "WHERE game_id=? AND source_id=? AND report_utc=?",
+            (gid, SOURCE, stamp),
+        ).fetchall()
+        team_coverage[gid] = sorted({
+            flag[5:]
+            for item in flags_rows
+            for flag in json.loads(item[0] or "[]")
+            if flag.startswith("team:")
+        })
     return {
         "rows": imported,
         "unresolved": missing,
         "game_reports": {gid: stamp for gid, (stamp, _) in grouped.items()},
-        "team_coverage": {
-            gid: sorted({
-                flag[5:]
-                for row in items
-                for flag in json.loads(
-                    con.execute(
-                        "SELECT quality_flags_json FROM availability_reports "
-                        "WHERE game_id=? AND player_id=? AND source_id=? AND report_utc=?",
-                        (gid, "player:nba:" + identifier(row["player_id"]), SOURCE, stamp),
-                    ).fetchone()[0]
-                )
-                if flag.startswith("team:")
-            })
-            for gid, (stamp, items) in grouped.items()
-        },
+        "team_coverage": team_coverage,
         "retrieved_at": retrieved,
         "source": SOURCE,
         "coverage_limit": "Only players explicitly listed on the latest official report are assigned an injury status; unlisted players are not marked confirmed available.",
