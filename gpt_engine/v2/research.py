@@ -140,6 +140,68 @@ def _official_report_coverage(con,game_id,team_ids,now):
     return True,latest
 
 
+
+def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status):
+    prior=hist[(hist.team_id.astype(str)==team)&
+               (hist.game_date.astype(str)<day)&
+               (hist.season.astype(int)<=season)].sort_values(["game_date","game_id"])
+    prior=prior[prior.player_id.isin(rostered_ids)]
+    supplied=[dict(p) for p in lineup.get("rotation",[])]
+    starters={p["player_id"] for p in lineup.get("players",[])}
+    if len(starters)!=5 or not starters<=set(rostered_ids):
+        raise ValueError("RotoWire starters failed current NBA team membership for "+team)
+    candidates=[]
+    seen=set()
+    for player in supplied:
+        pid=player["player_id"]
+        if pid in seen:
+            raise ValueError("duplicate RotoWire rotation player "+pid)
+        seen.add(pid)
+        current=status.get(pid)
+        if current in ("out","doubtful"):
+            if pid in starters:
+                raise ValueError("RotoWire starter is OUT/Doubtful; refresh lineup for "+team)
+            continue
+        if current in (None,"unknown"):
+            current=player.get("availability")
+        if current in (None,"unknown"):
+            current="expected_available" if player.get("source_status")=="expected" else "confirmed_available"
+        player["availability"]=current
+        candidates.append(player)
+    # Add official Questionable/Probable participants even if they are not
+    # in the five-player RotoWire starting lineup.
+    for pid,current in status.items():
+        if pid in seen or pid not in rostered_ids or current not in ("questionable","probable"):
+            continue
+        candidates.append({
+            "player_id":pid,"role":"rotation","availability":current,
+            "source_status":"nba_official_injury_report","position":None
+        })
+        seen.add(pid)
+    # Fill the remaining bench slots from recent actual participants, filtered
+    # to today's NBA roster. Unlisted is explicitly EXPECTED, never confirmed.
+    recent=prior.tail(180).player_id.value_counts().head(12).index.tolist()
+    for pid in recent:
+        if pid in seen or pid not in rostered_ids:
+            continue
+        current=status.get(pid)
+        if current in ("out","doubtful"):
+            continue
+        if current in (None,"unknown"):
+            current="expected_available"
+        candidates.append({
+            "player_id":pid,"role":"rotation","availability":current,
+            "source_status":"current_roster_recent_participant","position":None
+        })
+        seen.add(pid)
+        if len(candidates)>=12:
+            break
+    # Starters remain first for the minute prior; bench slots follow recency.
+    candidates.sort(key=lambda p:(p["player_id"] not in starters))
+    if len(candidates)<8:
+        raise ValueError("fewer than 8 eligible current-roster rotation players for "+team)
+    return candidates[:12]
+
 def _injury_adjusted_simulation(match,home,away,n,seed,baseline):
     uncertain=[p for p in home+away if p.availability in ("questionable","doubtful","probable")]
     if not uncertain:
@@ -348,8 +410,9 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         )
         blockers=[]
         if len(rotowire)!=2:
-            blockers.append("fresh RotoWire 8-12 player rotation missing for one or both teams")
+            blockers.append("fresh RotoWire five-player starting lineup missing for one or both teams")
         roster_ids_by_team={}
+        rotation_players_by_team={}
         for team_id in (gc.home_team_id,gc.away_team_id):
             try:
                 roster_ids,roster_date,roster_retrieved=_current_roster_membership(
@@ -361,12 +424,17 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
                 lineup=rotowire[team_id]
                 if lineup.get("source")!="rotowire_licensed_normalized":
                     blockers.append("lineup source is not licensed RotoWire for "+team_id)
-                rotation=lineup.get("rotation",[])
-                ids={p["player_id"] for p in rotation}
-                if not ids<=roster_ids:
-                    blockers.append("RotoWire NBA IDs do not reconcile to current team roster for "+team_id)
-                if any(p.get("availability") in (None,"unknown") for p in rotation):
-                    blockers.append("unknown player availability remains in RotoWire rotation for "+team_id)
+                starters=lineup.get("players",[])
+                if len(starters)!=5:
+                    blockers.append("RotoWire must supply exactly five starters for "+team_id)
+                if any(p.get("player_id") not in roster_ids for p in starters):
+                    blockers.append("RotoWire starter NBA ID does not match current team roster for "+team_id)
+                if any(p.get("availability") in (None,"unknown") for p in lineup.get("rotation",[])):
+                    blockers.append("unknown status in supplied RotoWire rotation for "+team_id)
+                rotation_players_by_team[team_id]=_build_rotation_players(
+                    player_data,team_id,day,gc.season,roster_ids,
+                    lineup,known
+                )
             except ValueError as error:
                 blockers.append(str(error))
         official_ok,official_detail=_official_report_coverage(
@@ -395,11 +463,11 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         try:
             hp=estimate_rotation(
                 player_data,gc.home_team_id,day,gc.season,known,
-                roster_ids_by_team[gc.home_team_id],rotowire[gc.home_team_id]["rotation"]
+                roster_ids_by_team[gc.home_team_id],rotation_players_by_team[gc.home_team_id]
             )
             ap=estimate_rotation(
                 player_data,gc.away_team_id,day,gc.season,known,
-                roster_ids_by_team[gc.away_team_id],rotowire[gc.away_team_id]["rotation"]
+                roster_ids_by_team[gc.away_team_id],rotation_players_by_team[gc.away_team_id]
             )
         except ValueError as error:
             BLOCKED_GAMES[gc.game_id]=[str(error)]
@@ -427,7 +495,7 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         conditional=sim["injury_adjusted"].get("scenarios",[])
         quality=list(snap.quality_flags)+source_quality+[
             "UNVALIDATED_RESEARCH_MODEL",
-            "rotowire_rotation_used_not_confirmed_unless_source_confirms",
+            "rotowire_starters_plus_current_roster_rotation_used_unlisted_players_expected_not_confirmed",
         ]
         if not imported_shared_source:
             quality.append("supplemental_espn_availability_snapshot_missing_or_stale")
@@ -490,7 +558,7 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
                 "source_id":r["source_id"],
             } for r in avail],
             "confirmed_starting_lineups":len(rotowire)==2 and all(x.get("status")=="CONFIRMED" for x in rotowire.values()),
-            "projected_starting_five":rotowire,
+            "projected_starting_five":{tid:{**rotowire[tid],"rotation":rotation_players_by_team[tid]} for tid in rotowire},
             "betting_recommendation":False,
         },indent=2)+"\n",encoding="utf-8")
         outcomes.append({
