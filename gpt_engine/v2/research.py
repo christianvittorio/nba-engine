@@ -327,7 +327,7 @@ def _injury_adjusted_simulation(match,home,away,n,seed,baseline):
             "home_win_probability":r["home_win_probability"],
             "label":label
         } for w,r,label in weighted],
-        "note":"Questionable/Probable players are scenario-weighted using the historical official-report play model. RotoWire expected players and unlisted current-roster bench participants remain expected, never relabelled confirmed. Probability is conditional on the RotoWire starters, current-roster bench rotation, and no additional unreported scratches."
+        "note":"Questionable/Probable players are scenario-weighted using the historical official-report play model. RotoWire expected starters and depth-chart bench players remain expected, never relabelled confirmed. Probability is conditional on the RotoWire starting five, current RotoWire depth chart, official injury report, and no additional unreported scratches."
     }
 
 
@@ -394,8 +394,8 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
     save_model_version(con,current_version,"possession_events_experimental",{
         "forecast_stage":stage,
         "calibration":"not_yet_holdout_calibrated",
-        "availability":"latest_official_nba_report_plus_rotowire_starters",
-        "rotation":"current_nba_roster_recent_participants",
+        "availability":"latest_official_nba_report_plus_rotowire_lineups_and_depth_chart",
+        "rotation":"rotowire_depth_chart_reconciled_to_current_nba_roster",
         "injury_adjustment":"official_injury_play_probability_scenarios",
         "winner_probability_calibration":"not_yet_holdout_calibrated",
         "mc_target":10000
@@ -546,13 +546,13 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
         conditional=sim["injury_adjusted"].get("scenarios",[])
         quality=list(snap.quality_flags)+source_quality+[
             "UNVALIDATED_RESEARCH_MODEL",
-            "rotowire_starters_plus_current_roster_rotation_used_unlisted_players_expected_not_confirmed",
+            "rotowire_starters_plus_depth_chart_rotation_unconfirmed_players_remain_expected",
         ]
         if not imported_shared_source:
             quality.append("supplemental_espn_availability_snapshot_missing_or_stale")
         sid=save_snapshot(con,snap,generated_at_utc=now)
         pred=Prediction(gc.game_id,sid,current_version,now,now,
-                        "recent_participants_conditional_"+stage,{
+                        "rotowire_depth_chart_conditional_"+stage,{
             "home_win_probability":sim["home_win_probability"],
             "expected_home_score":sim["expected_home_score"],
             "expected_away_score":sim["expected_away_score"],
@@ -569,7 +569,7 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
             "simulation_count,batch_size,parameters_json,summary_json,"
             "sample_error_json,created_at_utc) VALUES(?,?,?,?,?,?,?,?,?)",
             (pid+":sim",pid,seed,n,500,
-             json.dumps({"scenario":"recent_participants_conditional_"+stage}),
+             json.dumps({"scenario":"rotowire_depth_chart_conditional_"+stage}),
              json.dumps({k:v for k,v in sim.items() if k!="player_statistics"}),
              json.dumps(sim["mc_sampling_error"]),now)
         )
