@@ -9,8 +9,10 @@ import os
 import re
 import sqlite3
 import unicodedata
+import unicodedata
 from datetime import datetime, timezone, timedelta
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 from urllib.parse import urlencode
 
 from gpt_engine.v2.contracts import utc, iso
@@ -212,6 +214,7 @@ def lookup(con, game, doc, now):
 
 
 ROTOWIRE_LINEUPS_API = "https://api.rotowire.com/Basketball/NBA/Lineups.php"
+ROTOWIRE_DEPTH_API = "https://api.rotowire.com/Basketball/NBA/DepthChart.php"
 
 
 def _get(obj, *keys, default=None):
@@ -253,7 +256,9 @@ def _lineup_status(value):
     value = str(value).strip().lower()
     if any(token in value for token in ("confirm", "official", "locked")):
         return "confirmed"
-    if any(token in value for token in ("expect", "project", "probable", "tentative")):
+    if any(token in value for token in ("expect", "project", "probable", "tentative", "active")):
+        return "expected"
+    if value in ("false", "no", "0"):
         return "expected"
     raise ValueError("unrecognized RotoWire lineup status")
 
