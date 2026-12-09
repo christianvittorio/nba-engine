@@ -46,7 +46,7 @@ def late_window(tip_utc:str,cutoff_utc:str)->bool:
 
 
 ROOT=Path(__file__).resolve().parents[2]
-REPORTS=ROOT/"gpt_engine"/"v2"/"artifacts"/"reports"
+REPORTS=ROOT/"gpt_engine"/"v2"/"artifacts"/"reports"/VERSION
 BLOCKED_GAMES={}
 OFFICIAL_SOURCE="nba_official_injury_report"
 
