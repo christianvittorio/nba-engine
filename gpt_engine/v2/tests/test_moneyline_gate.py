@@ -13,6 +13,7 @@ from gpt_engine.v2.research import (
 
 def test_official_coverage_requires_latest_pdf_and_both_team_rows():
     con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
     con.execute(
         "CREATE TABLE availability_reports(game_id,source_id,report_utc,retrieved_at_utc,quality_flags_json)"
     )
@@ -57,6 +58,7 @@ def test_official_coverage_requires_latest_pdf_and_both_team_rows():
 
 def test_current_roster_gate_accepts_fresh_game_date_snapshot():
     con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
     con.execute(
         "CREATE TABLE gpt_v2_lineup_priors(player_id,team_id,asof_date,retrieved_at)"
     )
@@ -98,8 +100,24 @@ def test_rotation_uses_roto_starters_current_roster_and_explicit_injury_states()
     ])
     roster = {f"p{i}" for i in range(10)}
     status = {"p7": "questionable", "p8": "out", "p9": "probable"}
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute(
+        "CREATE TABLE gpt_v2_rotowire_depth_roster("
+        "team_id,game_date,player_id,position,depth_rank,overall_rank,"
+        "rotowire_player_id,retrieved_at,source)"
+    )
+    con.executemany(
+        "INSERT INTO gpt_v2_rotowire_depth_roster VALUES(?,?,?,?,?,?,?,?,?)",
+        [
+            ("team:a","2026-12-08",f"p{i}","PG",i+1,i+1,str(i),
+             "2026-12-08T23:10:00Z","rotowire_api")
+            for i in range(10)
+        ],
+    )
+    now = datetime(2026, 12, 8, 23, 20, tzinfo=timezone.utc)
     rotation = _build_rotation_players(
-        hist, "team:a", "2026-12-08", 2026, roster, lineup, status
+        hist, "team:a", "2026-12-08", 2026, roster, lineup, status, con, now
     )
     by_id = {p["player_id"]: p for p in rotation}
     assert len(rotation) >= 8
