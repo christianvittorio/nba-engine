@@ -64,3 +64,19 @@ def test_official_pdf_rows_map_to_nba_ids_and_teams():
 def test_name_normalization_handles_suffix_and_accents():
     assert _name_key("Scotty Pippen Jr.") == "scottypippenjr"
     assert _name_key("Mouhamed Gueye") == _name_key("Mouhamed Guèye")
+
+
+def test_unmatched_official_injury_name_is_not_silently_dropped():
+    con, games = fixture()
+    report_time = datetime(2026, 12, 8, 18, 30, tzinfo=EASTERN)
+    text = """
+    12/08/2026 09:30 (ET) SAS@MEM Memphis Grizzlies
+    Newcomer, Unknown Questionable Injury/Illness - undisclosed
+    """
+    rows, unresolved = _parse_report_text(text, report_time, games, con)
+    assert rows == []
+    assert unresolved == [{
+        "game_id": "game:nba:0022601230",
+        "team_id": "team:nba:1610612763",
+        "player_name": "Unknown Newcomer",
+    }]
