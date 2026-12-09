@@ -17,7 +17,7 @@ def roster(con,g,doc,tid):
     line=doc.get("projected_starting_five",{}).get(tid,{})
     rotation_info={x["player_id"]:x for x in line.get("rotation",[])}
     if len(rotation_info)<8:return []
-    rows=con.execute("""SELECT player_id,asof_date,n,start_rate,minutes FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<? ORDER BY asof_date DESC""",(tid,g["game_date_eastern"])).fetchall()
+    rows=con.execute("""SELECT player_id,asof_date,n,start_rate,minutes FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<=? ORDER BY asof_date DESC""",(tid,g["game_date_eastern"])).fetchall()
     if not rows:return []
     stamp=rows[0][1]
     if (datetime.fromisoformat(g["game_date_eastern"]).date()-datetime.fromisoformat(stamp).date()).days>3:return []
