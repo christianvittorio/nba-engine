@@ -417,6 +417,10 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
     team_id_to_code={v:k for k,v in official_codes.items()}
     outcomes=[]
     for row in games:
+        # Early and late stages are both strictly pre-tip. A direct research
+        # or daily-publish invocation must never bypass the main runner's gate.
+        if utc(row["tip_utc"])<=now:
+            continue
         if row["game_id"] in (skip_game_ids or set()):
             continue
         if only_game_ids is not None and row["game_id"] not in only_game_ids:
