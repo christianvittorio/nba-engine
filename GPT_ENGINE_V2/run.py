@@ -142,12 +142,14 @@ def market_lines(g,quotes,doc,now):
     return '\n'.join(lines),count
 
 def grade(con,day):
+    from gpt_engine.v2.research import VERSION as CURRENT_MODEL_VERSION
     errors=[]; brier=[]; wins=0
     frozen={}
     for p in (PROJECT/'Forecasts').glob('*/*.json'):
         try:
             doc=json.loads(p.read_text())
             gid=doc['game_id']
+            if doc.get('model_version')!=CURRENT_MODEL_VERSION: continue
             if utc(doc['cutoff_utc'])>=utc(doc['tip_utc']): continue
             if gid not in frozen or utc(doc['cutoff_utc'])<utc(frozen[gid]['cutoff_utc']):
                 frozen[gid]=doc
