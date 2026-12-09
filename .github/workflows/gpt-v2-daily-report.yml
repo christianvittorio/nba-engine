@@ -136,7 +136,7 @@ jobs:
           fi
           python -m gpt_engine.v2.niche_streaks \
             --db /tmp/gpt-v2-daily.sqlite \
-            --report-dir gpt_engine/v2/artifacts/reports \
+            --report-dir gpt_engine/v2/artifacts/reports/gpt-v2-research-0.2-rotowire-injury \
             "${ARGS[@]}"
       - name: Issue separately versioned late pretip forecasts and conditional injury scenarios
         env:
