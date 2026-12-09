@@ -31,8 +31,8 @@ from .shared_availability import (
     ingest_availability_snapshot, _team_codes, SOURCE
 )
 
-VERSION="gpt-v2-research-0.1"
-LATE_VERSION="gpt-v2-research-late-shadow-0.1"
+VERSION="gpt-v2-research-0.2-rotowire-injury"
+LATE_VERSION="gpt-v2-research-late-0.2-rotowire-injury"
 # Only issue a separately versioned late forecast in [15 minutes, 4 hours]
 # before independently verified tip-off. Never overwrite the first issue.
 LATE_MIN_MINUTES=15
@@ -347,7 +347,10 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
     save_model_version(con,current_version,"possession_events_experimental",{
         "forecast_stage":stage,
         "calibration":"not_yet_holdout_calibrated",
-        "availability":"asof_or_unknown",
+        "availability":"latest_official_nba_report_plus_rotowire_starters",
+        "rotation":"current_nba_roster_recent_participants",
+        "injury_adjustment":"official_injury_play_probability_scenarios",
+        "winner_probability_calibration":"not_yet_holdout_calibrated",
         "mc_target":10000
     })
     # Read Claude's SOURCE observations (ESPN JSON), not its model scores.
