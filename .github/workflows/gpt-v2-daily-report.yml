@@ -136,7 +136,7 @@ jobs:
           fi
           python -m gpt_engine.v2.niche_streaks \
             --db /tmp/gpt-v2-daily.sqlite \
-            --report-dir gpt_engine/v2/artifacts/reports \
+            --report-dir gpt_engine/v2/artifacts/reports/gpt-v2-research-0.2-rotowire-injury \
             "${ARGS[@]}"
       - name: Issue separately versioned late pretip forecasts and conditional injury scenarios
         env:
@@ -153,16 +153,16 @@ jobs:
       - name: Compare frozen forecasts with captured sportsbook prices
         run: |
           python -m gpt_engine.v2.market_run \
-            --forecast-ledger gpt_engine/v2/artifacts/forecast_log.jsonl \
+            --forecast-ledger gpt_engine/v2/artifacts/forecast_log_gpt-v2-research-0.2-rotowire-injury.jsonl \
             --root . \
             --odds-ledger /tmp/gpt-v2-odds-log.jsonl \
             --output-json /tmp/gpt-v2-market-asof-latest.json \
             --output-md /tmp/gpt-v2-market-asof-latest.md
       - name: Compare actual source prices with separately versioned late pretip predictions
         run: |
-          if [ -s gpt_engine/v2/artifacts/late_forecast_log.jsonl ]; then
+          if [ -s gpt_engine/v2/artifacts/late_forecast_log_gpt-v2-research-late-0.2-rotowire-injury.jsonl ]; then
             python -m gpt_engine.v2.market_run \
-              --forecast-ledger gpt_engine/v2/artifacts/late_forecast_log.jsonl \
+              --forecast-ledger gpt_engine/v2/artifacts/late_forecast_log_gpt-v2-research-late-0.2-rotowire-injury.jsonl \
               --root . \
               --odds-ledger /tmp/gpt-v2-odds-log.jsonl \
               --output-json /tmp/gpt-v2-late-market-asof-latest.json \
@@ -245,7 +245,7 @@ jobs:
           python -m gpt_engine.v2.alt_prop_research \
             --db /tmp/gpt-v2-daily.sqlite \
             --odds-ledger /tmp/gpt-v2-odds-log.jsonl \
-            --forecast-ledger gpt_engine/v2/artifacts/forecast_log.jsonl \
+            --forecast-ledger gpt_engine/v2/artifacts/forecast_log_gpt-v2-research-0.2-rotowire-injury.jsonl \
             --root . \
             --output-json /tmp/gpt-v2-usage-dvp-alt-prop.json \
             --output-md /tmp/gpt-v2-usage-dvp-alt-prop.md \
@@ -273,11 +273,11 @@ jobs:
             ARGS=(--date "${GPT_REPORT_DATE}")
           fi
           python -m gpt_engine.v2.adaptive_review \
-            --forecast-ledger gpt_engine/v2/artifacts/forecast_log.jsonl \
-            --late-ledger gpt_engine/v2/artifacts/late_forecast_log.jsonl \
+            --forecast-ledger gpt_engine/v2/artifacts/forecast_log_gpt-v2-research-0.2-rotowire-injury.jsonl \
+            --late-ledger gpt_engine/v2/artifacts/late_forecast_log_gpt-v2-research-late-0.2-rotowire-injury.jsonl \
             --root . \
             --finals /tmp/gpt-v2-first-observed-finals.json \
-            --report-dir gpt_engine/v2/artifacts/reports \
+            --report-dir gpt_engine/v2/artifacts/reports/gpt-v2-research-0.2-rotowire-injury \
             "${ARGS[@]}"
       - name: Assemble and archive unified daily research Markdown (no raw provider odds)
         env:
@@ -289,7 +289,7 @@ jobs:
           fi
           python -m gpt_engine.v2.daily_master_report \
             --db /tmp/gpt-v2-daily.sqlite \
-            --report-dir gpt_engine/v2/artifacts/reports \
+            --report-dir gpt_engine/v2/artifacts/reports/gpt-v2-research-0.2-rotowire-injury \
             --asof-report /tmp/gpt-v2-market-asof-latest.json \
             --parlay-json /tmp/gpt-v2-parlay-research-latest.json \
             --alt-prop-json /tmp/gpt-v2-usage-dvp-alt-prop.json \
@@ -516,11 +516,11 @@ jobs:
           git config user.name "gpt-v2-report-bot"
           git config user.email "gpt-v2-report-bot@users.noreply.github.com"
           git add -f gpt_engine/v2/artifacts/reports/
-          if [ -f gpt_engine/v2/artifacts/forecast_log.jsonl ]; then
-            git add -f gpt_engine/v2/artifacts/forecast_log.jsonl
+          if [ -f gpt_engine/v2/artifacts/forecast_log_gpt-v2-research-0.2-rotowire-injury.jsonl ]; then
+            git add -f gpt_engine/v2/artifacts/forecast_log_gpt-v2-research-0.2-rotowire-injury.jsonl
           fi
-          if [ -f gpt_engine/v2/artifacts/late_forecast_log.jsonl ]; then
-            git add -f gpt_engine/v2/artifacts/late_forecast_log.jsonl
+          if [ -f gpt_engine/v2/artifacts/late_forecast_log_gpt-v2-research-late-0.2-rotowire-injury.jsonl ]; then
+            git add -f gpt_engine/v2/artifacts/late_forecast_log_gpt-v2-research-late-0.2-rotowire-injury.jsonl
           fi
           if [ -f gpt_engine/v2/artifacts/final_observations.jsonl ]; then
             git add -f gpt_engine/v2/artifacts/final_observations.jsonl
@@ -545,7 +545,7 @@ jobs:
           name: gpt-v2-readable-daily-report-smoke
           path: |
             gpt_engine/v2/artifacts/reports/
-            gpt_engine/v2/artifacts/forecast_log.jsonl
-            gpt_engine/v2/artifacts/late_forecast_log.jsonl
+            gpt_engine/v2/artifacts/forecast_log_gpt-v2-research-0.2-rotowire-injury.jsonl
+            gpt_engine/v2/artifacts/late_forecast_log_gpt-v2-research-late-0.2-rotowire-injury.jsonl
             gpt_engine/v2/artifacts/final_observations.jsonl
           if-no-files-found: error

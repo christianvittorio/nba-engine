@@ -8,3 +8,9 @@ def test_out_star_reduces_strength():
     i={"0":8.}
     a=vector(r,i);r[0]["status"]="Out";b=vector(r,i)
     assert b[0]<a[0] and b[2]<0
+
+
+def test_unknown_status_is_not_assumed_available():
+    r=[{"player_id":str(i),"minutes":30,"status":"Available"} for i in range(8)]
+    r[0]["status"]=None
+    assert vector(r,{"0":8.}) is None

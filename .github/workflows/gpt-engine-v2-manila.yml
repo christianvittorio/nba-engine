@@ -7,6 +7,11 @@ on:
     paths:
       - 'GPT_ENGINE_V2/Operations/manual-refresh.request'
   workflow_dispatch:
+    inputs:
+      game_id:
+        description: 'Optional NBA game ID for a single-game pre-tip refresh (example: game:nba:0022601230)'
+        required: false
+        type: string
 permissions:
   contents: write
   actions: read
@@ -31,7 +36,14 @@ jobs:
       - run: python -m pip install -r gpt_engine/v2/requirements-test.txt
       - run: python -m pytest -q GPT_ENGINE_V2/tests
       - id: gate
-        run: python -m GPT_ENGINE_V2.run gate
+        env:
+          GAME_ID: ${{ inputs.game_id }}
+        run: |
+          if [ -n "$GAME_ID" ]; then
+            python -m GPT_ENGINE_V2.run gate --game-id "$GAME_ID"
+          else
+            python -m GPT_ENGINE_V2.run gate
+          fi
       - name: Install optional advanced challenger runtime
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
@@ -43,7 +55,11 @@ jobs:
           MONTH=$(TZ=Asia/Manila date +%m)
           if [ "$((10#$MONTH))" -ge 7 ]; then SEASON=$((SEASON+1)); fi
           python -m gpt_engine.v2.ingest --seasons $((SEASON-3)) $((SEASON-2)) $((SEASON-1)) "$SEASON" --output /tmp/gpt-v2-manila.sqlite
-      - name: Capture official NBA injury report observations
+      - name: Capture current NBA daily roster membership
+        if: steps.gate.outputs.eligible == 'true'
+        continue-on-error: true
+        run: python -m GPT_ENGINE_V2.projected_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-lineups.json
+      - name: Capture latest official NBA injury report PDF
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
         run: python -m GPT_ENGINE_V2.official_availability --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-official-injuries.json
@@ -51,13 +67,11 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
         run: python -m GPT_ENGINE_V2.positions --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-positions.json
-      - name: Capture projected rotation inputs
-        if: steps.gate.outputs.eligible == 'true'
-        continue-on-error: true
-        run: python -m GPT_ENGINE_V2.projected_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-lineups.json
-      - name: Capture authorized current lineup source
+      - name: Capture authorized RotoWire rotation source
         if: steps.gate.outputs.eligible == 'true'
         env:
+          ROTOWIRE_API_KEY: ${{ secrets.ROTOWIRE_API_KEY }}
+          ROTOWIRE_LINEUPS_JSON: ${{ secrets.ROTOWIRE_LINEUPS_JSON }}
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
           GPT_V2_LICENSED_LINEUPS_JSON: ${{ secrets.GPT_V2_LICENSED_LINEUPS_JSON }}
         run: python -m GPT_ENGINE_V2.live_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-live-lineups.json
@@ -78,7 +92,15 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         env:
           GPT_V2_ODDS_REDISTRIBUTION_ALLOWED: ${{ vars.GPT_V2_ODDS_REDISTRIBUTION_ALLOWED }}
-        run: python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --expected-game-ids "${{ steps.gate.outputs.game_ids }}"
+          GAME_ID: ${{ inputs.game_id }}
+        run: |
+          EXTRA_ARGS=()
+          SIMULATIONS=1000
+          if [ -n "$GAME_ID" ]; then
+            EXTRA_ARGS+=(--game-id "$GAME_ID")
+            SIMULATIONS=10000
+          fi
+          python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --simulations "$SIMULATIONS" --expected-game-ids "${{ steps.gate.outputs.game_ids }}" "${EXTRA_ARGS[@]}"
       - name: Preserve incomplete attempts separately from completed report archive
         if: always() && steps.gate.outputs.eligible == 'true'
         uses: actions/upload-artifact@v4
@@ -88,7 +110,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Archive verified six-file research attempt even when evidence is incomplete
-        if: always() && steps.gate.outputs.eligible == 'true'
+        if: always() && steps.gate.outputs.eligible == 'true' && steps.gate.outputs.state != 'SINGLE_GAME_ELIGIBLE'
         run: |
           if [ ! -d /tmp/gpt-v2-package/Manifests ]; then
             echo "No six-file package available to archive"
@@ -104,7 +126,7 @@ jobs:
           bash GPT_ENGINE_V2/scripts/publish.sh
   readiness:
     needs: report
-    if: always() && needs.report.outputs.state != 'TOO_EARLY'
+    if: always() && needs.report.outputs.state != 'TOO_EARLY' && needs.report.outputs.state != 'SINGLE_GAME_ELIGIBLE'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

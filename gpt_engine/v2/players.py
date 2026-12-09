@@ -18,7 +18,7 @@ LEAGUE_PER_MIN={
     "tov":.055,"fgm":.15,"fga":.32,"fg3m":.048,"fg3a":.13,
     "ftm":.08,"fta":.1
 }
-UNKNOWN={"unknown","questionable","doubtful"}
+UNKNOWN={"unknown","expected_available","questionable","doubtful"}
 OUT={"out"}
 WARNING="Availability/playing time uncertain: report separate conditional scenarios; no confident props."
 
@@ -57,7 +57,7 @@ def estimate_player(history: pd.DataFrame, player_id: str, team_id: str,
                     target_date: str, *, season: int | None=None,
                     availability="unknown", role_multiplier=1.0,
                     position="UNKNOWN") -> PlayerProjection:
-    if availability not in ("confirmed_available","probable",
+    if availability not in ("confirmed_available","expected_available","probable",
                             "questionable","doubtful","out","unknown"):
         raise ValueError("Provider availability status must be normalized first")
     if "game_date" not in history or "player_id" not in history:
@@ -165,7 +165,7 @@ def conditional_rotation(players:list[PlayerProjection],status_overrides:dict[st
     changed=[]
     for p in players:
         status=status_overrides.get(p.player_id,p.availability)
-        if status not in ("confirmed_available","probable","questionable",
+        if status not in ("confirmed_available","expected_available","probable","questionable",
                           "doubtful","out","unknown"):
             raise ValueError(f"Unknown scenario status for {p.player_id}")
         m=(minutes_overrides or {}).get(p.player_id,p.minutes)
