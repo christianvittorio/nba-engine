@@ -135,7 +135,6 @@ def _parse_report_text(text, report_time, games, con):
         team_ids[code] = team_id
     game_by_key = {}
     for gid, game in games.items():
-        home = team_ids.get(ALIASES.get(str(game["home_team_id"]).upper(), ""))
         # Team IDs, not abbreviations, are stored in games. Resolve through
         # teams.current_name to avoid relying on display-name aliases.
         home_code = con.execute(
