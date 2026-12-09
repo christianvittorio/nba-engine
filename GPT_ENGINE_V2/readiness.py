@@ -44,7 +44,7 @@ def lineup_evidence(g,doc,now):
             and ids<=rotation_ids and not rotation_ids&all_ids
             and line.get("source")=="rotowire_licensed_normalized"
             and status in ("SOURCE_EXPECTED","CONFIRMED")
-            and not any(known.get(p) in ("out","doubtful") for p in ids)):
+            and not any(known.get(p) in ("out","doubtful") for p in rotation_ids)):
             observed[tid]={"status":status,"source":line["source"],"retrieved_at":line["retrieved_at"],"observed_at":line.get("observed_at"),"rotation_players":len(rotation)}
             all_ids.update(rotation_ids)
     return {"both_teams":len(observed)==2,"both_confirmed":len(observed)==2 and all(x["status"]=="CONFIRMED" for x in observed.values()),"teams":observed}
