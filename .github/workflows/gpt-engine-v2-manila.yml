@@ -43,7 +43,11 @@ jobs:
           MONTH=$(TZ=Asia/Manila date +%m)
           if [ "$((10#$MONTH))" -ge 7 ]; then SEASON=$((SEASON+1)); fi
           python -m gpt_engine.v2.ingest --seasons $((SEASON-3)) $((SEASON-2)) $((SEASON-1)) "$SEASON" --output /tmp/gpt-v2-manila.sqlite
-      - name: Capture official NBA injury report observations
+      - name: Capture current NBA daily roster membership
+        if: steps.gate.outputs.eligible == 'true'
+        continue-on-error: true
+        run: python -m GPT_ENGINE_V2.projected_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-lineups.json
+      - name: Capture latest official NBA injury report PDF
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
         run: python -m GPT_ENGINE_V2.official_availability --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-official-injuries.json
@@ -51,13 +55,10 @@ jobs:
         if: steps.gate.outputs.eligible == 'true'
         continue-on-error: true
         run: python -m GPT_ENGINE_V2.positions --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-positions.json
-      - name: Capture projected rotation inputs
-        if: steps.gate.outputs.eligible == 'true'
-        continue-on-error: true
-        run: python -m GPT_ENGINE_V2.projected_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-lineups.json
-      - name: Capture authorized current lineup source
+      - name: Capture authorized RotoWire rotation source
         if: steps.gate.outputs.eligible == 'true'
         env:
+          ROTOWIRE_LINEUPS_JSON: ${{ secrets.ROTOWIRE_LINEUPS_JSON }}
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
           GPT_V2_LICENSED_LINEUPS_JSON: ${{ secrets.GPT_V2_LICENSED_LINEUPS_JSON }}
         run: python -m GPT_ENGINE_V2.live_lineups --db /tmp/gpt-v2-manila.sqlite --output /tmp/gpt-v2-live-lineups.json
