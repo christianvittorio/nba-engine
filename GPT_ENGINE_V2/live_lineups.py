@@ -8,8 +8,10 @@ import json
 import os
 import re
 import sqlite3
+import unicodedata
 from datetime import datetime, timezone, timedelta
 from urllib.request import Request, urlopen
+from urllib.parse import urlencode
 
 from gpt_engine.v2.contracts import utc, iso
 
@@ -207,6 +209,288 @@ def lookup(con, game, doc, now):
         }
     return result
 
+
+
+ROTOWIRE_LINEUPS_API = "https://api.rotowire.com/Basketball/NBA/Lineups.php"
+
+
+def _get(obj, *keys, default=None):
+    if not isinstance(obj, dict):
+        return default
+    for key in keys:
+        if key in obj and obj[key] is not None:
+            return obj[key]
+    lowered = {str(k).lower(): v for k, v in obj.items()}
+    for key in keys:
+        value = lowered.get(str(key).lower())
+        if value is not None:
+            return value
+    return default
+
+
+def _name_key(value):
+    value = unicodedata.normalize("NFKD", str(value or ""))
+    return "".join(ch.lower() for ch in value if ch.isalnum())
+
+
+def _team_code(team):
+    raw = _get(team, "Code", "TeamCode", "Abbreviation", "Abbr", "TeamAbbr")
+    if raw:
+        value = str(raw).upper()
+        aliases = {
+            "GS": "GSW", "NO": "NOP", "NY": "NYK", "SA": "SAS",
+            "UTAH": "UTA", "WSH": "WAS", "PHO": "PHX", "BRK": "BKN",
+        }
+        return aliases.get(value, value)
+    return None
+
+
+def _lineup_status(value):
+    if isinstance(value, bool):
+        return "confirmed" if value else "expected"
+    if value is None or str(value).strip() == "":
+        return "expected"
+    value = str(value).strip().lower()
+    if any(token in value for token in ("confirm", "official", "locked")):
+        return "confirmed"
+    if any(token in value for token in ("expect", "project", "probable", "tentative")):
+        return "expected"
+    raise ValueError("unrecognized RotoWire lineup status")
+
+
+def _current_roster_name_map(con, team_id, game_date):
+    if not con.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gpt_v2_lineup_priors'"
+    ).fetchone():
+        raise ValueError("current NBA roster table missing while mapping RotoWire names")
+    rows = con.execute(
+        "SELECT p.player_id,p.canonical_name FROM gpt_v2_lineup_priors r "
+        "JOIN players p ON p.player_id=r.player_id "
+        "WHERE r.team_id=? AND r.asof_date=("
+        "SELECT max(asof_date) FROM gpt_v2_lineup_priors "
+        "WHERE team_id=? AND asof_date<=?)",
+        (team_id, team_id, game_date),
+    ).fetchall()
+    exact = {}
+    by_last_initial = {}
+    suffixes = {"jr", "sr", "ii", "iii", "iv"}
+    for pid, canonical in rows:
+        if not canonical:
+            continue
+        exact.setdefault(_name_key(canonical), []).append(pid)
+        parts = str(canonical).split()
+        if len(parts) < 2:
+            continue
+        first = _name_key(parts[0])[:1]
+        last_parts = parts[1:]
+        if last_parts and _name_key(last_parts[-1]) in suffixes:
+            last_parts = last_parts[:-1]
+        last = _name_key(" ".join(last_parts))
+        by_last_initial.setdefault((last, first), []).append(pid)
+    return exact, by_last_initial
+
+
+def _map_rotowire_player(con, team_id, game_date, player):
+    direct = _get(player, "NBAId", "NbaId", "NBA_ID", "NBAPlayerId", "NBAPlayerID")
+    if direct is not None and str(direct).isdigit():
+        candidate = "player:nba:" + str(direct)
+        member = con.execute(
+            "SELECT 1 FROM gpt_v2_lineup_priors WHERE player_id=? AND team_id=? "
+            "AND asof_date=(SELECT max(asof_date) FROM gpt_v2_lineup_priors "
+            "WHERE team_id=? AND asof_date<=?)",
+            (candidate, team_id, team_id, game_date),
+        ).fetchone()
+        if member:
+            return candidate
+        raise ValueError("RotoWire NBA ID does not match current team membership")
+    first = _get(player, "FirstName", "First", "first_name")
+    last = _get(player, "LastName", "Last", "last_name")
+    full = _get(player, "Name", "PlayerName", "FullName")
+    if (not first or not last) and full:
+        parts = str(full).split()
+        if len(parts) >= 2:
+            first, last = parts[0], " ".join(parts[1:])
+    if not first or not last:
+        raise ValueError("RotoWire player name missing; cannot reconcile NBA player ID")
+    exact, by_last_initial = _current_roster_name_map(con, team_id, game_date)
+    full_key = _name_key(str(first) + " " + str(last))
+    matches = exact.get(full_key, [])
+    if not matches:
+        last_parts = str(last).split()
+        suffixes = {"jr", "sr", "ii", "iii", "iv"}
+        if last_parts and _name_key(last_parts[-1]) in suffixes:
+            last_parts = last_parts[:-1]
+        matches = by_last_initial.get((_name_key(" ".join(last_parts)), _name_key(first)[:1]), [])
+    if len(matches) != 1:
+        raise ValueError("RotoWire player name did not map uniquely to current NBA roster: " + str(first) + " " + str(last))
+    return matches[0]
+
+
+def _team_players(team_obj, game_obj, prefix):
+    for key in ("Players", "Lineup", "Starters", "StartingLineup", "StartingPlayers"):
+        value = _get(team_obj, key)
+        if isinstance(value, list):
+            return value
+    for key in (prefix + "Players", prefix + "Lineup", prefix + "Starters"):
+        value = _get(game_obj, key)
+        if isinstance(value, list):
+            return value
+    return []
+
+
+def _team_objects(game_obj):
+    home = _get(game_obj, "HomeTeam", "Home", "home_team", "homeTeam")
+    away = _get(game_obj, "AwayTeam", "Away", "away_team", "awayTeam")
+    if isinstance(home, dict) and isinstance(away, dict):
+        return home, away
+    teams = _get(game_obj, "Teams", "teams")
+    if isinstance(teams, list):
+        for team in teams:
+            flag = _get(team, "Home", "IsHome", "home", "is_home")
+            if flag is True:
+                home = team
+            elif flag is False:
+                away = team
+    if isinstance(home, dict) and isinstance(away, dict):
+        return home, away
+    raise ValueError("RotoWire API game is missing explicit home/away team objects")
+
+
+def _normalize_rotowire_api(payload, con, now):
+    if not isinstance(payload, dict):
+        raise ValueError("RotoWire lineups API response is not an object")
+    raw_games = _get(payload, "Games", "games", "Lineups", "lineups")
+    if not isinstance(raw_games, list):
+        raise ValueError("RotoWire lineups API response has no Games array")
+    team_rows = con.execute("SELECT team_id,current_name FROM teams").fetchall()
+    code_to_id = {}
+    for team_id, raw_code in team_rows:
+        code = str(raw_code).upper()
+        aliases = {
+            "GS": "GSW", "NO": "NOP", "NY": "NYK", "SA": "SAS",
+            "UTAH": "UTA", "WSH": "WAS", "PHO": "PHX", "BRK": "BKN",
+        }
+        code_to_id[aliases.get(code, code)] = team_id
+    scheduled = [
+        dict(row) for row in con.execute(
+            "SELECT game_id,game_date_eastern,tip_utc,home_team_id,away_team_id "
+            "FROM games WHERE status='scheduled' AND tip_utc>?",
+            (iso(now),),
+        ).fetchall()
+    ]
+    schedule = {}
+    for game in scheduled:
+        hcode = next((c for c, tid in code_to_id.items() if tid == game["home_team_id"]), None)
+        acode = next((c for c, tid in code_to_id.items() if tid == game["away_team_id"]), None)
+        if hcode and acode:
+            schedule[(str(game["game_date_eastern"])[:10], acode, hcode)] = game
+    top_date = _get(payload, "Date", "date")
+    normalized_games = []
+    for raw_game in raw_games:
+        home_obj, away_obj = _team_objects(raw_game)
+        home_code, away_code = _team_code(home_obj), _team_code(away_obj)
+        if not home_code or not away_code:
+            raise ValueError("RotoWire API game is missing home/away team codes")
+        game_date = _get(raw_game, "Date", "GameDate", "date", "game_date", default=top_date)
+        if game_date:
+            game_date = str(game_date)[:10]
+        game = schedule.get((game_date, away_code, home_code)) if game_date else None
+        if game is None:
+            matches = [
+                value for (date, away, home), value in schedule.items()
+                if away == away_code and home == home_code
+            ]
+            if len(matches) == 1:
+                game = matches[0]
+                game_date = str(game["game_date_eastern"])[:10]
+        if game is None:
+            continue
+        updated = (
+            _get(raw_game, "UpdatedAt", "LastUpdated", "DateTime", "Updated")
+            or _get(payload, "UpdatedAt", "LastUpdated")
+            or iso(now)
+        )
+        try:
+            updated = iso(utc(str(updated)))
+        except (ValueError, TypeError):
+            updated = iso(now)
+        teams = []
+        for is_home, team_obj, code, prefix in (
+            (True, home_obj, home_code, "Home"),
+            (False, away_obj, away_code, "Away"),
+        ):
+            team_id = code_to_id.get(code)
+            if not team_id:
+                raise ValueError("RotoWire team code is not in NBA team map: " + code)
+            players = _team_players(team_obj, raw_game, prefix)
+            if not players:
+                raise ValueError("RotoWire API returned no player list for " + code)
+            team_status = _lineup_status(
+                _get(team_obj, "LineupStatus", "Status", "StarterStatus", "Confirmed")
+            )
+            normalized_players = []
+            starter_count = 0
+            for player in players:
+                if not isinstance(player, dict):
+                    raise ValueError("RotoWire player row is not an object")
+                role_raw = _get(player, "Role", "LineupRole", "RosterRole")
+                starter_flag = _get(player, "Starter", "IsStarter", "Starting", "IsStarting")
+                if role_raw is not None:
+                    role_text = str(role_raw).lower()
+                    if "start" in role_text:
+                        role = "starter"
+                    elif "bench" in role_text or "rotation" in role_text:
+                        role = "rotation"
+                    else:
+                        raise ValueError("unrecognized RotoWire player role")
+                elif starter_flag is not None:
+                    role = "starter" if bool(starter_flag) else "rotation"
+                elif len(players) == 5:
+                    role = "starter"
+                else:
+                    raise ValueError("RotoWire API player roles missing for list larger than five")
+                if role == "starter":
+                    starter_count += 1
+                player_status = _lineup_status(
+                    _get(player, "LineupStatus", "Status", "Availability", default=team_status)
+                )
+                pid = _map_rotowire_player(con, team_id, str(game["game_date_eastern"]), player)
+                normalized_players.append({
+                    "player_id": "nba:" + pid.split(":")[-1],
+                    "role": role,
+                    "status": player_status,
+                    "position": _get(player, "Position", "Pos"),
+                    "since": updated,
+                })
+            if starter_count != 5:
+                raise ValueError("RotoWire API did not provide exactly five starters for " + code)
+            teams.append({
+                "home": is_home,
+                "team_abbr": code,
+                "status": team_status,
+                "updated_at": updated,
+                "players": normalized_players,
+            })
+        normalized_games.append({
+            "source_game_id": game["game_id"].split(":")[-1],
+            "game_date": str(game["game_date_eastern"])[:10],
+            "teams": teams,
+        })
+    if not normalized_games:
+        raise ValueError("RotoWire API response had no matchups matching the current NBA schedule")
+    return {"games": normalized_games}
+
+
+def _fetch_rotowire_lineups(api_key):
+    query = urlencode({"key": api_key, "format": "json"})
+    url = ROTOWIRE_LINEUPS_API + "?" + query
+    request = Request(
+        url,
+        headers={"Accept": "application/json", "User-Agent": "GPT-Engine/1.0"},
+    )
+    with urlopen(request, timeout=25) as response:
+        payload = json.load(response)
+    return payload
 
 def main():
     parser = argparse.ArgumentParser()
