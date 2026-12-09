@@ -117,6 +117,26 @@ def _current_roster_membership(con,team_id,game_date,now):
 
 
 def _official_report_coverage(con,game_id,team_ids,now):
+    audit_table=con.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gpt_v2_official_injury_audit'"
+    ).fetchone()
+    if not audit_table:
+        return False,"latest official NBA PDF audit missing"
+    audit=con.execute(
+        "SELECT report_utc,retrieved_at_utc,source_url,unresolved_names_json "
+        "FROM gpt_v2_official_injury_audit WHERE game_id=?",
+        (game_id,)
+    ).fetchone()
+    if not audit:
+        return False,"official NBA PDF audit missing for game"
+    if "Injury-Report_" not in str(audit[2]):
+        return False,"latest official NBA PDF was not captured; archive-only fallback is insufficient"
+    if not now-timedelta(hours=12)<=utc(audit[0])<=now:
+        return False,"official NBA PDF audit older than 12 hours"
+    unresolved=json.loads(audit[3] or "[]")
+    if unresolved:
+        names=[x.get("player_name") or x.get("reason","unresolved player") for x in unresolved]
+        return False,"official injury player names could not be reconciled to NBA IDs: "+", ".join(names)
     rows=con.execute(
         "SELECT report_utc,retrieved_at_utc,quality_flags_json FROM availability_reports "
         "WHERE game_id=? AND source_id=? AND report_utc<=? AND retrieved_at_utc<=?",
@@ -127,6 +147,8 @@ def _official_report_coverage(con,game_id,team_ids,now):
     latest=max(r[0] for r in rows)
     if not now-timedelta(hours=12)<=utc(latest)<=now:
         return False,"official NBA report older than 12 hours"
+    if utc(latest)!=utc(audit[0]):
+        return False,"official injury rows do not match the latest captured NBA PDF"
     covered=set()
     for report_utc,retrieved,raw_flags in rows:
         if report_utc!=latest:
