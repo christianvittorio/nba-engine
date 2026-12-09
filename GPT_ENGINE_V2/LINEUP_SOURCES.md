@@ -18,7 +18,7 @@ The workflow calls these authenticated endpoints on each eligible model run:
 
 The lineup endpoint supplies projected/confirmed starters with home/away context. The depth-chart endpoint supplies the current team roster and positional backup order. The API key is passed only at runtime; it is not committed or printed in logs.
 
-RotoWire's API documentation says lineup data is typically updated as lineups are confirmed and recommends polling every five minutes starting two hours before tip. The model workflow fetches the endpoints on its scheduled run cadence. For a game-specific refresh after the first game of the Philippine-date slate has tipped, dispatch **GPT_ENGINE_V2 Manila daily** with `game_id` set to the exact NBA game ID (for example `game:nba:0022601230`). This single-game path still requires all source gates and refuses to run after that game's tip. It uploads an artifact only and does not overwrite the full-slate library archive.
+RotoWire's API documentation says lineup data is typically updated as lineups are confirmed and recommends polling every five minutes starting two hours before tip. The model workflow fetches the endpoints on its scheduled run cadence. For a game-specific refresh after the first game of the Philippine-date slate has tipped, dispatch **GPT_ENGINE_V2 Manila daily** with `game_id` set to the exact NBA game ID (for example `game:nba:0022601230`). This single-game path still requires all source gates and refuses to run after that game's tip. It runs 10,000 Monte Carlo simulations, uploads an artifact only, and does not overwrite the full-slate library archive.
 
 ## NBA ID and team reconciliation
 
