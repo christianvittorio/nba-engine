@@ -52,7 +52,7 @@ def fixture(with_roster=False, players_per_team=9):
             "updated_at": "2026-12-04T23:45:00Z",
             "players": [
                 {
-                    "role": "starter" if i < 5 else "rotation",
+                    "role": "starter" if i - start < 5 else "rotation",
                     "status": "expected",
                     "player_id": f"nba:{i}",
                     "since": "2026-12-04T23:45:00Z",
