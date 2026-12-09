@@ -204,7 +204,7 @@ def _parse_report_text(text, report_time, games, con):
             }
             matches = [pid for pid in matches if pid in members]
         if len(matches) != 1:
-            unresolved.append(canonical)
+            unresolved.append({"game_id":gid,"team_id":team_id,"player_name":canonical})
             continue
         rows.append({
             "game_id": gid,
@@ -339,7 +339,21 @@ def capture(con, target_day=None):
         }
     try:
         rows, audit = _capture_official_pdf(con, games, now)
-        result = import_rows(con, rows, games, iso(datetime.now(timezone.utc)))
+        retrieved=iso(datetime.now(timezone.utc))
+        result = import_rows(con, rows, games, retrieved)
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS gpt_v2_official_injury_audit("
+            "game_id TEXT PRIMARY KEY,report_utc TEXT,retrieved_at_utc TEXT,"
+            "source_url TEXT,unresolved_names_json TEXT,parsed_rows INTEGER)"
+        )
+        for gid in games:
+            unresolved=[x for x in audit["unresolved_player_names"] if x["game_id"]==gid]
+            con.execute(
+                "INSERT OR REPLACE INTO gpt_v2_official_injury_audit VALUES(?,?,?,?,?,?)",
+                (gid,audit["report_time"],retrieved,audit["source_url"],
+                 json.dumps(unresolved),sum(1 for row in rows if row["game_id"]==gid))
+            )
+        con.commit()
         result.update(audit)
         return result
     except Exception as pdf_error:
@@ -362,7 +376,24 @@ def capture(con, target_day=None):
                     [url, ids, now],
                 ).df()
                 rows.extend(frame.to_dict("records"))
-        result = import_rows(con, rows, games, iso(datetime.now(timezone.utc)))
+        retrieved=iso(datetime.now(timezone.utc))
+        result = import_rows(con, rows, games, retrieved)
+        con.execute(
+            "CREATE TABLE IF NOT EXISTS gpt_v2_official_injury_audit("
+            "game_id TEXT PRIMARY KEY,report_utc TEXT,retrieved_at_utc TEXT,"
+            "source_url TEXT,unresolved_names_json TEXT,parsed_rows INTEGER)"
+        )
+        for gid in games:
+            stamp=result.get("game_reports",{}).get(gid,retrieved)
+            con.execute(
+                "INSERT OR REPLACE INTO gpt_v2_official_injury_audit VALUES(?,?,?,?,?,?)",
+                (gid,stamp,retrieved,"delayed_nba_stats_archive",
+                 json.dumps([{"reason":"latest_official_pdf_not_captured",
+                              "error":type(pdf_error).__name__}]),
+                 sum(1 for row in rows if "game_id" in row and
+                     "game:nba:"+identifier(row["game_id"]).zfill(10)==gid))
+            )
+        con.commit()
         result["pdf_source_error"] = type(pdf_error).__name__
         result["fallback"] = "delayed_nba_stats_archive"
         return result
