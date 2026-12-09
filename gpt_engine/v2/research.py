@@ -165,21 +165,36 @@ def _official_report_coverage(con,game_id,team_ids,now):
 
 
 
-def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status):
-    prior=hist[(hist.team_id.astype(str)==team)&
-               (hist.game_date.astype(str)<day)&
-               (hist.season.astype(int)<=season)].sort_values(["game_date","game_id"])
-    prior=prior[prior.player_id.isin(rostered_ids)]
-    supplied=[dict(p) for p in lineup.get("rotation",[])]
+def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status,con=None,now=None):
+    if con is None or now is None:
+        raise ValueError("database connection and current timestamp required for RotoWire depth chart")
+    table=con.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gpt_v2_rotowire_depth_roster'"
+    ).fetchone()
+    if not table:
+        raise ValueError("RotoWire depth chart missing for "+team)
+    depth_rows=con.execute(
+        "SELECT player_id,position,depth_rank,overall_rank,retrieved_at "
+        "FROM gpt_v2_rotowire_depth_roster WHERE team_id=? AND game_date=? "
+        "ORDER BY overall_rank,depth_rank,player_id",
+        (team,day)
+    ).fetchall()
+    if len(depth_rows)<8:
+        raise ValueError("fewer than 8 mapped RotoWire depth-chart players for "+team)
+    retrieved=max((r["retrieved_at"] for r in depth_rows),key=utc)
+    if not now-timedelta(minutes=90)<=utc(retrieved)<=now:
+        raise ValueError("RotoWire depth chart is stale for "+team)
+    depth_ids={r["player_id"] for r in depth_rows}
     starters={p["player_id"] for p in lineup.get("players",[])}
-    if len(starters)!=5 or not starters<=set(rostered_ids):
-        raise ValueError("RotoWire starters failed current NBA team membership for "+team)
+    if len(starters)!=5 or not starters<=set(rostered_ids) or not starters<=depth_ids:
+        raise ValueError("RotoWire starters failed current NBA and RotoWire depth-roster reconciliation for "+team)
     candidates=[]
     seen=set()
-    for player in supplied:
+    for player in lineup.get("rotation",[]):
+        player=dict(player)
         pid=player["player_id"]
-        if pid in seen:
-            raise ValueError("duplicate RotoWire rotation player "+pid)
+        if pid in seen or pid not in depth_ids or pid not in rostered_ids:
+            raise ValueError("supplied RotoWire rotation ID failed roster reconciliation for "+team)
         seen.add(pid)
         current=status.get(pid)
         if current in ("out","doubtful"):
@@ -192,20 +207,24 @@ def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status):
             current="expected_available" if player.get("source_status")=="expected" else "confirmed_available"
         player["availability"]=current
         candidates.append(player)
-    # Add official Questionable/Probable participants even if they are not
-    # in the five-player RotoWire starting lineup.
+    # Include all official Questionable/Probable players that are on the
+    # current RotoWire depth chart, even when not listed in the starting five.
     for pid,current in status.items():
-        if pid in seen or pid not in rostered_ids or current not in ("questionable","probable"):
+        if pid in seen or pid not in depth_ids or pid not in rostered_ids:
             continue
+        if current not in ("questionable","probable"):
+            continue
+        depth=next(r for r in depth_rows if r["player_id"]==pid)
         candidates.append({
             "player_id":pid,"role":"rotation","availability":current,
-            "source_status":"nba_official_injury_report","position":None
+            "source_status":"nba_official_injury_report","position":depth["position"]
         })
         seen.add(pid)
-    # Fill the remaining bench slots from recent actual participants, filtered
-    # to today's NBA roster. Unlisted is explicitly EXPECTED, never confirmed.
-    recent=prior.tail(180).player_id.value_counts().head(12).index.tolist()
-    for pid in recent:
+    # Complete the bench from RotoWire's current position-by-position depth
+    # chart, not stale historical team membership. Unlisted players are
+    # expected participants, never confirmed available.
+    for depth in depth_rows:
+        pid=depth["player_id"]
         if pid in seen or pid not in rostered_ids:
             continue
         current=status.get(pid)
@@ -215,15 +234,14 @@ def _build_rotation_players(hist,team,day,season,rostered_ids,lineup,status):
             current="expected_available"
         candidates.append({
             "player_id":pid,"role":"rotation","availability":current,
-            "source_status":"current_roster_recent_participant","position":None
+            "source_status":"rotowire_depth_chart","position":depth["position"]
         })
         seen.add(pid)
         if len(candidates)>=12:
             break
-    # Starters remain first for the minute prior; bench slots follow recency.
     candidates.sort(key=lambda p:(p["player_id"] not in starters))
     if len(candidates)<8:
-        raise ValueError("fewer than 8 eligible current-roster rotation players for "+team)
+        raise ValueError("fewer than 8 eligible current-roster rotation players after OUT/Doubtful removal for "+team)
     return candidates[:12]
 
 def _injury_adjusted_simulation(match,home,away,n,seed,baseline):
@@ -460,7 +478,7 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
                     blockers.append("unknown status in supplied RotoWire rotation for "+team_id)
                 rotation_players_by_team[team_id]=_build_rotation_players(
                     player_data,team_id,day,gc.season,roster_ids,
-                    lineup,known
+                    lineup,known,con,now_dt
                 )
             except ValueError as error:
                 blockers.append(str(error))
