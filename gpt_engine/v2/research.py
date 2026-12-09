@@ -330,7 +330,6 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
             stage:str="early", only_game_ids:set[str]|None=None):
     if stage not in ("early","late"):
         raise ValueError("Only early and late immutable forecast stages supported")
-    BLOCKED_GAMES.clear()
     now_dt=datetime.now(timezone.utc)
     now=iso(now_dt)
     current_version=VERSION if stage=="early" else LATE_VERSION
