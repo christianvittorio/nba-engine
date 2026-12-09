@@ -131,6 +131,8 @@ def _official_report_coverage(con,game_id,team_ids,now):
         return False,"official NBA PDF audit missing for game"
     if "Injury-Report_" not in str(audit[2]):
         return False,"latest official NBA PDF was not captured; archive-only fallback is insufficient"
+    if not now-timedelta(minutes=90)<=utc(audit[1])<=now:
+        return False,"official NBA PDF capture is stale"
     if not now-timedelta(hours=12)<=utc(audit[0])<=now:
         return False,"official NBA PDF audit older than 12 hours"
     unresolved=json.loads(audit[3] or "[]")
