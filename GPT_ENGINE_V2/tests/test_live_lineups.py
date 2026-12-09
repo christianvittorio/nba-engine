@@ -78,7 +78,9 @@ def test_expected_rotation_is_valid_but_not_confirmed():
     lineups = lookup(con, G, {}, NOW)
     assert len(lineups["h"]["players"]) == 5
     assert len(lineups["h"]["rotation"]) == 9
-    assert {p["availability"] for p in lineups["h"]["rotation"]} == {"expected_available", "confirmed_available"}
+    # A confirmed starting lineup does not prove a player is medically available.
+    # Only an explicit official NBA injury-report status can do that.
+    assert {p["availability"] for p in lineups["h"]["rotation"]} == {"expected_available"}
     evidence = lineup_evidence(G, {"projected_starting_five": lineups}, NOW)
     assert evidence["both_teams"] and not evidence["both_confirmed"]
     assert "confirmed_lineups" not in REQUIRED
