@@ -1,8 +1,7 @@
 """Licensed RotoWire/lineup feed adapter with NBA-ID and current-roster checks.
 
 The input is a normalized JSON feed supplied privately as ROTOWIRE_LINEUPS_JSON.
-It must include five starters plus at least three additional rotation players per
-team. No website scraping, credentials, or raw provider payloads are committed.
+It must include exactly five starters per team; additional rotation players are optional. No website scraping, credentials, or raw provider payloads are committed.
 """
 import argparse
 import json
@@ -15,7 +14,7 @@ from urllib.request import Request, urlopen
 from gpt_engine.v2.contracts import utc, iso
 
 URL = "https://api.prop-line.com/v1/sports/basketball_nba/lineups"
-MIN_ROTATION = 8
+MIN_ROTATION = 5
 MAX_ROTATION = 12
 
 
@@ -84,7 +83,7 @@ def import_feed(con, payload, now, source):
                     raise ValueError("stale or future")
                 raw_players = team.get("players", [])
                 if not isinstance(raw_players, list) or not MIN_ROTATION <= len(raw_players) <= MAX_ROTATION:
-                    raise ValueError("rotation must contain 8-12 players")
+                    raise ValueError("feed must contain five starters and at most 12 players")
                 players = []
                 seen = set()
                 for p in raw_players:
