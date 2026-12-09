@@ -614,6 +614,7 @@ def main():
             "status": "SOURCE_ERROR",
             "team_lineups": 0,
             "error": type(error).__name__,
+            "detail": str(error) if isinstance(error, ValueError) else None,
         }
     args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result), flush=True)
