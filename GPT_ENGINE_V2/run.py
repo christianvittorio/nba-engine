@@ -264,7 +264,7 @@ def build(args):
             display_away_score=adjusted.get('expected_away_score',r['expected_away_score'])
             slate.append(f"| {label} / {tip:%H:%M} | {display_away_score:.1f} / {display_home_score:.1f} | {display_away_p:.1%} / {display_home_p:.1%} | {doc['cutoff_utc']} / {r['simulation_count']} base + {adjusted.get('simulation_count',0)} scenario |")
             breakdown.append(f"## {label}\nRotoWire rotation and official NBA injury report applied; starting five confirmed = {doc.get('confirmed_starting_lineups',False)}.\n")
-            breakdown.append(f"Baseline unadjusted home win probability: {r['home_win_probability']:.1%}; injury-adjusted conditional home win probability: {display_home_p:.1%}.")
+            breakdown.append(f"Base rotation (Questionable/Probable assumed in) home win probability: {r['home_win_probability']:.1%}; injury-adjusted conditional home win probability: {display_home_p:.1%}.")
             for a in doc.get('availability_reports',[]):
                 if a.get('normalized_status') not in ('unknown','available','active'):
                     pname=con.execute('SELECT canonical_name FROM players WHERE player_id=?',(a['player_id'],)).fetchone()
@@ -294,7 +294,7 @@ def build(args):
         if doc:
             r=doc['result']
             adjusted=r.get('injury_adjusted') or {}
-            money.append(f"Baseline (unadjusted) model — away/home: {r['away_win_probability']:.1%}/{r['home_win_probability']:.1%}.")
+            money.append(f"Base rotation (Questionable/Probable assumed in) — away/home: {r['away_win_probability']:.1%}/{r['home_win_probability']:.1%}.")
             if adjusted.get('home_win_probability') is not None:
                 money.append(
                     f"Injury-adjusted conditional model — away/home: "
