@@ -238,6 +238,8 @@ def _name_key(value):
 
 def _team_code(team):
     raw = _get(team, "Code", "TeamCode", "Abbreviation", "Abbr", "TeamAbbr")
+    if not raw:
+        raw = _get(_get(team, "Team", "team", default={}), "Code", "TeamCode", "Abbreviation", "Abbr")
     if raw:
         value = str(raw).upper()
         aliases = {
@@ -336,6 +338,10 @@ def _team_players(team_obj, game_obj, prefix):
         value = _get(team_obj, key)
         if isinstance(value, list):
             return value
+        if isinstance(value, dict):
+            nested = _get(value, "Players", "Starters", "StartingLineup")
+            if isinstance(nested, list):
+                return nested
     for key in (prefix + "Players", prefix + "Lineup", prefix + "Starters"):
         value = _get(game_obj, key)
         if isinstance(value, list):
@@ -346,6 +352,10 @@ def _team_players(team_obj, game_obj, prefix):
 def _team_objects(game_obj):
     home = _get(game_obj, "HomeTeam", "Home", "home_team", "homeTeam")
     away = _get(game_obj, "AwayTeam", "Away", "away_team", "awayTeam")
+    if isinstance(home, str):
+        home = {"Code": home, "Players": _get(game_obj, "HomePlayers", "HomeLineup", "HomeStarters"), "Status": _get(game_obj, "HomeStatus")}
+    if isinstance(away, str):
+        away = {"Code": away, "Players": _get(game_obj, "AwayPlayers", "AwayLineup", "AwayStarters"), "Status": _get(game_obj, "AwayStatus")}
     if isinstance(home, dict) and isinstance(away, dict):
         return home, away
     teams = _get(game_obj, "Teams", "teams")
