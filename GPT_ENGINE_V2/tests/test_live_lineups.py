@@ -72,7 +72,8 @@ def fixture(with_roster=False, players_per_team=9):
 
 def test_expected_rotation_is_valid_but_not_confirmed():
     con, payload = fixture()
-    assert import_feed(con, payload, NOW, "rotowire_licensed_normalized")["team_lineups"] == 2
+    result = import_feed(con, payload, NOW, "rotowire_licensed_normalized")
+    assert result["team_lineups"] == 2, result
     lineups = lookup(con, G, {}, NOW)
     assert len(lineups["h"]["players"]) == 5
     assert len(lineups["h"]["rotation"]) == 9
@@ -85,7 +86,8 @@ def test_expected_rotation_is_valid_but_not_confirmed():
 def test_duplicate_player_id_rejects_that_team_only():
     con, payload = fixture()
     payload["games"][0]["teams"][0]["players"][1]["player_id"] = "nba:0"
-    assert import_feed(con, payload, NOW, "rotowire_licensed_normalized")["team_lineups"] == 1
+    result = import_feed(con, payload, NOW, "rotowire_licensed_normalized")
+    assert result["team_lineups"] == 1, result
     lineups = lookup(con, G, {}, NOW)
     assert "h" not in lineups and "a" in lineups
 
