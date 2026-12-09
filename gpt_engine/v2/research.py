@@ -5,9 +5,10 @@ Run from repository root after ingesting historical seasons:
   python -m gpt_engine.v2.research --db /tmp/nba-v2.sqlite --date 2026-11-21 --n 1000
 
 This never overwrites prior forecasts. No games after their sourced tipoffs.
-Candidate players are *historical recent participants*, not confirmed starters.
-When real pregame injury data is missing, player projections are conditional
-and carry explicit warnings. Do NOT use these outputs to place bets.
+Moneyline forecasts require a fresh licensed RotoWire 8-12 player rotation,
+current NBA roster membership, and the latest official injury report for both
+teams. Missing evidence blocks the forecast. Injury probabilities are research
+estimates conditional on the supplied rotation, not betting recommendations.
 """
 from __future__ import annotations
 
@@ -148,7 +149,7 @@ def _injury_adjusted_simulation(match,home,away,n,seed,baseline):
             "away_win_probability":baseline["away_win_probability"],
             "expected_home_score":baseline["expected_home_score"],
             "expected_away_score":baseline["expected_away_score"],
-            "simulation_count":baseline["simulation_count"],
+            "simulation_count":0,
             "scenario_count":1,
             "injury_model":None,
             "note":"RotoWire rotation and official report applied; no Questionable/Doubtful/Probable rotation scenarios required."
@@ -482,7 +483,7 @@ def run_day(db_path:str,day:str,n:int=1000,seed:int=20261121,
             "conditional_out_scenarios":conditional,
             "availability_reports":[{
                 "player_id":r["player_id"],
-                "team_id":r.get("team_id"),
+                "team_id":r["team_id"] if "team_id" in r.keys() else None,
                 "normalized_status":r["normalized_status"],
                 "provider_status":r["provider_status"],
                 "report_utc":r["report_utc"],
