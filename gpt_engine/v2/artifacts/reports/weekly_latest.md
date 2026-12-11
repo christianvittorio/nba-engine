@@ -1,6 +1,6 @@
 # NBA Engine — Rolling weekly forecast postmortem — 2026-12-04 to 2026-12-10 ET
 
-**Generated (UTC):** 2026-12-11T08:38:46Z
+**Generated (UTC):** 2026-12-11T09:48:58Z
 **Method:** original immutable first-issue forecasts only, joined by NBA game ID to independently sourced verified finals.
 **Missing results remain UNGRADED**, not losses or wins.
 **Status:** research / not statistically validated.
