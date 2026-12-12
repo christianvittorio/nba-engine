@@ -20,12 +20,12 @@ Found 8 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 106
-- Win Brier score: 0.2441
-- Win log-loss: 0.6827
-- Winner accuracy: 59.4%
-- Margin MAE: 10.14 points
-- Total MAE: 15.34 points
+- Graded games: 119
+- Win Brier score: 0.2502
+- Win log-loss: 0.6969
+- Winner accuracy: 58.8%
+- Margin MAE: 10.78 points
+- Total MAE: 15.04 points
 
 ## Fair head-to-head on matched completed games
 
