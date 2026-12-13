@@ -114,11 +114,21 @@ def parse_public_lineups(html, con, retrieved_at):
     slate_date = _date_from_lines(lines)
     team_rows = con.execute("SELECT team_id,current_name FROM teams").fetchall()
     code_to_id = {}
+    alias_to_code = {
+        re.sub(r"[^a-z0-9]", "", alias.lower()): code
+        for alias, code in TEAM_ALIASES.items()
+    }
+    legacy_codes = {"GS":"GSW","NO":"NOP","NY":"NYK","SA":"SAS","UTAH":"UTA",
+                    "WSH":"WAS","PHO":"PHX","BRK":"BKN"}
+    known_codes = set(TEAM_ALIASES.values())
     for team_id, raw in team_rows:
-        code = str(raw).upper()
-        aliases = {"GS":"GSW","NO":"NOP","NY":"NYK","SA":"SAS","UTAH":"UTA",
-                   "WSH":"WAS","PHO":"PHX","BRK":"BKN"}
-        code_to_id[aliases.get(code, code)] = team_id
+        raw_text = str(raw).strip()
+        code = alias_to_code.get(re.sub(r"[^a-z0-9]", "", raw_text.lower()))
+        if code is None:
+            upper = raw_text.upper()
+            code = legacy_codes.get(upper, upper)
+        if code in known_codes:
+            code_to_id[code] = team_id
     id_to_code = {v:k for k,v in code_to_id.items()}
     codes = set(code_to_id)
     markers = [i for i, line in enumerate(lines)
