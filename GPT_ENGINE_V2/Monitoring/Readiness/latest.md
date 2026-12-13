@@ -1,10 +1,10 @@
-# Daily report readiness — 2026-12-13 PHT
+# Daily report readiness — 2026-12-14 PHT
 
 **NOT_PUBLISHED**
 
-Checked UTC: 2026-12-13T08:15:00.204297+00:00
+Checked UTC: 2026-12-13T14:51:06.576767+00:00
 
-Production job result: success; gate: AFTER_FIRST_TIP
+Production job result: failure; gate: PREVIEW_ELIGIBLE
 
 This verifies committed archives and documented evidence, not prediction accuracy.
 
