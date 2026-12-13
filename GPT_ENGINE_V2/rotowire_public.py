@@ -157,36 +157,51 @@ def parse_public_lineups(html, con, retrieved_at):
         game_id, game_date, tip_utc, home_id, away_id = game
         home_code, away_code = id_to_code[home_id], id_to_code[away_id]
         team_by_code = {}
-        for marker_index, code in ((first, found[0]), (second, found[1])):
-            stop = second if marker_index == first else next(
-                (m for m in markers[pair_index+2:] if m > marker_index), len(lines)
-            )
+        marker_stops = (
+            (first, second),
+            (second, next((m for m in markers[pair_index+2:] if m > second), len(lines))),
+        )
+        from GPT_ENGINE_V2.live_lineups import _map_rotowire_player
+        for marker_index, stop in marker_stops:
             starters = _starter_rows(lines, marker_index, stop)
             if len(starters) != 5 or {p["Position"] for p in starters} != set(POSITIONS):
-                # Team order on the page is not assumed to be home/away; assign
-                # the two parsed lineups to the scheduled teams after both parse.
                 continue
             marker = lines[marker_index].lower()
             status = "confirmed" if "confirmed" in marker else "expected"
+            # Team-code display order can differ from the lineup-card order.
+            # Match each five-player card to exactly one current NBA roster.
+            team_matches = []
+            for code in found:
+                tid = code_to_id[code]
+                mapped_players = []
+                try:
+                    for player in starters:
+                        mapped_players.append(_map_rotowire_player(
+                            con, tid, slate_date,
+                            {"FirstName":player["FirstName"],"LastName":player["LastName"]},
+                        ))
+                except ValueError:
+                    continue
+                if len(mapped_players) == 5 and len(set(mapped_players)) == 5:
+                    team_matches.append((code, mapped_players))
+            if len(team_matches) != 1:
+                raise ValueError(
+                    "RotoWire starting five did not reconcile to exactly one current NBA team: "
+                    + ", ".join(p["FirstName"]+" "+p["LastName"] for p in starters)
+                    + f"; candidate_team_codes={found}; matched_teams={[x[0] for x in team_matches]}"
+                )
+            code, mapped_players = team_matches[0]
             team_by_code[code] = {
                 "team_abbr": code, "status": status,
                 "updated_at": retrieved_at.isoformat().replace("+00:00","Z"),
                 "players": [{
-                    "role":"starter","status":status,"player_id":"nba:0",
+                    "role":"starter","status":status,"player_id":"nba:"+pid.split(":")[-1],
                     "position":p["Position"],"since":retrieved_at.isoformat().replace("+00:00","Z"),
-                    "first_name":p["FirstName"],"last_name":p["LastName"],
-                } for p in starters],
+                } for p,pid in zip(starters,mapped_players)],
             }
-        # Map parsed names to NBA IDs only after the home/away schedule match.
+        # The parsed lineup cards must reconcile to both scheduled teams.
         if set(team_by_code) != {home_code, away_code}:
             continue
-        from GPT_ENGINE_V2.live_lineups import _map_rotowire_player
-        for code, team in team_by_code.items():
-            tid = home_id if code == home_code else away_id
-            for player in team["players"]:
-                source_player = {"FirstName":player.pop("first_name"),"LastName":player.pop("last_name")}
-                pid = _map_rotowire_player(con, tid, slate_date, source_player)
-                player["player_id"] = "nba:" + pid.split(":")[-1]
         normalized.append({
             "source_game_id": game_id.split(":")[-1],
             "game_date": slate_date,
