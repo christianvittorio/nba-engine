@@ -8,21 +8,22 @@ def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
     now = datetime(2026, 12, 13, 20, 0, tzinfo=timezone.utc)
     con = sqlite3.connect(":memory:")
     con.execute("CREATE TABLE teams(team_id,current_name)")
+    home_id, away_id = "team:nba:1610612738", "team:nba:1610612751"
     con.executemany("INSERT INTO teams VALUES(?,?)", [
-        ("h","Boston Celtics"),("a","Brooklyn Nets")
+        (home_id,"Boston Celtics"),(away_id,"Brooklyn Nets")
     ])
     con.execute("CREATE TABLE games(game_id,game_date_eastern,tip_utc,home_team_id,away_team_id,status)")
     con.execute(
         "INSERT INTO games VALUES(?,?,?,?,?,?)",
-        ("game:nba:0022600001","2026-12-13","2026-12-14T00:00:00Z","h","a","scheduled"),
+        ("game:nba:0022600001","2026-12-13","2026-12-14T00:00:00Z",home_id,away_id,"scheduled"),
     )
     con.execute("CREATE TABLE players(player_id,canonical_name)")
     con.execute("CREATE TABLE gpt_v2_lineup_priors(player_id,team_id,asof_date,retrieved_at)")
     players = {
-        "h": ["Derrick White","Jordan Walsh","Jayson Tatum","Paul George","Neemias Queta"],
-        "a": ["D'Angelo Russell","Cam Thomas","Michael Porter","Noah Clowney","Nic Claxton"],
+        home_id: ["Derrick White","Jordan Walsh","Jayson Tatum","Paul George","Neemias Queta"],
+        away_id: ["D'Angelo Russell","Cam Thomas","Michael Porter","Noah Clowney","Nic Claxton"],
     }
-    starts = {"h":0,"a":10}
+    starts = {home_id:0,away_id:10}
     for team_id, names in players.items():
         for i, name in enumerate(names):
             pid = f"player:nba:{starts[team_id]+i}"
@@ -45,10 +46,10 @@ def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
     <p>Starting lineups for December 13, 2026</p>
     <div><span>BOS</span><span>BKN</span><p>Celtics Nets</p></div>
     <h3>Expected Lineup</h3>
-    """ + lineup(players["h"]) + """
+    """ + lineup(players[home_id]) + """
     <div>MAY NOT PLAY</div>
     <h3>Expected Lineup</h3>
-    """ + lineup(players["a"]) + """
+    """ + lineup(players[away_id]) + """
     <div>MAY NOT PLAY</div>
     """
     payload = parse_public_lineups(html, con, now)
