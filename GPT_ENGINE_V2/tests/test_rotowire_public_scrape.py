@@ -8,7 +8,9 @@ def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
     now = datetime(2026, 12, 13, 20, 0, tzinfo=timezone.utc)
     con = sqlite3.connect(":memory:")
     con.execute("CREATE TABLE teams(team_id,current_name)")
-    con.executemany("INSERT INTO teams VALUES(?,?)", [("h","BOS"),("a","BKN")])
+    con.executemany("INSERT INTO teams VALUES(?,?)", [
+        ("h","Boston Celtics"),("a","Brooklyn Nets")
+    ])
     con.execute("CREATE TABLE games(game_id,game_date_eastern,tip_utc,home_team_id,away_team_id,status)")
     con.execute(
         "INSERT INTO games VALUES(?,?,?,?,?,?)",
