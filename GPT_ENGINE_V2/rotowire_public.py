@@ -88,7 +88,8 @@ def _team_codes_from_context(lines, marker, codes):
     # (10-13) Thunder (12-12)"). Prefer that visible text over image/anchor
     # abbreviations, which may not be present as ordinary HTML text nodes.
     aliases = sorted(TEAM_ALIASES.items(), key=lambda item: len(item[0]), reverse=True)
-    for line in reversed(lines[max(0, marker-30):marker]):
+    window = lines[max(0, marker-80):marker]
+    for line in reversed(window):
         found = []
         for alias, code in aliases:
             match = re.search(r"(?<![A-Za-z])" + re.escape(alias) + r"(?![A-Za-z])", line, re.I)
@@ -96,8 +97,22 @@ def _team_codes_from_context(lines, marker, codes):
                 found.append((match.start(), code))
         if len(found) >= 2:
             return [code for _, code in sorted(found)[:2]]
+    # Some page layouts put the two team names in separate text blocks. Keep
+    # the last two distinct franchise names in document order from this card.
+    alias_occurrences = []
+    for line in window:
+        line_matches = []
+        for alias, code in aliases:
+            match = re.search(r"(?<![A-Za-z])" + re.escape(alias) + r"(?![A-Za-z])", line, re.I)
+            if match and code in codes:
+                line_matches.append((match.start(), code))
+        for _, code in sorted(line_matches):
+            if code not in alias_occurrences:
+                alias_occurrences.append(code)
+    if len(alias_occurrences) >= 2:
+        return alias_occurrences[-2:]
     occurrences = []
-    for line in lines[max(0, marker-80):marker]:
+    for line in window:
         occurrences.extend(
             token for token in re.findall(r"\b[A-Z]{2,4}\b", line.upper())
             if token in codes
