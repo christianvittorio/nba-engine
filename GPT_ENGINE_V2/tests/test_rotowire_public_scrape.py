@@ -46,10 +46,10 @@ def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
     <p>Starting lineups for December 13, 2026</p>
     <div><span>BOS</span><span>BKN</span><p>Celtics Nets</p></div>
     <h3>Expected Lineup</h3>
-    """ + lineup(players["h"]) + """
+    """ + lineup(players[home_id]) + """
     <div>MAY NOT PLAY</div>
     <h3>Expected Lineup</h3>
-    """ + lineup(players["a"]) + """
+    """ + lineup(players[away_id]) + """
     <div>MAY NOT PLAY</div>
     """
     payload = parse_public_lineups(html, con, now)
