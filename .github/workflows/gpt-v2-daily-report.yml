@@ -79,6 +79,20 @@ jobs:
           python -m gpt_engine.v2.ingest \
             --seasons 2024 2025 2026 2027 \
             --output /tmp/gpt-v2-daily.sqlite
+      - name: Capture current NBA daily roster membership
+        continue-on-error: true
+        run: python -m GPT_ENGINE_V2.projected_lineups --db /tmp/gpt-v2-daily.sqlite --output /tmp/gpt-v2-lineups.json
+      - name: Capture latest official NBA injury report PDF
+        continue-on-error: true
+        run: python -m GPT_ENGINE_V2.official_availability --db /tmp/gpt-v2-daily.sqlite --output /tmp/gpt-v2-official-injuries.json
+      - name: Capture licensed RotoWire lineups and current depth chart
+        continue-on-error: true
+        env:
+          ROTOWIRE_API_KEY: ${{ secrets.ROTOWIRE_API_KEY }}
+          ROTOWIRE_LINEUPS_JSON: ${{ secrets.ROTOWIRE_LINEUPS_JSON }}
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+          GPT_V2_LICENSED_LINEUPS_JSON: ${{ secrets.GPT_V2_LICENSED_LINEUPS_JSON }}
+        run: python -m GPT_ENGINE_V2.live_lineups --db /tmp/gpt-v2-daily.sqlite --output /tmp/gpt-v2-lineups-live.json
       - name: Capture public NBA sportsbook odds (NO ACCOUNT, NO KEY)
         env:
           GPT_REPORT_DATE: ${{ inputs.date }}
