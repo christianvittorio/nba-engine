@@ -51,7 +51,9 @@ def complete(day):
         return inspect(PROJECT,day)['status']=='READY'
     except (ValueError,OSError): return False
 
-def gate(preview_day=None):
+def gate(preview_day=None,game_id=None):
+    if preview_day and game_id:
+        raise ValueError('Preview day and game-specific refresh cannot be combined')
     from gpt_engine.v2.ingest import source_schedule
     import pandas as pd
     now=now_utc(); local=now.astimezone(MANILA); day=local.date().isoformat()
@@ -73,13 +75,21 @@ def gate(preview_day=None):
             tips.append(t)
             from GPT_ENGINE_V2.learning import identifier
             game_ids.append('game:nba:'+identifier(row.game_id).zfill(10))
-    state=('PREVIEW_ELIGIBLE' if tips and now<min(tips) else 'NO_GAMES' if not tips else 'AFTER_FIRST_TIP') if preview_day else ('ALREADY_COMPLETE' if complete(day) else window(tips,now))
+    if game_id:
+        selected=[(t,gid) for t,gid in zip(tips,game_ids) if gid==game_id]
+        if len(selected)!=1:
+            raise ValueError('Requested game ID is not on the current Philippine-date slate: '+game_id)
+        tips=[selected[0][0]]
+        game_ids=[selected[0][1]]
+        state='SINGLE_GAME_ELIGIBLE' if now<tips[0] else 'AFTER_TARGET_TIP'
+    else:
+        state=('PREVIEW_ELIGIBLE' if tips and now<min(tips) else 'NO_GAMES' if not tips else 'AFTER_FIRST_TIP') if preview_day else ('ALREADY_COMPLETE' if complete(day) else window(tips,now))
     result={'date':day,'state':state,'game_count':len(tips),'game_ids':game_ids,'first_tip':iso(min(tips)) if tips else None,'checked_at':iso(now)}
     print(json.dumps(result))
     if os.environ.get('GITHUB_OUTPUT'):
         with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as f:
             f.write('state='+state+'\n')
-            f.write('eligible='+str(state in ('ELIGIBLE','PREVIEW_ELIGIBLE')).lower()+'\n')
+            f.write('eligible='+str(state in ('ELIGIBLE','PREVIEW_ELIGIBLE','SINGLE_GAME_ELIGIBLE')).lower()+'\n')
             f.write('date='+day+'\n')
             f.write('game_ids='+','.join(sorted(game_ids))+'\n')
     return result
@@ -122,18 +132,24 @@ def market_lines(g,quotes,doc,now):
         prices=f'{a:.3f} / {h:.3f}' if permitted else 'withheld (redistribution permission not established)'
         compare='not compared: no matching model cutoff'
         if doc and utc(retrieved)<=utc(doc['cutoff_utc']) and utc(doc['cutoff_utc'])-utc(retrieved)<=timedelta(minutes=30):
-            compare=f"raw uncalibrated home model minus no-vig market: {doc['result']['home_win_probability']-(1-p):+.1%}"
+            adjusted=(doc.get('result',{}).get('injury_adjusted') or {}).get('home_win_probability')
+            if adjusted is not None:
+                compare=f"injury-adjusted conditional home model minus no-vig market: {adjusted-(1-p):+.1%}"
+            else:
+                compare='not compared: injury-adjusted model unavailable'
         lines.append(f'- {book}; odds away/home: {prices}; no-vig away/home {p:.1%}/{1-p:.1%}; source {stamp}; retrieved {retrieved}; {compare}.')
     if not lines: lines=['- No verified current two-way moneyline pair; no market probability or edge inferred.']
     return '\n'.join(lines),count
 
 def grade(con,day):
+    from gpt_engine.v2.research import VERSION as CURRENT_MODEL_VERSION
     errors=[]; brier=[]; wins=0
     frozen={}
     for p in (PROJECT/'Forecasts').glob('*/*.json'):
         try:
             doc=json.loads(p.read_text())
             gid=doc['game_id']
+            if doc.get('model_version')!=CURRENT_MODEL_VERSION: continue
             if utc(doc['cutoff_utc'])>=utc(doc['tip_utc']): continue
             if gid not in frozen or utc(doc['cutoff_utc'])<utc(frozen[gid]['cutoff_utc']):
                 frozen[gid]=doc
@@ -162,18 +178,27 @@ def build(args):
     from gpt_engine.v2.situational_streaks import add_finished_game_context, season_from_eastern_date
     start=now_utc(); day=start.astimezone(MANILA).date().isoformat()
     preview=getattr(args,'preview_day',None)
+    target_game_id=getattr(args,'game_id',None)
+    if preview and target_game_id: raise ValueError('Preview day and game-specific refresh cannot be combined')
     if preview:
         if datetime.fromisoformat(preview).date()!=start.astimezone(MANILA).date()+timedelta(days=1):raise ValueError('Preview only supports tomorrow PHT')
         day=preview
-    elif complete(day): return 0
+    elif complete(day) and not target_game_id: return 0
     output=args.output; output.mkdir(parents=True,exist_ok=True)
     con=sqlite3.connect(args.db); con.row_factory=sqlite3.Row
     games=[dict(x) for x in con.execute("SELECT * FROM games WHERE tip_utc IS NOT NULL AND status NOT IN ('postponed','cancelled') ORDER BY tip_utc,game_id") if utc(x['tip_utc']).astimezone(MANILA).date().isoformat()==day]
+    if target_game_id:
+        games=[g for g in games if g["game_id"]==target_game_id]
+        if len(games)!=1: raise ValueError("Requested game ID is not scheduled for the current PHT date: "+target_game_id)
     expected=getattr(args,'expected_game_ids',None)
     if expected and {g['game_id'] for g in games}!=set(expected.split(',')):
         raise ValueError('Ingested slate differs from official gate slate; refusing partial coverage')
     tips=[utc(g['tip_utc']) for g in games]
-    if (not tips or start>=min(tips)) if preview else window(tips,start)!='ELIGIBLE':
+    if target_game_id:
+        if not tips or start>=min(tips):
+            print('Target game has already tipped; refusing a post-tip forecast.')
+            return 2
+    elif (not tips or start>=min(tips)) if preview else window(tips,start)!='ELIGIBLE':
         print('No eligible full-slate build at actual start; no late pregame generated.')
         return 2
     names=dict(con.execute('SELECT team_id,current_name FROM teams').fetchall())
@@ -185,6 +210,7 @@ def build(args):
     from GPT_ENGINE_V2.official_availability import official_asof
     research.asof_availability=official_asof
     failures=[]
+    research.BLOCKED_GAMES.clear()
     for et in dates:
         try:
             research.run_day(str(args.db),et,n=args.simulations,only_game_ids={g['game_id'] for g in games if g['game_date_eastern']==et})
@@ -217,6 +243,13 @@ def build(args):
         for key,fn in (('event_rate_shadow',lambda:event_shadow(con,g)),('injury_minutes_shadow',lambda:injury_shadow(con,g,d)),('projected_starting_five',lambda:projected(con,g,d)),('player_rotation_shadow',lambda:player_shadow(con,g,d)),('lineup_strength_shadow',lambda:lineup_strength_shadow(con,g,d))):
             try:
                 value=fn()
+                if key=='projected_starting_five' and value:
+                    # Keep the full current-roster rotation built by the
+                    # simulator while refreshing the five RotoWire starters.
+                    existing=d.get('projected_starting_five',{})
+                    for tid,line in value.items():
+                        if tid in existing and existing[tid].get('rotation'):
+                            line['rotation']=existing[tid]['rotation']
                 if value:d[key]=value
                 if key=='projected_starting_five' and value:
                     d['confirmed_starting_lineups']=len(value)==2 and all(x.get('status')=='CONFIRMED' for x in value.values())
@@ -245,8 +278,14 @@ def build(args):
         gid=g['game_id']; label=labels[gid]; doc=docs.get(gid); tip=utc(g['tip_utc']).astimezone(MANILA)
         if doc:
             r=doc['result']
-            slate.append(f"| {label} / {tip:%H:%M} | {r['expected_away_score']:.1f} / {r['expected_home_score']:.1f} | {r['away_win_probability']:.1%} / {r['home_win_probability']:.1%} | {doc['cutoff_utc']} / {r['simulation_count']} |")
-            breakdown.append(f"## {label}\nSource-observed availability (not necessarily official) and provisional minutes: confirmed lineup = {doc.get('confirmed_starting_lineups',False)}.\n")
+            adjusted=r.get('injury_adjusted') or {}
+            display_home_p=adjusted.get('home_win_probability',r['home_win_probability'])
+            display_away_p=adjusted.get('away_win_probability',r['away_win_probability'])
+            display_home_score=adjusted.get('expected_home_score',r['expected_home_score'])
+            display_away_score=adjusted.get('expected_away_score',r['expected_away_score'])
+            slate.append(f"| {label} / {tip:%H:%M} | {display_away_score:.1f} / {display_home_score:.1f} | {display_away_p:.1%} / {display_home_p:.1%} | {doc['cutoff_utc']} / {r['simulation_count']} base + {adjusted.get('simulation_count',0)} scenario |")
+            breakdown.append(f"## {label}\nRotoWire rotation and official NBA injury report applied; starting five confirmed = {doc.get('confirmed_starting_lineups',False)}.\n")
+            breakdown.append(f"Base rotation (Questionable/Probable assumed in) home win probability: {r['home_win_probability']:.1%}; injury-adjusted conditional home win probability: {display_home_p:.1%}.")
             for a in doc.get('availability_reports',[]):
                 if a.get('normalized_status') not in ('unknown','available','active'):
                     pname=con.execute('SELECT canonical_name FROM players WHERE player_id=?',(a['player_id'],)).fetchone()
@@ -268,11 +307,51 @@ def build(args):
                     o=od['result']; breakdown.append(f"Legacy GPT comparison (separate cutoff {od['cutoff_utc']}): {o['expected_away_score']:.1f}–{o['expected_home_score']:.1f}; home win {o['home_win_probability']:.1%}.")
             breakdown.append('Claude availability source is reused only when its original capture is accepted by the simulator. Claude score evidence is not treated as ground truth; exact same-ID, same-cutoff score join still pending.')
         else:
-            slate.append(f'| {label} / {tip:%H:%M} | unavailable | unavailable | no new pretip simulation |')
+            slate.append(f'| {label} / {tip:%H:%M} | NO BET — DATA INCOMPLETE | unavailable | no forecast passed the pregame data gate |')
             failures.append('No new forecast for '+label)
         ml,count=market_lines(g,quotes,doc,now)
         context=market_context(g,quotes,now)
-        money.extend(['## '+label,ml,'Market-implied points (total/spread, not separately quoted team totals): '+json.dumps(context) if context else 'No verified same-snapshot total/spread pair.'])
+        money.append('## '+label)
+        if doc:
+            r=doc['result']
+            adjusted=r.get('injury_adjusted') or {}
+            money.append(f"Base rotation (Questionable/Probable assumed in) — away/home: {r['away_win_probability']:.1%}/{r['home_win_probability']:.1%}.")
+            if adjusted.get('home_win_probability') is not None:
+                money.append(
+                    f"Injury-adjusted conditional model — away/home: "
+                    f"{adjusted['away_win_probability']:.1%}/{adjusted['home_win_probability']:.1%}; "
+                    f"scenario count {adjusted.get('scenario_count',0)}; "
+                    f"injury model {adjusted.get('injury_model') or 'not needed'}."
+                )
+            else:
+                money.append("NO BET — DATA INCOMPLETE: injury-adjusted probability missing.")
+            ensemble=doc.get('team_ensemble_shadow') or {}
+            if ensemble:
+                money.append(
+                    f"Trained team ensemble (SHADOW ONLY) — away/home: "
+                    f"{1-ensemble['home_win_probability']:.1%}/{ensemble['home_win_probability']:.1%}; "
+                    f"missing prior games {ensemble.get('missing_due_prior_games','N/A')}."
+                )
+            else:
+                money.append("Trained team ensemble: unavailable.")
+            advanced=doc.get('advanced_stack_shadow') or {}
+            if advanced:
+                money.append(
+                    f"Advanced stack (SHADOW ONLY) — away/home: "
+                    f"{1-advanced['home_win_probability']:.1%}/{advanced['home_win_probability']:.1%}."
+                )
+            else:
+                money.append("Advanced stack: unavailable.")
+            if not count:
+                money.append("NO BET — DATA INCOMPLETE: no fresh two-way moneyline market quote.")
+            else:
+                money.append("Decision: research estimate only; model remains uncalibrated and no bet is authorized.")
+        else:
+            blocked=getattr(research,'BLOCKED_GAMES',{}).get(gid,[])
+            reason='; '.join(blocked) if blocked else 'no forecast passed the pregame data gate'
+            money.append("NO BET — DATA INCOMPLETE: "+reason+".")
+        money.append(ml)
+        money.append('Market-implied points (total/spread, not separately quoted team totals): '+json.dumps(context) if context else 'No verified same-snapshot total/spread pair.')
         market_coverage+=bool(count)
         try: rows,coverage=screen(con,g,quotes,doc,now)
         except Exception as ex:
@@ -307,7 +386,13 @@ def build(args):
     review.append('Experimental work: isolate pace and efficiency bias, test minutes/rotation shifts and compare against both baselines on matching game IDs with point-in-time cutoffs. No automatic promotion without forward validation.')
     if market_coverage!=len(games): failures.append(f'Current two-way moneyline coverage {market_coverage}/{len(games)}')
     if prop_quote_games!=len(games): failures.append(f'Player quote coverage {prop_quote_games}/{len(games)}')
-    official_coverage=sum(any(a.get('source_id') in ('nba_official_injury_report','official_nba_injury_report') and a.get('report_utc') and now-utc(a['report_utc'])<=timedelta(hours=12) for a in d.get('availability_reports',[])) for d in docs.values())
+    official_coverage=sum(
+        {a.get('team_id') for a in d.get('availability_reports',[])
+         if a.get('source_id')=='nba_official_injury_report'
+         and a.get('report_utc') and now-utc(a['report_utc'])<=timedelta(hours=12)}
+        >= {g['home_team_id'],g['away_team_id']}
+        for g in games for d in [docs.get(g['game_id']) or {}]
+    )
     if official_coverage!=len(games): failures.append(f'Official injury source coverage {official_coverage}/{len(games)}')
     # Confirmed lineups need not exist two hours before tip. Keep individual
     # rows conditional; never treat projected starters as confirmed.
@@ -332,10 +417,10 @@ def build(args):
 
 def main():
     ap=argparse.ArgumentParser();sub=ap.add_subparsers(dest='command',required=True)
-    gate_parser=sub.add_parser('gate');gate_parser.add_argument('--preview-day')
-    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids');b.add_argument('--preview-day')
+    gate_parser=sub.add_parser('gate');gate_parser.add_argument('--preview-day');gate_parser.add_argument('--game-id')
+    b=sub.add_parser('build');b.add_argument('--db',type=Path,required=True);b.add_argument('--odds',type=Path);b.add_argument('--output',type=Path,required=True);b.add_argument('--simulations',type=int,default=1000);b.add_argument('--expected-game-ids');b.add_argument('--preview-day');b.add_argument('--game-id')
     a=ap.parse_args()
-    if a.command=='gate': gate(a.preview_day);return 0
+    if a.command=='gate': gate(a.preview_day,a.game_id);return 0
     return build(a)
 
 if __name__=='__main__': sys.exit(main())
