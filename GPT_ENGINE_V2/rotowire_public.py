@@ -45,14 +45,14 @@ class _VisibleText(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         if tag in BLOCK_TAGS:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_endtag(self, tag):
         if tag in BLOCK_TAGS:
-            self.parts.append("\\n")
+            self.parts.append("\n")
 
     def handle_data(self, data):
-        value = " ".join(data.replace("\\xa0", " ").split())
+        value = " ".join(data.replace("\xa0", " ").split())
         if value:
             self.parts.append(value + " ")
 
@@ -61,12 +61,12 @@ def visible_lines(html):
     parser = _VisibleText()
     parser.feed(html)
     raw = "".join(parser.parts)
-    return [re.sub(r"\\s+", " ", x).strip() for x in raw.splitlines() if x.strip()]
+    return [re.sub(r"\s+", " ", x).strip() for x in raw.splitlines() if x.strip()]
 
 
 def _clean_player_name(value):
-    value = re.sub(r"\\([^)]*\\)", " ", value)
-    value = re.sub(r"\\b(?:Ques|Questionable|Probable|Doubtful|Out|OFS|TW)\\b.*$", "", value, flags=re.I)
+    value = re.sub(r"\([^)]*\)", " ", value)
+    value = re.sub(r"\b(?:Ques|Questionable|Probable|Doubtful|Out|OFS|TW)\b.*$", "", value, flags=re.I)
     value = re.sub(r"[^A-Za-zÀ-ÿ.'’ -]", " ", value)
     words = [x for x in value.split() if x not in {"*", "•"}]
     if len(words) < 2:
@@ -77,7 +77,7 @@ def _clean_player_name(value):
 
 def _date_from_lines(lines):
     joined = " ".join(lines)
-    match = re.search(r"Starting lineups for ([A-Za-z]+ \\d{1,2}, \\d{4})", joined, re.I)
+    match = re.search(r"Starting lineups for ([A-Za-z]+ \d{1,2}, \d{4})", joined, re.I)
     if not match:
         raise ValueError("RotoWire public lineup page did not expose its slate date")
     return datetime.strptime(match.group(1), "%B %d, %Y").date().isoformat()
@@ -90,7 +90,7 @@ def _starter_rows(lines, start, stop):
         line = lines[i].strip()
         if line.upper().startswith("MAY NOT PLAY") or line.lower().startswith("referees"):
             break
-        match = re.match(r"^(PG|SG|SF|PF|C)\\b\\s*(.*)$", line, re.I)
+        match = re.match(r"^(PG|SG|SF|PF|C)\b\s*(.*)$", line, re.I)
         if not match:
             i += 1
             continue
@@ -138,7 +138,7 @@ def parse_public_lineups(html, con, retrieved_at):
         occurrences = []
         for line in lines[max(0, first-50):first]:
             occurrences.extend(
-                token for token in re.findall(r"\\b[A-Z]{2,4}\\b", line.upper())
+                token for token in re.findall(r"\b[A-Z]{2,4}\b", line.upper())
                 if token in codes
             )
         reverse_pair = []
