@@ -265,6 +265,31 @@ def _lineup_status(value):
     raise ValueError("unrecognized RotoWire lineup status")
 
 
+def _historical_player_name(con, player_id):
+    # Some newly drafted players are present in current-roster membership before
+    # the season roster-name lookup is populated. Player box-score rows retain
+    # the source name in stats_json, so use that as a name-only fallback.
+    if not con.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='player_game_stats'"
+    ).fetchone():
+        return None
+    rows = con.execute(
+        "SELECT stats_json FROM player_game_stats WHERE player_id=? "
+        "ORDER BY season DESC,game_id DESC LIMIT 8",
+        (player_id,),
+    ).fetchall()
+    for (raw,) in rows:
+        try:
+            obj = json.loads(raw)
+        except (TypeError, ValueError):
+            continue
+        for key in ("player", "player_name", "name", "full_name", "canonical_name"):
+            value = obj.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    return None
+
+
 def _current_roster_name_map(con, team_id, game_date):
     if not con.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gpt_v2_lineup_priors'"
@@ -272,7 +297,7 @@ def _current_roster_name_map(con, team_id, game_date):
         raise ValueError("current NBA roster table missing while mapping RotoWire names")
     rows = con.execute(
         "SELECT p.player_id,p.canonical_name FROM gpt_v2_lineup_priors r "
-        "JOIN players p ON p.player_id=r.player_id "
+        "LEFT JOIN players p ON p.player_id=r.player_id "
         "WHERE r.team_id=? AND r.asof_date=("
         "SELECT max(asof_date) FROM gpt_v2_lineup_priors "
         "WHERE team_id=? AND asof_date<=?)",
@@ -282,6 +307,7 @@ def _current_roster_name_map(con, team_id, game_date):
     by_last_initial = {}
     suffixes = {"jr", "sr", "ii", "iii", "iv"}
     for pid, canonical in rows:
+        canonical = canonical or _historical_player_name(con, pid)
         if not canonical:
             continue
         exact.setdefault(_name_key(canonical), []).append(pid)
