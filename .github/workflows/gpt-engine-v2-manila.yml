@@ -38,9 +38,14 @@ jobs:
       - id: gate
         env:
           GAME_ID: ${{ inputs.game_id }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           if [ -n "$GAME_ID" ]; then
             python -m GPT_ENGINE_V2.run gate --game-id "$GAME_ID"
+          elif [ "$EVENT_NAME" = "push" ] && grep -q '^PREVIEW_NEXT_DAY' GPT_ENGINE_V2/Operations/manual-refresh.request; then
+            PREVIEW_DAY=$(TZ=Asia/Manila date -d 'tomorrow' +%Y-%m-%d)
+            echo "Manual next-day preview requested for $PREVIEW_DAY"
+            python -m GPT_ENGINE_V2.run gate --preview-day "$PREVIEW_DAY"
           else
             python -m GPT_ENGINE_V2.run gate
           fi
@@ -88,12 +93,16 @@ jobs:
         env:
           GPT_V2_ODDS_REDISTRIBUTION_ALLOWED: ${{ vars.GPT_V2_ODDS_REDISTRIBUTION_ALLOWED }}
           GAME_ID: ${{ inputs.game_id }}
+          GATE_STATE: ${{ steps.gate.outputs.state }}
+          PREVIEW_DAY: ${{ steps.gate.outputs.date }}
         run: |
           EXTRA_ARGS=()
           SIMULATIONS=1000
           if [ -n "$GAME_ID" ]; then
             EXTRA_ARGS+=(--game-id "$GAME_ID")
             SIMULATIONS=10000
+          elif [ "$GATE_STATE" = "PREVIEW_ELIGIBLE" ]; then
+            EXTRA_ARGS+=(--preview-day "$PREVIEW_DAY")
           fi
           python -m GPT_ENGINE_V2.run build --db /tmp/gpt-v2-manila.sqlite --odds /tmp/gpt-v2-manila-odds.jsonl --output /tmp/gpt-v2-package --simulations "$SIMULATIONS" --expected-game-ids "${{ steps.gate.outputs.game_ids }}" "${EXTRA_ARGS[@]}"
       - name: Preserve incomplete attempts separately from completed report archive
