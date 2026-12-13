@@ -47,7 +47,7 @@ class _VisibleText(HTMLParser):
         if tag in BLOCK_TAGS:
             self.parts.append("\n")
         metadata = dict(attrs)
-        for key in ("alt", "title", "aria-label"):
+        for key in ("alt", "title", "aria-label", "href", "data-team", "data-team-abbr", "data-team-code"):
             value = metadata.get(key)
             if value and value.strip():
                 self.parts.append(value.strip() + " ")
@@ -238,6 +238,7 @@ def parse_public_lineups(html, con, retrieved_at):
                     + ", ".join(p["FirstName"]+" "+p["LastName"] for p in starters)
                     + f"; candidate_team_codes={found}; matched_teams={[x[0] for x in team_matches]}"
                     + f"; mapping_errors={mapping_errors}"
+                    + f"; html_context={lines[max(0, marker_index-40):marker_index]}"
                 )
             code, mapped_players = team_matches[0]
             team_by_code[code] = {
