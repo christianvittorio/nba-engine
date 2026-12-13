@@ -93,7 +93,7 @@ def _team_codes_from_context(lines, marker, codes):
     # (10-13) Thunder (12-12)"). Prefer that visible text over image/anchor
     # abbreviations, which may not be present as ordinary HTML text nodes.
     aliases = sorted(TEAM_ALIASES.items(), key=lambda item: len(item[0]), reverse=True)
-    window = lines[max(0, marker-80):marker]
+    window = lines[:marker]
     for line in reversed(window):
         found = []
         for alias, code in aliases:
