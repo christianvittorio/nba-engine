@@ -57,3 +57,27 @@ def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
     assert teams["BOS"]["players"][0]["player_id"] == "nba:0"
     assert teams["BKN"]["players"][4]["player_id"] == "nba:14"
     assert teams["BOS"]["status"] == "expected"
+
+
+
+def test_rookie_name_maps_from_historical_box_score_when_roster_label_is_missing():
+    from GPT_ENGINE_V2.live_lineups import _map_rotowire_player
+
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE players(player_id,canonical_name)")
+    con.execute("INSERT INTO players VALUES(?,?)",("player:nba:1643414",None))
+    con.execute("CREATE TABLE gpt_v2_lineup_priors(player_id,team_id,asof_date,retrieved_at)")
+    con.execute(
+        "INSERT INTO gpt_v2_lineup_priors VALUES(?,?,?,?)",
+        ("player:nba:1643414","bkn","2026-12-13","2026-12-13T20:00:00Z"),
+    )
+    con.execute("CREATE TABLE player_game_stats(player_id,season,game_id,stats_json)")
+    con.execute(
+        "INSERT INTO player_game_stats VALUES(?,?,?,?)",
+        ("player:nba:1643414",2027,"game:nba:0022600001",
+         '{"player_name":"Mikel Brown Jr."}'),
+    )
+    mapped = _map_rotowire_player(
+        con,"bkn","2026-12-13",{"FirstName":"Mikel","LastName":"Brown"}
+    )
+    assert mapped == "player:nba:1643414"
