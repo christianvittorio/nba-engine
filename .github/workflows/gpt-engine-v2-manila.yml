@@ -114,7 +114,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Archive verified six-file research attempt even when evidence is incomplete
-        if: always() && steps.gate.outputs.eligible == 'true' && steps.gate.outputs.state != 'SINGLE_GAME_ELIGIBLE'
+        if: always() && steps.gate.outputs.eligible == 'true' && steps.gate.outputs.state != 'SINGLE_GAME_ELIGIBLE' && steps.gate.outputs.state != 'PREVIEW_ELIGIBLE'
         run: |
           if [ ! -d /tmp/gpt-v2-package/Manifests ]; then
             echo "No six-file package available to archive"
