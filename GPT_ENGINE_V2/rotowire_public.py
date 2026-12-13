@@ -135,13 +135,19 @@ def parse_public_lineups(html, con, retrieved_at):
     normalized = []
     for pair_index in range(0, len(markers)-1, 2):
         first, second = markers[pair_index], markers[pair_index+1]
-        found = []
-        for line in reversed(lines[max(0, first-50):first]):
-            for token in re.findall(r"\\b[A-Z]{2,4}\\b", line.upper()):
-                if token in codes and token not in found:
-                    found.append(token)
-            if len(found) == 2:
+        occurrences = []
+        for line in lines[max(0, first-50):first]:
+            occurrences.extend(
+                token for token in re.findall(r"\\b[A-Z]{2,4}\\b", line.upper())
+                if token in codes
+            )
+        reverse_pair = []
+        for token in reversed(occurrences):
+            if token not in reverse_pair:
+                reverse_pair.append(token)
+            if len(reverse_pair) == 2:
                 break
+        found = list(reversed(reverse_pair))
         if len(found) != 2:
             continue
         away_home = frozenset(found)
@@ -151,7 +157,7 @@ def parse_public_lineups(html, con, retrieved_at):
         game_id, game_date, tip_utc, home_id, away_id = game
         home_code, away_code = id_to_code[home_id], id_to_code[away_id]
         team_by_code = {}
-        for marker_index, code in ((first, found[1]), (second, found[0])):
+        for marker_index, code in ((first, found[0]), (second, found[1])):
             stop = second if marker_index == first else next(
                 (m for m in markers[pair_index+2:] if m > marker_index), len(lines)
             )
