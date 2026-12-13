@@ -46,6 +46,11 @@ class _VisibleText(HTMLParser):
     def handle_starttag(self, tag, attrs):
         if tag in BLOCK_TAGS:
             self.parts.append("\n")
+        metadata = dict(attrs)
+        for key in ("alt", "title", "aria-label"):
+            value = metadata.get(key)
+            if value and value.strip():
+                self.parts.append(value.strip() + " ")
 
     def handle_endtag(self, tag):
         if tag in BLOCK_TAGS:
