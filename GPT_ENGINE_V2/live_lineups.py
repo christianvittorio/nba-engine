@@ -318,8 +318,15 @@ def _current_roster_name_map(con, team_id, game_date):
         last_parts = parts[1:]
         if last_parts and _name_key(last_parts[-1]) in suffixes:
             last_parts = last_parts[:-1]
-        last = _name_key(" ".join(last_parts))
-        by_last_initial.setdefault((last, first), []).append(pid)
+        last_keys = {_name_key(" ".join(last_parts))}
+        # Roster labels can include middle initials (e.g. "Mikel J. Brown")
+        # while RotoWire displays only first and last names. Index both the
+        # complete surname tail and its final token; ambiguity still fails closed.
+        if last_parts:
+            last_keys.add(_name_key(last_parts[-1]))
+        for last_key in last_keys:
+            if last_key:
+                by_last_initial.setdefault((last_key, first), []).append(pid)
     return exact, by_last_initial
 
 
