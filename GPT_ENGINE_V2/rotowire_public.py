@@ -76,7 +76,7 @@ def _clean_player_name(value):
 
 
 def _date_from_lines(lines):
-    joined = " ".join(lines[:30])
+    joined = " ".join(lines)
     match = re.search(r"Starting lineups for ([A-Za-z]+ \\d{1,2}, \\d{4})", joined, re.I)
     if not match:
         raise ValueError("RotoWire public lineup page did not expose its slate date")
