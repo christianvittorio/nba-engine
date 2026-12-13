@@ -1,0 +1,58 @@
+from datetime import datetime, timezone, timedelta
+import sqlite3
+
+from GPT_ENGINE_V2.rotowire_public import parse_public_lineups
+
+
+def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
+    now = datetime(2026, 12, 13, 20, 0, tzinfo=timezone.utc)
+    con = sqlite3.connect(":memory:")
+    con.execute("CREATE TABLE teams(team_id,current_name)")
+    con.executemany("INSERT INTO teams VALUES(?,?)", [("h","BOS"),("a","BKN")])
+    con.execute("CREATE TABLE games(game_id,game_date_eastern,tip_utc,home_team_id,away_team_id,status)")
+    con.execute(
+        "INSERT INTO games VALUES(?,?,?,?,?,?)",
+        ("game:nba:0022600001","2026-12-13","2026-12-14T00:00:00Z","h","a","scheduled"),
+    )
+    con.execute("CREATE TABLE players(player_id,canonical_name)")
+    con.execute("CREATE TABLE gpt_v2_lineup_priors(player_id,team_id,asof_date,retrieved_at)")
+    players = {
+        "h": ["Derrick White","Jordan Walsh","Jayson Tatum","Paul George","Neemias Queta"],
+        "a": ["D'Angelo Russell","Cam Thomas","Michael Porter","Noah Clowney","Nic Claxton"],
+    }
+    starts = {"h":0,"a":10}
+    for team_id, names in players.items():
+        for i, name in enumerate(names):
+            pid = f"player:nba:{starts[team_id]+i}"
+            con.execute("INSERT INTO players VALUES(?,?)",(pid,name))
+            con.execute(
+                "INSERT INTO gpt_v2_lineup_priors VALUES(?,?,?,?)",
+                (pid,team_id,"2026-12-13","2026-12-13T19:59:00Z"),
+            )
+
+    def lineup(names):
+        positions = ["PG","SG","SF","PF","C"]
+        rows = []
+        for pos, name in zip(positions,names):
+            rows.append(f"<div>{pos}</div><div><a>{name}</a></div>")
+        return "".join(rows)
+
+    html = """
+    <h1>NBA Daily Starting Lineups</h1>
+    <p>Starting lineups for December 13, 2026</p>
+    <div><span>BOS</span><span>BKN</span><p>Celtics Nets</p></div>
+    <h3>Expected Lineup</h3>
+    """ + lineup(players["h"]) + """
+    <div>MAY NOT PLAY</div>
+    <h3>Expected Lineup</h3>
+    """ + lineup(players["a"]) + """
+    <div>MAY NOT PLAY</div>
+    """
+    payload = parse_public_lineups(html, con, now)
+    assert payload["slate_date"] == "2026-12-13"
+    assert len(payload["games"]) == 1
+    teams = {x["team_abbr"]:x for x in payload["games"][0]["teams"]}
+    assert len(teams["BOS"]["players"]) == 5
+    assert teams["BOS"]["players"][0]["player_id"] == "nba:0"
+    assert teams["BKN"]["players"][4]["player_id"] == "nba:14"
+    assert teams["BOS"]["status"] == "expected"
