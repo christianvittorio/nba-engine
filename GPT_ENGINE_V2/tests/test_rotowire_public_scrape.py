@@ -105,3 +105,15 @@ def test_team_context_can_read_image_alt_text_from_roto_page():
     html = '<div><img alt="Raptors (10-13)"><img alt="Thunder (12-12)"></div>'
     lines = visible_lines(html)
     assert _team_codes_from_context(lines, len(lines), set(TEAM_ALIASES.values())) == ["TOR", "OKC"]
+
+
+
+def test_team_context_can_read_team_names_from_public_link_urls():
+    from GPT_ENGINE_V2.rotowire_public import TEAM_ALIASES, _team_codes_from_context, visible_lines
+
+    html = (
+        '<div><a href="/basketball/team/toronto-raptors">TOR</a>'
+        '<a href="/basketball/team/oklahoma-city-thunder">OKC</a></div>'
+    )
+    lines = visible_lines(html)
+    assert _team_codes_from_context(lines, len(lines), set(TEAM_ALIASES.values())) == ["TOR", "OKC"]
