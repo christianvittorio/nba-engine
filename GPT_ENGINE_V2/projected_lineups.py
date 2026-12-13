@@ -37,7 +37,7 @@ def projected(con,g,doc):
     known={a["player_id"]:a["normalized_status"] for a in doc.get("availability_reports",[])}
     for tid in (g["home_team_id"],g["away_team_id"]):
         if tid in result:continue
-        rs=con.execute("SELECT player_id,asof_date,n,start_rate,minutes,retrieved_at FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<? ORDER BY asof_date DESC",(tid,g["game_date_eastern"])).fetchall()
+        rs=con.execute("SELECT player_id,asof_date,n,start_rate,minutes,retrieved_at FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<=? ORDER BY asof_date DESC",(tid,g["game_date_eastern"])).fetchall()
         if not rs:continue
         latest=rs[0][1];eligible=[]
         for pid,stamp,n,rate,min_,retrieved in rs:
