@@ -1,0 +1,208 @@
+"""Public RotoWire NBA starting-lineup page scraper.
+
+Only fetches the publicly accessible current-day lineup page. It does not
+request authenticated API endpoints or subscriber-only tomorrow/depth-chart
+content. Bench rotations are completed from the project's independently
+captured current NBA roster and prior player participation data.
+"""
+from datetime import datetime
+from html.parser import HTMLParser
+import re
+from urllib.request import Request, urlopen
+
+LINEUPS_URL = "https://www.rotowire.com/basketball/nba-lineups.php"
+TEAM_ALIASES = {
+    "76ers":"PHI", "Philadelphia 76ers":"PHI", "Bucks":"MIL", "Milwaukee Bucks":"MIL",
+    "Bulls":"CHI", "Chicago Bulls":"CHI", "Cavaliers":"CLE", "Cleveland Cavaliers":"CLE",
+    "Celtics":"BOS", "Boston Celtics":"BOS", "Clippers":"LAC", "LA Clippers":"LAC",
+    "Grizzlies":"MEM", "Memphis Grizzlies":"MEM", "Hawks":"ATL", "Atlanta Hawks":"ATL",
+    "Heat":"MIA", "Miami Heat":"MIA", "Hornets":"CHA", "Charlotte Hornets":"CHA",
+    "Jazz":"UTA", "Utah Jazz":"UTA", "Kings":"SAC", "Sacramento Kings":"SAC",
+    "Knicks":"NYK", "New York Knicks":"NYK", "Lakers":"LAL", "Los Angeles Lakers":"LAL",
+    "Magic":"ORL", "Orlando Magic":"ORL", "Mavericks":"DAL", "Dallas Mavericks":"DAL",
+    "Nets":"BKN", "Brooklyn Nets":"BKN", "Nuggets":"DEN", "Denver Nuggets":"DEN",
+    "Pacers":"IND", "Indiana Pacers":"IND", "Pelicans":"NOP", "New Orleans Pelicans":"NOP",
+    "Pistons":"DET", "Detroit Pistons":"DET", "Raptors":"TOR", "Toronto Raptors":"TOR",
+    "Rockets":"HOU", "Houston Rockets":"HOU", "Spurs":"SAS", "San Antonio Spurs":"SAS",
+    "Suns":"PHX", "Phoenix Suns":"PHX", "Thunder":"OKC", "Oklahoma City Thunder":"OKC",
+    "Timberwolves":"MIN", "Minnesota Timberwolves":"MIN", "Trail Blazers":"POR",
+    "Portland Trail Blazers":"POR", "Warriors":"GSW", "Golden State Warriors":"GSW",
+    "Wizards":"WAS", "Washington Wizards":"WAS",
+}
+POSITIONS = {"PG":"PG", "SG":"SG", "SF":"SF", "PF":"PF", "C":"C"}
+POSITION_HEADINGS = {
+    "point guard":"PG", "shooting guard":"SG", "small forward":"SF",
+    "power forward":"PF", "center":"C",
+}
+BLOCK_TAGS = {"address","article","br","dd","div","dl","dt","h1","h2","h3","h4",
+              "h5","header","li","main","p","section","td","th","tr"}
+
+
+class _VisibleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag in BLOCK_TAGS:
+            self.parts.append("\\n")
+
+    def handle_endtag(self, tag):
+        if tag in BLOCK_TAGS:
+            self.parts.append("\\n")
+
+    def handle_data(self, data):
+        value = " ".join(data.replace("\\xa0", " ").split())
+        if value:
+            self.parts.append(value + " ")
+
+
+def visible_lines(html):
+    parser = _VisibleText()
+    parser.feed(html)
+    raw = "".join(parser.parts)
+    return [re.sub(r"\\s+", " ", x).strip() for x in raw.splitlines() if x.strip()]
+
+
+def _clean_player_name(value):
+    value = re.sub(r"\\([^)]*\\)", " ", value)
+    value = re.sub(r"\\b(?:Ques|Questionable|Probable|Doubtful|Out|OFS|TW)\\b.*$", "", value, flags=re.I)
+    value = re.sub(r"[^A-Za-zÀ-ÿ.'’ -]", " ", value)
+    words = [x for x in value.split() if x not in {"*", "•"}]
+    if len(words) < 2:
+        return None
+    # RotoWire commonly displays "First M. Last" or "F. Last".
+    return {"FirstName": words[0].rstrip("."), "LastName": words[-1].rstrip(".")}
+
+
+def _date_from_lines(lines):
+    joined = " ".join(lines[:30])
+    match = re.search(r"Starting lineups for ([A-Za-z]+ \\d{1,2}, \\d{4})", joined, re.I)
+    if not match:
+        raise ValueError("RotoWire public lineup page did not expose its slate date")
+    return datetime.strptime(match.group(1), "%B %d, %Y").date().isoformat()
+
+
+def _starter_rows(lines, start, stop):
+    rows = []
+    i = start + 1
+    while i < stop:
+        line = lines[i].strip()
+        if line.upper().startswith("MAY NOT PLAY") or line.lower().startswith("referees"):
+            break
+        match = re.match(r"^(PG|SG|SF|PF|C)\\b\\s*(.*)$", line, re.I)
+        if not match:
+            i += 1
+            continue
+        pos = match.group(1).upper()
+        candidate = match.group(2).strip()
+        i += 1
+        if not candidate:
+            while i < stop:
+                candidate = lines[i].strip()
+                i += 1
+                if candidate and candidate.upper() not in POSITIONS and not candidate.lower().startswith(("projected minutes","on/off court")):
+                    break
+        player = _clean_player_name(candidate)
+        if player and pos not in {p["Position"] for p in rows}:
+            rows.append({**player, "Position": pos, "Role": "starter"})
+    return rows
+
+
+def parse_public_lineups(html, con, retrieved_at):
+    lines = visible_lines(html)
+    slate_date = _date_from_lines(lines)
+    team_rows = con.execute("SELECT team_id,current_name FROM teams").fetchall()
+    code_to_id = {}
+    for team_id, raw in team_rows:
+        code = str(raw).upper()
+        aliases = {"GS":"GSW","NO":"NOP","NY":"NYK","SA":"SAS","UTAH":"UTA",
+                   "WSH":"WAS","PHO":"PHX","BRK":"BKN"}
+        code_to_id[aliases.get(code, code)] = team_id
+    id_to_code = {v:k for k,v in code_to_id.items()}
+    codes = set(code_to_id)
+    markers = [i for i, line in enumerate(lines)
+               if re.search(r"(?:Expected|Confirmed) Lineup", line, re.I)]
+    if len(markers) < 2:
+        raise ValueError("RotoWire public page contains no readable starting-lineup cards")
+    scheduled = con.execute(
+        "SELECT game_id,game_date_eastern,tip_utc,home_team_id,away_team_id "
+        "FROM games WHERE status='scheduled' AND game_date_eastern=? AND tip_utc>?",
+        (slate_date, retrieved_at.isoformat().replace("+00:00","Z")),
+    ).fetchall()
+    schedule = {frozenset((id_to_code.get(row[3]), id_to_code.get(row[4]))): row
+                for row in scheduled if id_to_code.get(row[3]) and id_to_code.get(row[4])}
+    normalized = []
+    for pair_index in range(0, len(markers)-1, 2):
+        first, second = markers[pair_index], markers[pair_index+1]
+        found = []
+        for line in reversed(lines[max(0, first-50):first]):
+            for token in re.findall(r"\\b[A-Z]{2,4}\\b", line.upper()):
+                if token in codes and token not in found:
+                    found.append(token)
+            if len(found) == 2:
+                break
+        if len(found) != 2:
+            continue
+        away_home = frozenset(found)
+        game = schedule.get(away_home)
+        if game is None:
+            continue
+        game_id, game_date, tip_utc, home_id, away_id = game
+        home_code, away_code = id_to_code[home_id], id_to_code[away_id]
+        team_by_code = {}
+        for marker_index, code in ((first, found[1]), (second, found[0])):
+            stop = second if marker_index == first else next(
+                (m for m in markers[pair_index+2:] if m > marker_index), len(lines)
+            )
+            starters = _starter_rows(lines, marker_index, stop)
+            if len(starters) != 5 or {p["Position"] for p in starters} != set(POSITIONS):
+                # Team order on the page is not assumed to be home/away; assign
+                # the two parsed lineups to the scheduled teams after both parse.
+                continue
+            marker = lines[marker_index].lower()
+            status = "confirmed" if "confirmed" in marker else "expected"
+            team_by_code[code] = {
+                "team_abbr": code, "status": status,
+                "updated_at": retrieved_at.isoformat().replace("+00:00","Z"),
+                "players": [{
+                    "role":"starter","status":status,"player_id":"nba:0",
+                    "position":p["Position"],"since":retrieved_at.isoformat().replace("+00:00","Z"),
+                    "first_name":p["FirstName"],"last_name":p["LastName"],
+                } for p in starters],
+            }
+        # Map parsed names to NBA IDs only after the home/away schedule match.
+        if set(team_by_code) != {home_code, away_code}:
+            continue
+        from GPT_ENGINE_V2.live_lineups import _map_rotowire_player
+        for code, team in team_by_code.items():
+            tid = home_id if code == home_code else away_id
+            for player in team["players"]:
+                source_player = {"FirstName":player.pop("first_name"),"LastName":player.pop("last_name")}
+                pid = _map_rotowire_player(con, tid, slate_date, source_player)
+                player["player_id"] = "nba:" + pid.split(":")[-1]
+        normalized.append({
+            "source_game_id": game_id.split(":")[-1],
+            "game_date": slate_date,
+            "teams": [
+                {"home":True, **team_by_code[home_code]},
+                {"home":False, **team_by_code[away_code]},
+            ],
+        })
+    if not normalized:
+        raise ValueError("No RotoWire public lineup cards matched the current NBA schedule and roster")
+    return {"games":normalized, "source_url":LINEUPS_URL, "slate_date":slate_date}
+
+
+def fetch_public_lineups(con, retrieved_at):
+    request = Request(
+        LINEUPS_URL,
+        headers={
+            "User-Agent":"Mozilla/5.0 (compatible; GPT-Engine/1.0; +https://github.com/christianvittorio/nba-engine)",
+            "Accept":"text/html,application/xhtml+xml",
+            "Accept-Language":"en-US,en;q=0.9",
+        },
+    )
+    with urlopen(request, timeout=25) as response:
+        html = response.read().decode(response.headers.get_content_charset() or "utf-8", errors="replace")
+    return parse_public_lineups(html, con, retrieved_at)
