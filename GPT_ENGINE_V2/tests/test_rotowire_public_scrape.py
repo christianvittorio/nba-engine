@@ -96,3 +96,12 @@ def test_matchup_header_maps_franchise_names_when_team_codes_are_not_text_nodes(
     ]
     codes = set(TEAM_ALIASES.values())
     assert _team_codes_from_context(lines, 2, codes) == ["TOR", "OKC"]
+
+
+
+def test_team_context_can_read_image_alt_text_from_roto_page():
+    from GPT_ENGINE_V2.rotowire_public import TEAM_ALIASES, _team_codes_from_context, visible_lines
+
+    html = '<div><img alt="Raptors (10-13)"><img alt="Thunder (12-12)"></div>'
+    lines = visible_lines(html)
+    assert _team_codes_from_context(lines, len(lines), set(TEAM_ALIASES.values())) == ["TOR", "OKC"]
