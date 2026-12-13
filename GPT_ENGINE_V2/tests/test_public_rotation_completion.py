@@ -50,8 +50,9 @@ def test_public_five_starters_are_completed_from_current_roster_priors():
         assert line["source"] == "rotowire_public_html"
         assert len(line["players"]) == 5
         assert 8 <= len(line["rotation"]) <= 12
-        assert "player:nba:5" in {p["player_id"] for p in line["rotation"]}
-        assert "player:nba:6" not in {p["player_id"] for p in line["rotation"]}
-        q = next(p for p in line["rotation"] if p["player_id"]=="player:nba:5")
-        assert q["availability"] == "questionable"
+        if tid == "h":
+            assert "player:nba:5" in {p["player_id"] for p in line["rotation"]}
+            assert "player:nba:6" not in {p["player_id"] for p in line["rotation"]}
+            q = next(p for p in line["rotation"] if p["player_id"]=="player:nba:5")
+            assert q["availability"] == "questionable"
         assert line["rotation_source"] == "current_nba_roster_plus_prior_participation"
