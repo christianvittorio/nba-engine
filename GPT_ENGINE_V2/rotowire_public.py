@@ -207,20 +207,11 @@ def parse_public_lineups(html, con, retrieved_at):
     normalized = []
     for pair_index in range(0, len(markers)-1, 2):
         first, second = markers[pair_index], markers[pair_index+1]
-        found = _team_codes_from_context(lines, first, codes)
-        if len(found) != 2:
-            continue
-        away_home = frozenset(found)
-        game = schedule.get(away_home)
-        if game is None:
-            continue
-        game_id, game_date, tip_utc, home_id, away_id = game
-        home_code, away_code = id_to_code[home_id], id_to_code[away_id]
-        team_by_code = {}
         marker_stops = (
             (first, second),
             (second, next((m for m in markers[pair_index+2:] if m > second), len(lines))),
         )
+        team_by_code = {}
         from GPT_ENGINE_V2.live_lineups import _map_rotowire_player
         for marker_index, stop in marker_stops:
             starters = _starter_rows(lines, marker_index, stop)
@@ -228,11 +219,12 @@ def parse_public_lineups(html, con, retrieved_at):
                 continue
             marker = lines[marker_index].lower()
             status = "confirmed" if "confirmed" in marker else "expected"
-            # Team-code display order can differ from the lineup-card order.
-            # Match each five-player card to exactly one current NBA roster.
+            # The public page can place the matchup heading outside the card,
+            # so its nearest preceding header may belong to the prior game.
+            # Reconcile the five names against all 30 current rosters instead.
             team_matches = []
             mapping_errors = []
-            for code in found:
+            for code in sorted(codes):
                 tid = code_to_id[code]
                 mapped_players = []
                 try:
@@ -250,9 +242,8 @@ def parse_public_lineups(html, con, retrieved_at):
                 raise ValueError(
                     "RotoWire starting five did not reconcile to exactly one current NBA team: "
                     + ", ".join(p["FirstName"]+" "+p["LastName"] for p in starters)
-                    + f"; candidate_team_codes={found}; matched_teams={[x[0] for x in team_matches]}"
-                    + f"; mapping_errors={mapping_errors}"
-                    + f"; html_context={lines[max(0, marker_index-40):marker_index]}"
+                    + f"; matched_teams={[x[0] for x in team_matches]}"
+                    + f"; mapping_errors={mapping_errors[:8]}"
                 )
             code, mapped_players = team_matches[0]
             team_by_code[code] = {
@@ -263,9 +254,13 @@ def parse_public_lineups(html, con, retrieved_at):
                     "position":p["Position"],"since":retrieved_at.isoformat().replace("+00:00","Z"),
                 } for p,pid in zip(starters,mapped_players)],
             }
-        # The parsed lineup cards must reconcile to both scheduled teams.
-        if set(team_by_code) != {home_code, away_code}:
+        if len(team_by_code) != 2:
             continue
+        game = schedule.get(frozenset(team_by_code))
+        if game is None:
+            continue
+        game_id, game_date, tip_utc, home_id, away_id = game
+        home_code, away_code = id_to_code[home_id], id_to_code[away_id]
         normalized.append({
             "source_game_id": game_id.split(":")[-1],
             "game_date": slate_date,
