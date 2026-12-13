@@ -83,3 +83,16 @@ def test_rookie_name_maps_from_historical_box_score_when_roster_label_is_missing
         con,"bkn","2026-12-13",{"FirstName":"Mikel","LastName":"Brown"}
     )
     assert mapped == "player:nba:1643414"
+
+
+
+def test_matchup_header_maps_franchise_names_when_team_codes_are_not_text_nodes():
+    from GPT_ENGINE_V2.rotowire_public import TEAM_ALIASES, _team_codes_from_context
+
+    lines = [
+        "3:30 PM ET",
+        "Raptors (10-13) Thunder (12-12)",
+        "Expected Lineup",
+    ]
+    codes = set(TEAM_ALIASES.values())
+    assert _team_codes_from_context(lines, 2, codes) == ["TOR", "OKC"]
