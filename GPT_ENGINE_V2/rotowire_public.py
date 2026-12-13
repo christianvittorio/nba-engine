@@ -83,6 +83,34 @@ def _date_from_lines(lines):
     return datetime.strptime(match.group(1), "%B %d, %Y").date().isoformat()
 
 
+def _team_codes_from_context(lines, marker, codes):
+    # RotoWire renders the matchup header as franchise names (e.g. "Raptors
+    # (10-13) Thunder (12-12)"). Prefer that visible text over image/anchor
+    # abbreviations, which may not be present as ordinary HTML text nodes.
+    aliases = sorted(TEAM_ALIASES.items(), key=lambda item: len(item[0]), reverse=True)
+    for line in reversed(lines[max(0, marker-30):marker]):
+        found = []
+        for alias, code in aliases:
+            match = re.search(r"(?<![A-Za-z])" + re.escape(alias) + r"(?![A-Za-z])", line, re.I)
+            if match and code in codes and code not in {x[1] for x in found}:
+                found.append((match.start(), code))
+        if len(found) >= 2:
+            return [code for _, code in sorted(found)[:2]]
+    occurrences = []
+    for line in lines[max(0, marker-80):marker]:
+        occurrences.extend(
+            token for token in re.findall(r"\b[A-Z]{2,4}\b", line.upper())
+            if token in codes
+        )
+    reverse_pair = []
+    for token in reversed(occurrences):
+        if token not in reverse_pair:
+            reverse_pair.append(token)
+        if len(reverse_pair) == 2:
+            break
+    return list(reversed(reverse_pair))
+
+
 def _starter_rows(lines, start, stop):
     rows = []
     i = start + 1
@@ -145,19 +173,7 @@ def parse_public_lineups(html, con, retrieved_at):
     normalized = []
     for pair_index in range(0, len(markers)-1, 2):
         first, second = markers[pair_index], markers[pair_index+1]
-        occurrences = []
-        for line in lines[max(0, first-50):first]:
-            occurrences.extend(
-                token for token in re.findall(r"\b[A-Z]{2,4}\b", line.upper())
-                if token in codes
-            )
-        reverse_pair = []
-        for token in reversed(occurrences):
-            if token not in reverse_pair:
-                reverse_pair.append(token)
-            if len(reverse_pair) == 2:
-                break
-        found = list(reversed(reverse_pair))
+        found = _team_codes_from_context(lines, first, codes)
         if len(found) != 2:
             continue
         away_home = frozenset(found)
