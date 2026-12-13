@@ -369,7 +369,12 @@ def build(args):
         try:
             season=season_from_eastern_date(et)
             hist=add_finished_game_context(load_teams(list(range(max(2020,season-3),season+1))))
-            niche.append(render_daily_niches(hist,et,list(docs.values()),names,missing_prior_finals(con,et)))
+            niche_games=[{
+                "game_id":g["game_id"],"game_date_eastern":g["game_date_eastern"],
+                "tip_utc":g["tip_utc"],"away_team_id":g["away_team_id"],
+                "home_team_id":g["home_team_id"],
+            } for g in games if g["game_date_eastern"]==et]
+            niche.append(render_daily_niches(hist,et,niche_games,names,missing_prior_finals(con,et)))
         except Exception as ex:
             failures.append('Niche '+et+': '+type(ex).__name__)
             niche.append('Niche source error for '+et+'; no streak invented.')
