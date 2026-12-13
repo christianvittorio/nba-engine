@@ -42,7 +42,7 @@ def lineup_evidence(g,doc,now):
         if (fresh and len(ps)==len(ids)==5 and len(rotation)>=8
             and len(rotation_ids)==len(rotation) and None not in ids|rotation_ids
             and ids<=rotation_ids and not rotation_ids&all_ids
-            and line.get("source")=="rotowire_licensed_normalized"
+            and line.get("source") in ("rotowire_licensed_normalized","rotowire_public_html")
             and status in ("SOURCE_EXPECTED","CONFIRMED")
             and not any(known.get(p) in ("out","doubtful") for p in rotation_ids)):
             observed[tid]={"status":status,"source":line["source"],"retrieved_at":line["retrieved_at"],"observed_at":line.get("observed_at"),"rotation_players":len(rotation)}
