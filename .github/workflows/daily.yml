@@ -17,6 +17,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Restore compressed player history database
+        run: |
+          if [ -f nba_engine/artifacts/player_live.sqlite.gz ] && [ ! -f nba_engine/artifacts/player_live.sqlite ]; then
+            gzip -dc nba_engine/artifacts/player_live.sqlite.gz > nba_engine/artifacts/player_live.sqlite
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -41,9 +46,23 @@ jobs:
         run: |
           git config user.name "nba-engine-bot"
           git config user.email "nba-engine-bot@users.noreply.github.com"
+          # Keep the player history database durable without exceeding GitHub's
+          # 100 MB per-file limit. Restore it before the next scheduled run.
+          if [ -f nba_engine/artifacts/player_live.sqlite ]; then
+            gzip -n -9 -c nba_engine/artifacts/player_live.sqlite > nba_engine/artifacts/player_live.sqlite.gz
+            gzip -t nba_engine/artifacts/player_live.sqlite.gz
+            SIZE=$(stat -c%s nba_engine/artifacts/player_live.sqlite.gz)
+            if [ "$SIZE" -ge 95000000 ]; then
+              echo "Compressed player history database is still too large for GitHub: $SIZE bytes"
+              exit 1
+            fi
+            rm nba_engine/artifacts/player_live.sqlite
+            git add -u -- nba_engine/artifacts/player_live.sqlite || true
+            git add -f nba_engine/artifacts/player_live.sqlite.gz
+          fi
           git add -f nba_engine/artifacts/state.json nba_engine/artifacts/live.sqlite nba_engine/artifacts/reports
           [ -d nba_engine/artifacts/gamedata ] && git add -f nba_engine/artifacts/gamedata || true
-          for f in availability.json player_state.json player_applied.json player_id_map.json player_live.sqlite calibration.json p_play_cal.json props_blend.json learned_biases.json lessons_latest.md; do
+          for f in availability.json player_state.json player_applied.json player_id_map.json calibration.json p_play_cal.json props_blend.json learned_biases.json lessons_latest.md; do
             [ -f "nba_engine/artifacts/$f" ] && git add -f "nba_engine/artifacts/$f" || true
           done
           git diff --cached --quiet || git commit -m "daily update $(date -u +%F)"

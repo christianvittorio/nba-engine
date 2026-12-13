@@ -15,7 +15,7 @@ from .contracts import iso, utc
 from .daily_publish import LEDGER, NEW_YORK, read_ledger, _load_saved_details
 from .research import ROOT, REPORTS, LATE_VERSION, run_day
 
-LATE_LEDGER=ROOT/"gpt_engine"/"v2"/"artifacts"/"late_forecast_log.jsonl"
+LATE_LEDGER=ROOT/"gpt_engine"/"v2"/"artifacts"/f"late_forecast_log_{LATE_VERSION}.jsonl"
 VERSION="gpt-v2-late-report-0.1"
 
 
