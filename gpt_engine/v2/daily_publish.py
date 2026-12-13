@@ -36,7 +36,7 @@ from .situational_streaks import (
 )
 
 OUT=ROOT/"gpt_engine"/"v2"/"artifacts"
-LEDGER=OUT/"forecast_log.jsonl"
+LEDGER=OUT/f"forecast_log_{VERSION}.jsonl"
 NEW_YORK=ZoneInfo("America/New_York")
 MODEL_NOTE=("Experimental GPT v2 possession simulator. Win probabilities and "
             "player-stat estimates are NOT yet calibrated against the NBA "
