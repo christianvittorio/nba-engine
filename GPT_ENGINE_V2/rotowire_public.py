@@ -171,6 +171,7 @@ def parse_public_lineups(html, con, retrieved_at):
             # Team-code display order can differ from the lineup-card order.
             # Match each five-player card to exactly one current NBA roster.
             team_matches = []
+            mapping_errors = []
             for code in found:
                 tid = code_to_id[code]
                 mapped_players = []
@@ -180,7 +181,8 @@ def parse_public_lineups(html, con, retrieved_at):
                             con, tid, slate_date,
                             {"FirstName":player["FirstName"],"LastName":player["LastName"]},
                         ))
-                except ValueError:
+                except ValueError as exc:
+                    mapping_errors.append(f"{code}: {exc}")
                     continue
                 if len(mapped_players) == 5 and len(set(mapped_players)) == 5:
                     team_matches.append((code, mapped_players))
@@ -189,6 +191,7 @@ def parse_public_lineups(html, con, retrieved_at):
                     "RotoWire starting five did not reconcile to exactly one current NBA team: "
                     + ", ".join(p["FirstName"]+" "+p["LastName"] for p in starters)
                     + f"; candidate_team_codes={found}; matched_teams={[x[0] for x in team_matches]}"
+                    + f"; mapping_errors={mapping_errors}"
                 )
             code, mapped_players = team_matches[0]
             team_by_code[code] = {
