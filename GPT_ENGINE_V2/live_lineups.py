@@ -355,7 +355,30 @@ def _map_rotowire_player(con, team_id, game_date, player):
             last_parts = last_parts[:-1]
         matches = by_last_initial.get((_name_key(" ".join(last_parts)), _name_key(first)[:1]), [])
     if len(matches) != 1:
-        raise ValueError("RotoWire player name did not map uniquely to current NBA roster: " + str(first) + " " + str(last))
+        roster_rows = con.execute(
+            "SELECT r.player_id,p.canonical_name FROM gpt_v2_lineup_priors r "
+            "LEFT JOIN players p ON p.player_id=r.player_id "
+            "WHERE r.team_id=? AND r.asof_date=("
+            "SELECT max(asof_date) FROM gpt_v2_lineup_priors "
+            "WHERE team_id=? AND asof_date<=?)",
+            (team_id,team_id,game_date),
+        ).fetchall()
+        diagnostic = []
+        for candidate_id, candidate_name in roster_rows:
+            history_name = _historical_player_name(con,candidate_id)
+            combined = " ".join(x for x in (candidate_name,history_name) if x)
+            if (not combined or _name_key(last) in _name_key(combined)
+                    or _name_key(first)[:1] in _name_key(combined)[:1]):
+                diagnostic.append({
+                    "player_id":candidate_id,"canonical_name":candidate_name,
+                    "box_score_name":history_name,
+                })
+        raise ValueError(
+            "RotoWire player name did not map uniquely to current NBA roster: "
+            + str(first) + " " + str(last)
+            + f"; team_id={team_id}; roster_rows={len(roster_rows)}; "
+            + f"candidate_diagnostics={diagnostic[:12]}"
+        )
     return matches[0]
 
 
