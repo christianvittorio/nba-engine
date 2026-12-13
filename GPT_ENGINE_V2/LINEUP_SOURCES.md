@@ -1,38 +1,35 @@
 # RotoWire and lineup handling
 
-The moneyline forecast fails closed unless fresh licensed RotoWire lineups and depth charts are available for both teams.
+## Public RotoWire source — no API key
 
-## Runtime source
+The scheduled Manila workflow scrapes the publicly accessible current-day NBA starting-lineup page:
 
-Add the user's RotoWire API key in GitHub:
+- https://www.rotowire.com/basketball/nba-lineups.php
 
-**Repository → Settings → Secrets and variables → Actions → New repository secret**
+It reads the visible slate date, matchup, expected/confirmed starting-five labels, positions and player names. The page is fetched directly by the GitHub Actions runner using a normal HTTP request; no API credential, account cookie, browser session, or private endpoint is used.
 
-- Name: `ROTOWIRE_API_KEY`
-- Value: the API key from the user's RotoWire API account
+The scraper does not request the subscriber-only tomorrow lineup page or subscriber-only depth-chart team sections. RotoWire states that its expected lineups are estimates and that lineups are only confirmed when an official NBA source provides confirmation. Accordingly, the model labels public-page expected starters as expected, not confirmed.
 
-The workflow calls these authenticated endpoints on each eligible model run:
+RotoWire's public depth-chart page exposes some teams but explicitly reserves most team charts for subscribers. The automation does not attempt to bypass those restrictions.
 
-- `https://api.rotowire.com/Basketball/NBA/Lineups.php?key=...&format=json`
-- `https://api.rotowire.com/Basketball/NBA/DepthChart.php?key=...&format=json`
+## NBA ID and current-roster reconciliation
 
-The lineup endpoint supplies projected/confirmed starters with home/away context. The depth-chart endpoint supplies the current team roster and positional backup order. The API key is passed only at runtime; it is not committed or printed in logs.
+Every scraped starter is mapped by name to a unique NBA player ID on the current NBA team roster snapshot. The current roster snapshot is independently refreshed from the project's NBA data source before the RotoWire scrape. Ambiguous names, wrong-team membership, missing roster data, stale lineups, or an incomplete five-player starting group block the affected team.
 
-RotoWire's API documentation says lineup data is typically updated as lineups are confirmed and recommends polling every five minutes starting two hours before tip. The model workflow fetches the endpoints on its scheduled run cadence. For a game-specific refresh after the first game of the Philippine-date slate has tipped, dispatch **GPT_ENGINE_V2 Manila daily** with `game_id` set to the exact NBA game ID (for example `game:nba:0022601230`). This single-game path still requires all source gates and refuses to run after that game's tip. It runs 10,000 Monte Carlo simulations, uploads an artifact only, and does not overwrite the full-slate library archive.
+## Bench rotation completion
 
-## NBA ID and team reconciliation
+Because the full RotoWire depth chart is not publicly visible for every team, the engine completes each public five-player starting lineup using the independently captured current NBA roster plus prior-date player participation and minutes from the project's historical warehouse.
 
-The NBA daily roster snapshot is refreshed before RotoWire ingestion. Every player from the RotoWire lineup and depth chart must map uniquely to an NBA player ID on that team's current NBA roster. Ambiguous names, unknown IDs, wrong-team assignments, stale roster snapshots, missing teams, or fewer than eight eligible rotation players block the forecast.
-
-The five RotoWire starters are used first. The engine completes the 8–12 player rotation from the current RotoWire depth chart, not from an unrestricted historical-player fallback. OUT and Doubtful players are removed. Questionable and Probable players are retained for conditional play/out scenarios.
-
-Players not listed on the official NBA injury report are labeled `expected_available`, not `confirmed_available`. This is a conditional assumption, not a confirmed active designation, and is called out in forecast quality flags.
-
-The optional normalized JSON input `ROTOWIRE_LINEUPS_JSON` is retained for controlled adapter tests. It does not populate the authenticated depth-chart table and cannot pass the production moneyline gate by itself. The generic `GPT_V2_LICENSED_LINEUPS_JSON` and ProPline inputs likewise do not satisfy the RotoWire gate.
+- Only players on the latest current-team roster snapshot are eligible.
+- Recent prior participation is required before a player enters the simulated rotation.
+- OUT and Doubtful players are removed.
+- Questionable and Probable designations remain conditional and are handled by the injury scenario model.
+- A player absent from the official injury report is marked as an expected rotation assumption, not as medically confirmed active.
+- The engine requires at least eight reconciled rotation players for its player-event simulation. If it cannot establish the minimum, it blocks the affected moneyline forecast.
 
 ## Official injury coverage
 
-The latest official NBA injury PDF is captured from the NBA.com injury-report index. Each listed player must be reconciled to an NBA ID. If the PDF cannot be captured, the report is stale, a listed player cannot be mapped, or either team's injury coverage is missing, the engine blocks the forecast. The delayed NBA stats archive is diagnostic fallback only; it cannot satisfy the production moneyline gate.
+The latest official NBA injury PDF is captured from the NBA.com injury-report index. Each listed player must be reconciled to an NBA ID. If the PDF cannot be captured, is stale, a listed player cannot be mapped, or either team's injury coverage is missing, the engine blocks the forecast. The delayed NBA stats archive is diagnostic fallback only; it cannot satisfy the production moneyline gate.
 
 ## Moneyline outputs
 
@@ -44,6 +41,6 @@ The report compares:
 4. Advanced stack (shadow until prospective validation)
 5. Fresh two-way market no-vig probability
 
-The primary model probability is conditional on the RotoWire starters, current RotoWire depth chart, official injury report and the stated expected-availability assumptions. It is a research estimate, not automatically a betting recommendation.
+The primary model probability is conditional on the public RotoWire expected starting five, current NBA roster, historical participation-based rotation completion, official injury report and stated availability assumptions. It is a research estimate, not automatically a betting recommendation.
 
-If the RotoWire API, current NBA roster membership, complete NBA-ID reconciliation, or fresh official injury coverage for both teams is missing, the report must say **NO BET — DATA INCOMPLETE** and omit the model win probability. No historical roster/start-rate fallback is allowed for moneyline forecasts.
+If the public RotoWire page, current NBA roster membership, complete NBA-ID reconciliation, minimum rotation coverage, or fresh official injury coverage for both teams is missing, the report must say **NO BET — DATA INCOMPLETE** and omit the model win probability. No historical roster/start-rate fallback may be presented as a RotoWire-confirmed lineup.

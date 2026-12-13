@@ -265,6 +265,31 @@ def _lineup_status(value):
     raise ValueError("unrecognized RotoWire lineup status")
 
 
+def _historical_player_name(con, player_id):
+    # Some newly drafted players are present in current-roster membership before
+    # the season roster-name lookup is populated. Player box-score rows retain
+    # the source name in stats_json, so use that as a name-only fallback.
+    if not con.execute(
+        "SELECT 1 FROM sqlite_master WHERE type='table' AND name='player_game_stats'"
+    ).fetchone():
+        return None
+    rows = con.execute(
+        "SELECT stats_json FROM player_game_stats WHERE player_id=? "
+        "ORDER BY season DESC,game_id DESC LIMIT 8",
+        (player_id,),
+    ).fetchall()
+    for (raw,) in rows:
+        try:
+            obj = json.loads(raw)
+        except (TypeError, ValueError):
+            continue
+        for key in ("player", "player_name", "name", "full_name", "canonical_name"):
+            value = obj.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+    return None
+
+
 def _current_roster_name_map(con, team_id, game_date):
     if not con.execute(
         "SELECT 1 FROM sqlite_master WHERE type='table' AND name='gpt_v2_lineup_priors'"
@@ -272,7 +297,7 @@ def _current_roster_name_map(con, team_id, game_date):
         raise ValueError("current NBA roster table missing while mapping RotoWire names")
     rows = con.execute(
         "SELECT p.player_id,p.canonical_name FROM gpt_v2_lineup_priors r "
-        "JOIN players p ON p.player_id=r.player_id "
+        "LEFT JOIN players p ON p.player_id=r.player_id "
         "WHERE r.team_id=? AND r.asof_date=("
         "SELECT max(asof_date) FROM gpt_v2_lineup_priors "
         "WHERE team_id=? AND asof_date<=?)",
@@ -282,6 +307,7 @@ def _current_roster_name_map(con, team_id, game_date):
     by_last_initial = {}
     suffixes = {"jr", "sr", "ii", "iii", "iv"}
     for pid, canonical in rows:
+        canonical = canonical or _historical_player_name(con, pid)
         if not canonical:
             continue
         exact.setdefault(_name_key(canonical), []).append(pid)
@@ -292,8 +318,15 @@ def _current_roster_name_map(con, team_id, game_date):
         last_parts = parts[1:]
         if last_parts and _name_key(last_parts[-1]) in suffixes:
             last_parts = last_parts[:-1]
-        last = _name_key(" ".join(last_parts))
-        by_last_initial.setdefault((last, first), []).append(pid)
+        last_keys = {_name_key(" ".join(last_parts))}
+        # Roster labels can include middle initials (e.g. "Mikel J. Brown")
+        # while RotoWire displays only first and last names. Index both the
+        # complete surname tail and its final token; ambiguity still fails closed.
+        if last_parts:
+            last_keys.add(_name_key(last_parts[-1]))
+        for last_key in last_keys:
+            if last_key:
+                by_last_initial.setdefault((last_key, first), []).append(pid)
     return exact, by_last_initial
 
 
@@ -329,7 +362,30 @@ def _map_rotowire_player(con, team_id, game_date, player):
             last_parts = last_parts[:-1]
         matches = by_last_initial.get((_name_key(" ".join(last_parts)), _name_key(first)[:1]), [])
     if len(matches) != 1:
-        raise ValueError("RotoWire player name did not map uniquely to current NBA roster: " + str(first) + " " + str(last))
+        roster_rows = con.execute(
+            "SELECT r.player_id,p.canonical_name FROM gpt_v2_lineup_priors r "
+            "LEFT JOIN players p ON p.player_id=r.player_id "
+            "WHERE r.team_id=? AND r.asof_date=("
+            "SELECT max(asof_date) FROM gpt_v2_lineup_priors "
+            "WHERE team_id=? AND asof_date<=?)",
+            (team_id,team_id,game_date),
+        ).fetchall()
+        diagnostic = []
+        for candidate_id, candidate_name in roster_rows:
+            history_name = _historical_player_name(con,candidate_id)
+            combined = " ".join(x for x in (candidate_name,history_name) if x)
+            if (not combined or _name_key(last) in _name_key(combined)
+                    or _name_key(first)[:1] in _name_key(combined)[:1]):
+                diagnostic.append({
+                    "player_id":candidate_id,"canonical_name":candidate_name,
+                    "box_score_name":history_name,
+                })
+        raise ValueError(
+            "RotoWire player name did not map uniquely to current NBA roster: "
+            + str(first) + " " + str(last)
+            + f"; team_id={team_id}; roster_rows={len(roster_rows)}; "
+            + f"candidate_diagnostics={diagnostic[:12]}"
+        )
     return matches[0]
 
 
@@ -609,6 +665,14 @@ def main():
                 with urlopen(request, timeout=20) as response:
                     payload = json.load(response)
                 result = import_feed(con, payload, now, "propline")
+            else:
+                # Public RotoWire HTML is the default source. No API credential
+                # or subscriber session is required for today's public lineup page.
+                from GPT_ENGINE_V2.rotowire_public import fetch_public_lineups
+                payload = fetch_public_lineups(con, now)
+                result = import_feed(con, payload, now, "rotowire_public_html")
+                result["source_url"] = payload["source_url"]
+                result["slate_date"] = payload["slate_date"]
     except Exception as error:
         result = {
             "status": "SOURCE_ERROR",

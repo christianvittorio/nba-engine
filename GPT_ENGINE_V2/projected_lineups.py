@@ -36,7 +36,51 @@ def projected(con,g,doc):
     if not con.execute("SELECT 1 FROM sqlite_master WHERE name='gpt_v2_lineup_priors'").fetchone():return result
     known={a["player_id"]:a["normalized_status"] for a in doc.get("availability_reports",[])}
     for tid in (g["home_team_id"],g["away_team_id"]):
-        if tid in result:continue
+        if tid in result:
+            # RotoWire's public page supplies the five expected starters. Its
+            # full depth charts are subscriber-only for most clubs, so complete
+            # the bench from our independently captured current NBA roster and
+            # prior-date participation/minutes. Never use players outside that
+            # current roster snapshot.
+            line=result[tid]
+            rs=con.execute(
+                "SELECT player_id,asof_date,n,start_rate,minutes,retrieved_at "
+                "FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<=? "
+                "ORDER BY asof_date DESC",
+                (tid,g["game_date_eastern"]),
+            ).fetchall()
+            if not rs:continue
+            latest=rs[0][1]
+            if (datetime.fromisoformat(g["game_date_eastern"]).date()
+                    - datetime.fromisoformat(latest).date()).days>3:
+                continue
+            rotation={p["player_id"]:dict(p) for p in line.get("rotation",[])}
+            candidates=[]
+            for pid,stamp,n,rate,minutes,retrieved in rs:
+                if stamp!=latest or pid in rotation or n<3 or minutes is None:
+                    continue
+                status=known.get(pid,"unknown")
+                if status in ("out","doubtful"):
+                    continue
+                if status in (None,"unknown"):
+                    # Current-roster membership plus recent prior participation
+                    # is a conditional rotation assumption, not a medical
+                    # confirmation. Official Q/D/P designations remain intact.
+                    status="expected_available"
+                candidates.append({
+                    "player_id":pid,"role":"rotation","availability":status,
+                    "prior_start_rate":rate,"prior_minutes":minutes,"sample":n,
+                })
+            candidates.sort(key=lambda x:(-float(x["prior_minutes"] or 0),
+                                          -float(x["prior_start_rate"] or 0),
+                                          x["player_id"]))
+            for player in candidates:
+                if len(rotation)>=12:break
+                rotation[player["player_id"]]=player
+            line["rotation"]=list(rotation.values())
+            line["rotation_source"]="current_nba_roster_plus_prior_participation"
+            line["roster_asof"]=latest
+            continue
         rs=con.execute("SELECT player_id,asof_date,n,start_rate,minutes,retrieved_at FROM gpt_v2_lineup_priors WHERE team_id=? AND asof_date<=? ORDER BY asof_date DESC",(tid,g["game_date_eastern"])).fetchall()
         if not rs:continue
         latest=rs[0][1];eligible=[]
