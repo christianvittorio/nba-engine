@@ -37,7 +37,8 @@ def test_parse_public_rotowire_lineups_matches_schedule_and_roster_ids():
             rows.append(f"<div>{pos}</div><div><a>{name}</a></div>")
         return "".join(rows)
 
-    html = """
+    nav = "<nav>" + "".join(f"<li>Menu item {i}</li>" for i in range(60)) + "</nav>"
+    html = nav + """
     <h1>NBA Daily Starting Lineups</h1>
     <p>Starting lineups for December 13, 2026</p>
     <div><span>BOS</span><span>BKN</span><p>Celtics Nets</p></div>
