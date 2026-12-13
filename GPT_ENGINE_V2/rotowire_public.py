@@ -47,10 +47,21 @@ class _VisibleText(HTMLParser):
         if tag in BLOCK_TAGS:
             self.parts.append("\n")
         metadata = dict(attrs)
-        for key in ("alt", "title", "aria-label", "href", "data-team", "data-team-abbr", "data-team-code"):
+        team_terms = [alias.lower() for alias in TEAM_ALIASES]
+        team_codes = set(TEAM_ALIASES.values())
+        for key in ("alt", "title", "aria-label", "data-team", "data-team-abbr", "data-team-code"):
             value = metadata.get(key)
             if value and value.strip():
-                self.parts.append(value.strip() + " ")
+                lowered = value.strip().lower()
+                if value.strip().upper() in team_codes or any(term in lowered for term in team_terms):
+                    self.parts.append(value.strip() + " ")
+        href = metadata.get("href")
+        if href and (
+            re.search(r"/teams?(?:/|\.php)|[?&]team=", href, re.I)
+            or any(re.sub(r"[^a-z0-9]", "", alias.lower()) in
+                   re.sub(r"[^a-z0-9]", "", href.lower()) for alias in TEAM_ALIASES)
+        ):
+            self.parts.append(href.strip() + " ")
 
     def handle_endtag(self, tag):
         if tag in BLOCK_TAGS:
