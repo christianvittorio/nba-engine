@@ -7,8 +7,8 @@ from math import isfinite
 from gpt_engine.v2.contracts import utc
 ROOT=Path(__file__).resolve().parent
 CATEGORIES={"Pregame":"pregame","Player-Props":"player-props","Moneyline":"moneyline","Parlays":"parlays","Niche":"niche","Model-Reviews":"model-review"}
-LAYERS=("team_ensemble_shadow","advanced_stack_shadow","event_rate_shadow","injury_minutes_shadow","player_rotation_shadow","lineup_strength_shadow")
-REQUIRED=("forecast","fresh_moneyline","market_total_spread","prop_quotes","historical_dvp","official_both_teams","projected_both_teams","model_layers","prior_results")
+LAYERS=("team_ensemble_shadow","advanced_stack_shadow")
+REQUIRED=("forecast","moneyline_probability","fresh_moneyline","market_total_spread","prop_quotes","historical_dvp","official_both_teams","projected_both_teams","model_layers","prior_results")
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 def name(cat,day):return ("nba-gpt-v2-" if cat=="Pregame" else "")+day+"-"+CATEGORIES[cat]+".md"
 def market_context(g,quotes,now):
@@ -37,9 +37,16 @@ def lineup_evidence(g,doc,now):
         try:
             fresh=now-timedelta(minutes=90)<=utc(line["retrieved_at"])<=now<utc(g["tip_utc"])
         except (KeyError,ValueError,TypeError):fresh=False
-        if fresh and len(ps)==len(ids)==5 and None not in ids and not ids&all_ids and line.get("source") and status in ("SOURCE_EXPECTED","CONFIRMED","PROJECTED_NOT_CONFIRMED") and not any(known.get(p) in ("out","doubtful") for p in ids):
-            observed[tid]={"status":status,"source":line["source"],"retrieved_at":line["retrieved_at"],"observed_at":line.get("observed_at")}
-            all_ids.update(ids)
+        rotation=line.get("rotation",[])
+        rotation_ids={p.get("player_id") for p in rotation}
+        if (fresh and len(ps)==len(ids)==5 and len(rotation)>=8
+            and len(rotation_ids)==len(rotation) and None not in ids|rotation_ids
+            and ids<=rotation_ids and not rotation_ids&all_ids
+            and line.get("source")=="rotowire_licensed_normalized"
+            and status in ("SOURCE_EXPECTED","CONFIRMED")
+            and not any(known.get(p) in ("out","doubtful") for p in rotation_ids)):
+            observed[tid]={"status":status,"source":line["source"],"retrieved_at":line["retrieved_at"],"observed_at":line.get("observed_at"),"rotation_players":len(rotation)}
+            all_ids.update(rotation_ids)
     return {"both_teams":len(observed)==2,"both_confirmed":len(observed)==2 and all(x["status"]=="CONFIRMED" for x in observed.values()),"teams":observed}
 
 def game_checks(g,doc,rows,coverage,market_count,context,now):
@@ -60,7 +67,16 @@ def game_checks(g,doc,rows,coverage,market_count,context,now):
     historical=coverage.get("historical",{})
     candidate=d.get("team_ensemble_shadow") or {}
     lineup=lineup_evidence(g,d,now)
-    checks={"forecast":bool(forecast),"fresh_moneyline":market_count>0,"market_total_spread":bool(context),"prop_quotes":bool(quoted),"historical_dvp":bool(exact) and len(exact)==len(quoted) and historical.get("target_rank_count",0)>0,"official_both_teams":teams<=observed,"projected_both_teams":lineup["both_teams"],"model_layers":all(layers.values()),"prior_results":candidate.get("missing_due_prior_games")==0 and not any("prior final/boxscore coverage incomplete" in x.get("reasons",[]) for x in rows)}
+    adjusted=r.get("injury_adjusted") or {}
+    adjusted_probability=adjusted.get("home_win_probability")
+    moneyline_probability=(
+        adjusted_probability is not None
+        and isfinite(float(adjusted_probability))
+        and 0.0<=float(adjusted_probability)<=1.0
+        and abs(float(adjusted.get("home_win_probability",0))+float(adjusted.get("away_win_probability",0))-1.0)<1e-6
+        and adjusted.get("scenario_count",0)>0
+    )
+    checks={"forecast":bool(forecast),"moneyline_probability":bool(moneyline_probability),"fresh_moneyline":market_count>0,"market_total_spread":bool(context),"prop_quotes":bool(quoted),"historical_dvp":bool(exact) and len(exact)==len(quoted) and historical.get("target_rank_count",0)>0,"official_both_teams":teams<=observed,"projected_both_teams":lineup["both_teams"],"model_layers":all(layers.values()),"prior_results":candidate.get("missing_due_prior_games")==0 and not any("prior final/boxscore coverage incomplete" in x.get("reasons",[]) for x in rows)}
     return {"checks":checks,"lineups":lineup,"layers":layers,"quoted_rows":len(quoted),"historically_ranked_quoted_rows":len(exact),"screen_rows":len(rows),"official_teams":len(teams&observed),"note":"Observed coverage, not proof of every sportsbook offering or future accuracy."}
 def inspect(project,day,expected=None):
     month=day[:7];base=project/"Manifests"/month
