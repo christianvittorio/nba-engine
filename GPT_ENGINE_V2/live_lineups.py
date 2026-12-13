@@ -609,6 +609,14 @@ def main():
                 with urlopen(request, timeout=20) as response:
                     payload = json.load(response)
                 result = import_feed(con, payload, now, "propline")
+            else:
+                # Public RotoWire HTML is the default source. No API credential
+                # or subscriber session is required for today's public lineup page.
+                from GPT_ENGINE_V2.rotowire_public import fetch_public_lineups
+                payload = fetch_public_lineups(con, now)
+                result = import_feed(con, payload, now, "rotowire_public_html")
+                result["source_url"] = payload["source_url"]
+                result["slate_date"] = payload["slate_date"]
     except Exception as error:
         result = {
             "status": "SOURCE_ERROR",
