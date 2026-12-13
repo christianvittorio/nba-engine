@@ -11,6 +11,16 @@ import re
 from urllib.request import Request, urlopen
 
 LINEUPS_URL = "https://www.rotowire.com/basketball/nba-lineups.php"
+TEAM_NBA_IDS = {
+    "ATL":"1610612737","BOS":"1610612738","BKN":"1610612751","CHA":"1610612766",
+    "CHI":"1610612741","CLE":"1610612739","DAL":"1610612742","DEN":"1610612743",
+    "DET":"1610612765","GSW":"1610612744","HOU":"1610612745","IND":"1610612754",
+    "LAC":"1610612746","LAL":"1610612747","MEM":"1610612763","MIA":"1610612748",
+    "MIL":"1610612749","MIN":"1610612750","NOP":"1610612740","NYK":"1610612752",
+    "OKC":"1610612760","ORL":"1610612753","PHI":"1610612755","PHX":"1610612756",
+    "POR":"1610612757","SAC":"1610612758","SAS":"1610612759","TOR":"1610612761",
+    "UTA":"1610612762","WAS":"1610612764",
+}
 TEAM_ALIASES = {
     "76ers":"PHI", "Philadelphia 76ers":"PHI", "Bucks":"MIL", "Milwaukee Bucks":"MIL",
     "Bulls":"CHI", "Chicago Bulls":"CHI", "Cavaliers":"CLE", "Cleveland Cavaliers":"CLE",
@@ -172,22 +182,15 @@ def parse_public_lineups(html, con, retrieved_at):
     lines = visible_lines(html)
     slate_date = _date_from_lines(lines)
     team_rows = con.execute("SELECT team_id,current_name FROM teams").fetchall()
-    code_to_id = {}
-    alias_to_code = {
-        re.sub(r"[^a-z0-9]", "", alias.lower()): code
-        for alias, code in TEAM_ALIASES.items()
+    known_team_ids = {str(team_id) for team_id, _ in team_rows}
+    # NBA franchise IDs are stable and are the identifiers used by this
+    # warehouse. Resolve every public page abbreviation against those IDs,
+    # not the teams.current_name display labels.
+    code_to_id = {
+        code: "team:nba:" + nba_id
+        for code, nba_id in TEAM_NBA_IDS.items()
+        if "team:nba:" + nba_id in known_team_ids
     }
-    legacy_codes = {"GS":"GSW","NO":"NOP","NY":"NYK","SA":"SAS","UTAH":"UTA",
-                    "WSH":"WAS","PHO":"PHX","BRK":"BKN"}
-    known_codes = set(TEAM_ALIASES.values())
-    for team_id, raw in team_rows:
-        raw_text = str(raw).strip()
-        code = alias_to_code.get(re.sub(r"[^a-z0-9]", "", raw_text.lower()))
-        if code is None:
-            upper = raw_text.upper()
-            code = legacy_codes.get(upper, upper)
-        if code in known_codes:
-            code_to_id[code] = team_id
     id_to_code = {v:k for k,v in code_to_id.items()}
     codes = set(code_to_id)
     markers = [i for i, line in enumerate(lines)
