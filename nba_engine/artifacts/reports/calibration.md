@@ -1,6 +1,6 @@
 # Calibration report
 
-Generated 2026-12-14T00:36:24Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
+Generated 2026-12-14T04:49:25Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
 
 ## 1. Team layer on past games
 
@@ -108,23 +108,23 @@ Variants on the same live games (each only for games that had that variant store
 
 Per-player means are unbiased (bias is a few hundredths of a unit). Coverage of the discrete stats (steals, blocks, turnovers, threes) reads high because counts take whole values and a range edge on a whole number counts as inside; points, minutes and points+rebounds+assists are the informative rows, and they sit at or slightly above nominal. In the last fifth of the season points were under-projected by about 0.25 per player (+3%), a drift worth watching.
 
-### Live 2026-27 (218 games, 5219 player rows)
+### Live 2026-27 (219 games, 5243 player rows)
 
 | stat | n | mean_forecast | mean_actual | bias | mae | cov50 | cov80 | cov90 |
 |---|---|---|---|---|---|---|---|---|
-| min | 5219 | 18.51 | 19.38 | +0.861 | 6.59 | 57.7% | 85.6% | 94.5% |
-| pts | 5219 | 9.16 | 9.08 | -0.078 | 4.77 | 63.0% | 88.0% | 95.4% |
-| reb | 5219 | 3.39 | 3.50 | +0.110 | 1.95 | 68.3% | 89.7% | 96.0% |
-| ast | 5219 | 2.12 | 2.14 | +0.017 | 1.34 | 74.4% | 91.8% | 96.7% |
-| stl | 5219 | 0.64 | 0.64 | -0.001 | 0.64 | 85.1% | 94.2% | 96.9% |
-| blk | 5219 | 0.38 | 0.39 | +0.011 | 0.45 | 86.3% | 95.0% | 97.4% |
-| tov | 5219 | 1.10 | 1.11 | +0.014 | 0.86 | 79.8% | 93.8% | 97.5% |
-| tpm | 5219 | 1.07 | 1.08 | +0.018 | 0.88 | 80.1% | 93.4% | 96.7% |
-| fgm | 5219 | 3.30 | 3.26 | -0.044 | 1.79 | 69.4% | 90.8% | 96.4% |
-| fga | 5219 | 7.05 | 7.07 | +0.020 | 3.07 | 66.1% | 89.8% | 96.4% |
-| ftm | 5219 | 1.49 | 1.49 | -0.008 | 1.26 | 77.0% | 91.7% | 95.8% |
-| fta | 5219 | 1.91 | 1.90 | -0.014 | 1.54 | 72.9% | 91.0% | 95.6% |
-| pra | 5219 | 14.67 | 14.72 | +0.049 | 6.61 | 60.3% | 86.1% | 95.1% |
+| min | 5243 | 18.51 | 19.38 | +0.864 | 6.58 | 57.8% | 85.7% | 94.5% |
+| pts | 5243 | 9.16 | 9.08 | -0.076 | 4.77 | 63.0% | 88.0% | 95.4% |
+| reb | 5243 | 3.39 | 3.50 | +0.111 | 1.95 | 68.3% | 89.7% | 96.0% |
+| ast | 5243 | 2.12 | 2.14 | +0.017 | 1.34 | 74.4% | 91.8% | 96.7% |
+| stl | 5243 | 0.64 | 0.64 | -0.001 | 0.64 | 85.1% | 94.2% | 96.9% |
+| blk | 5243 | 0.38 | 0.39 | +0.013 | 0.46 | 86.2% | 94.9% | 97.3% |
+| tov | 5243 | 1.10 | 1.11 | +0.015 | 0.86 | 79.8% | 93.8% | 97.5% |
+| tpm | 5243 | 1.06 | 1.08 | +0.018 | 0.88 | 80.2% | 93.4% | 96.7% |
+| fgm | 5243 | 3.30 | 3.26 | -0.044 | 1.79 | 69.4% | 90.8% | 96.4% |
+| fga | 5243 | 7.05 | 7.07 | +0.020 | 3.06 | 66.1% | 89.8% | 96.5% |
+| ftm | 5243 | 1.49 | 1.49 | -0.006 | 1.26 | 77.0% | 91.7% | 95.8% |
+| fta | 5243 | 1.91 | 1.90 | -0.012 | 1.55 | 72.8% | 91.0% | 95.6% |
+| pra | 5243 | 14.67 | 14.72 | +0.052 | 6.61 | 60.3% | 86.1% | 95.1% |
 
 ## 5. What this does not cover
 

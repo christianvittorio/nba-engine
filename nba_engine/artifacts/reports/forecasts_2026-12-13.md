@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-13
-Data refresh: last successful run 2026-12-14T00:36:12Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-14T04:49:15Z UTC. Model nbaengine-0.1.0.
 
 - NOP at SAC (game 401910103): P(home) sim 0.432 / Elo 0.513; mean score 112.5-115.2 (total 227.7); margin 50% [-13.1, 7.1], 80% [-22.2, 16.2]; total 80% [203.7, 252.4]; P(OT) 0.051; projected final NOP 115 - SAC 112 (the average outcome, not a single exact score).
   - betting line: SAC margin -5.5, total 230.5; our simulator -2.8 (differs by +2.7); line-centred P(home) 0.368.
