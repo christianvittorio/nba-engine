@@ -5,7 +5,7 @@ Source: completed games in the shared SQLite archives; upcoming schedule from ES
 Each new forecast is saved only before its game starts and is never replaced.
 No player predictions or betting edges are claimed by this first release.
 
-Found 6 scheduled games; skipped 0 already tipped-off games; GPT pregame forecasts for this date: 6.
+Found 0 scheduled games; skipped 0 already tipped-off games; GPT pregame forecasts for this date: 6.
 
 | Game | GPT predicted score | GPT win probability | GPT total | Claude predicted score | Claude win probability |
 |---|---:|---:|---:|---:|---:|
@@ -14,16 +14,16 @@ Found 6 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 | DET @ IND | 114-109 | 31.2% home | 223.3 | — | — home |
 | HOU @ CHI | 118-111 | 26.9% home | 228.6 | — | — home |
 | LAC @ SAS | 107-118 | 83.1% home | 224.9 | — | — home |
-| NOP @ SAC | 114-113 | 47.3% home | 227.3 | — | — home |
+| NOP @ SAC | 114-113 | 47.3% home | 227.3 | 115-112 | 43.2% home |
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 119
-- Win Brier score: 0.2502
-- Win log-loss: 0.6969
-- Winner accuracy: 58.8%
-- Margin MAE: 10.78 points
-- Total MAE: 15.04 points
+- Graded games: 128
+- Win Brier score: 0.2488
+- Win log-loss: 0.6935
+- Winner accuracy: 59.4%
+- Margin MAE: 10.86 points
+- Total MAE: 15.53 points
 
 ## Fair head-to-head on matched completed games
 
