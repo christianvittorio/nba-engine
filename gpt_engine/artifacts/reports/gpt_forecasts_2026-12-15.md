@@ -9,27 +9,27 @@ Found 2 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 
 | Game | GPT predicted score | GPT win probability | GPT total | Claude predicted score | Claude win probability |
 |---|---:|---:|---:|---:|---:|
-| SAS @ CLE | 116-110 | 29.1% home | 226.8 | — | — home |
-| DEN @ POR | 113-114 | 55.8% home | 227.3 | — | — home |
+| SAS @ CLE | 116-110 | 29.1% home | 226.8 | 116-111 | 37.6% home |
+| DEN @ POR | 113-114 | 55.8% home | 227.3 | 113-113 | 50.0% home |
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 128
-- Win Brier score: 0.2488
-- Win log-loss: 0.6935
-- Winner accuracy: 59.4%
-- Margin MAE: 10.86 points
-- Total MAE: 15.53 points
+- Graded games: 145
+- Win Brier score: 0.2466
+- Win log-loss: 0.6888
+- Winner accuracy: 60.0%
+- Margin MAE: 10.81 points
+- Total MAE: 14.89 points
 
 ## Fair head-to-head on matched completed games
 
-Matched games (both forecasts pre-tip): 89
+Matched games (both forecasts pre-tip): 90
 
 | Metric | GPT challenger | Claude existing |
 |---|---:|---:|
-| Win log-loss (lower better) | 0.6718 | 0.6865 |
-| Winner accuracy | 59.6% | 58.4% |
-| Margin MAE (lower better) | 10.10 | 10.27 |
-| Total MAE (lower better) | 15.91 | 15.37 |
+| Win log-loss (lower better) | 0.6715 | 0.6851 |
+| Winner accuracy | 60.0% | 58.9% |
+| Margin MAE (lower better) | 10.11 | 10.26 |
+| Total MAE (lower better) | 15.79 | 15.25 |
 
 For a fair head-to-head, compare the same completed games, forecast lead times, and consistent pregame injury/lineup information. This report is informational, not a betting recommendation.
