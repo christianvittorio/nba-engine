@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-16
-Data refresh: last successful run 2026-12-16T06:54:34Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-16T19:19:55Z UTC. Model nbaengine-0.1.0.
 
 - WAS at BOS (game 401910117): P(home) sim 0.874 / Elo 0.922; mean score 115.1-99.3 (total 214.5); margin 50% [5.9, 26.1], 80% [-3.2, 35.2]; total 80% [190.7, 238.4]; P(OT) 0.030; projected final BOS 115 - WAS 99 (the average outcome, not a single exact score).
   - betting line: BOS margin +11.5, total 218.5; our simulator +15.8 (differs by +4.3); line-centred P(home) 0.817.
@@ -67,6 +67,6 @@ Data refresh: last successful run 2026-12-16T06:54:34Z UTC. Model nbaengine-0.1.
   - with rest and injuries: P(home) sim 0.578, margin shift +0.0 pts; second night of a back-to-back: neither team.
   - with back-to-back, form and injuries: P(home) sim 0.578, margin shift +0.0 pts; coming off a 10+ point win: neither team.
 
-monitor: last 200 completed forecasted games - log loss blend_v2=0.6645, elo=0.6355, elo_all=0.6405, elo_full=0.6489, elo_inj=0.6431, elo_rest=0.6427, elo_sit=0.6415, elo_v2=0.6659, final_v2=0.6719, home_const=0.6976, sim_mc=0.6310, sim_mc_all=0.6306, sim_mc_av=0.6340, sim_mc_avsit=0.6353, sim_mc_full=0.6351, sim_mc_inj=0.6319, sim_mc_mkt=0.6140, sim_mc_raw=0.6299, sim_mc_rest=0.6326, sim_mc_sit=0.6319
+monitor: last 200 completed forecasted games - log loss blend_v2=0.6676, elo=0.6385, elo_all=0.6414, elo_full=0.6508, elo_inj=0.6450, elo_rest=0.6459, elo_sit=0.6436, elo_v2=0.6697, final_v2=0.6720, home_const=0.6986, sim_mc=0.6320, sim_mc_all=0.6304, sim_mc_av=0.6344, sim_mc_avsit=0.6350, sim_mc_full=0.6357, sim_mc_inj=0.6324, sim_mc_mkt=0.6156, sim_mc_raw=0.6308, sim_mc_rest=0.6337, sim_mc_sit=0.6325
 
 Known gaps: injuries come only from ESPN's unofficial list; no confirmed lineups, no travel distance; rest/injury-adjusted lines are separate and experimental (rest effect fitted on 2023-2026 projections, see artifacts/rest_fit.json).
