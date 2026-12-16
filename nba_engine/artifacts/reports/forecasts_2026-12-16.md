@@ -1,0 +1,72 @@
+# NBA forecasts for 2026-12-16
+Data refresh: last successful run 2026-12-16T06:54:34Z UTC. Model nbaengine-0.1.0.
+
+- WAS at BOS (game 401910117): P(home) sim 0.874 / Elo 0.922; mean score 115.1-99.3 (total 214.5); margin 50% [5.9, 26.1], 80% [-3.2, 35.2]; total 80% [190.7, 238.4]; P(OT) 0.030; projected final BOS 115 - WAS 99 (the average outcome, not a single exact score).
+  - betting line: BOS margin +11.5, total 218.5; our simulator +15.8 (differs by +4.3); line-centred P(home) 0.817.
+  - injury-adjusted: P(home) sim 0.874, margin shift -0.0 pts; rotation players listed out: none.
+  - with rest and injuries: P(home) sim 0.874, margin shift +0.0 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.899, margin shift +1.7 pts; coming off a 10+ point win: home.
+- LAC at CHA (game 401910118): P(home) sim 0.545 / Elo 0.669; mean score 106.4-104.7 (total 211.1); margin 50% [-8.1, 12.1], 80% [-17.2, 21.2]; total 80% [187.7, 235.4]; P(OT) 0.047; projected final CHA 106 - LAC 105 (the average outcome, not a single exact score).
+  - betting line: CHA margin +3.5, total 213.5; our simulator +1.8 (differs by -1.7); line-centred P(home) 0.578.
+  - injury-adjusted: P(home) sim 0.545, margin shift +0.0 pts; rotation players listed out: Yanic Konan Niederhauser (away).
+  - with rest and injuries: P(home) sim 0.545, margin shift +0.0 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.581, margin shift +1.7 pts; coming off a 10+ point win: home.
+- PHX at DET (game 401910119): P(home) sim 0.693 / Elo 0.772; mean score 110.8-103.6 (total 214.4); margin 50% [-2.0, 17.1], 80% [-11.0, 26.2]; total 80% [190.7, 238.4]; P(OT) 0.046; projected final DET 111 - PHX 104 (the average outcome, not a single exact score).
+  - betting line: DET margin +4.5, total 216.5; our simulator +7.2 (differs by +2.7); line-centred P(home) 0.644.
+  - injury-adjusted: P(home) sim 0.679, margin shift -0.6 pts; rotation players listed out: Javonte Green (home), Paul Reed (home), Collin Gillespie (away), Luke Kennard (away), Koa Peat (away).
+  - with rest and injuries: P(home) sim 0.679, margin shift -0.6 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.648, margin shift -2.3 pts; coming off a 10+ point win: away.
+- GSW at IND (game 401910120): P(home) sim 0.508 / Elo 0.545; mean score 113.0-112.7 (total 225.7); margin 50% [-10.3, 11.1], 80% [-19.3, 20.2]; total 80% [201.6, 250.4]; P(OT) 0.051; projected final IND 113 - GSW 113 (the average outcome, not a single exact score).
+  - betting line: IND margin +1.5, total 232.5; our simulator +0.3 (differs by -1.2); line-centred P(home) 0.534.
+  - injury-adjusted: P(home) sim 0.508, margin shift -0.6 pts; rotation players listed out: Quenton Jackson (home).
+  - with rest and injuries: P(home) sim 0.508, margin shift -0.6 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.534, margin shift +1.0 pts; coming off a 10+ point win: home.
+- CLE at ORL (game 401910121): P(home) sim 0.592 / Elo 0.737; mean score 113.1-109.7 (total 222.8); margin 50% [-7.3, 13.0], 80% [-16.3, 22.0]; total 80% [198.7, 247.4]; P(OT) 0.046; projected final ORL 113 - CLE 110 (the average outcome, not a single exact score).
+  - betting line: ORL margin +3.5, total 217.5; our simulator +3.5 (differs by -0.0); line-centred P(home) 0.593.
+  - injury-adjusted: P(home) sim 0.540, margin shift -2.4 pts; rotation players listed out: Franz Wagner (home).
+  - with rest and injuries: P(home) sim 0.601, margin shift +0.4 pts; second night of a back-to-back: away.
+  - with back-to-back, form and injuries: P(home) sim 0.649, margin shift +2.1 pts; coming off a 10+ point win: home.
+- DAL at BKN (game 401910122): P(home) sim 0.400 / Elo 0.465; mean score 108.1-112.2 (total 220.2); margin 50% [-14.1, 6.1], 80% [-23.2, 15.2]; total 80% [195.6, 245.4]; P(OT) 0.051; projected final DAL 112 - BKN 108 (the average outcome, not a single exact score).
+  - betting line: BKN margin -3.5, total 225.5; our simulator -4.1 (differs by -0.6); line-centred P(home) 0.402.
+  - injury-adjusted: P(home) sim 0.400, margin shift -0.0 pts; rotation players listed out: none.
+  - with rest and injuries: P(home) sim 0.400, margin shift +0.0 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.350, margin shift -1.7 pts; coming off a 10+ point win: away.
+- SAS at TOR (game 401910123): P(home) sim 0.387 / Elo 0.316; mean score 107.3-111.8 (total 219.1); margin 50% [-14.0, 5.1], 80% [-23.0, 14.2]; total 80% [195.7, 242.3]; P(OT) 0.045; projected final SAS 112 - TOR 107 (the average outcome, not a single exact score).
+  - betting line: TOR margin -1.5, total 218.5; our simulator -4.5 (differs by -3.0); line-centred P(home) 0.440.
+  - injury-adjusted: P(home) sim 0.440, margin shift +2.8 pts; rotation players listed out: Trayce Jackson-Davis (home), De'Aaron Fox (away), Dylan Harper (away), Keldon Johnson (away), Luke Kornet (away).
+  - with rest and injuries: P(home) sim 0.524, margin shift +5.5 pts; second night of a back-to-back: away.
+  - with back-to-back, form and injuries: P(home) sim 0.524, margin shift +5.6 pts; coming off a 10+ point win: neither team.
+- UTA at CHI (game 401910124): P(home) sim 0.575 / Elo 0.669; mean score 118.9-115.6 (total 234.5); margin 50% [-7.1, 13.1], 80% [-16.2, 23.3]; total 80% [209.6, 259.4]; P(OT) 0.052; projected final CHI 119 - UTA 116 (the average outcome, not a single exact score).
+  - betting line: CHI margin +2.5, total 235.5; our simulator +3.3 (differs by +0.8); line-centred P(home) 0.575.
+  - injury-adjusted: P(home) sim 0.580, margin shift +0.3 pts; rotation players listed out: Leonard Miller (home), Josh Green (away), Darryn Peterson (away).
+  - with rest and injuries: P(home) sim 0.580, margin shift +0.3 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.580, margin shift +0.3 pts; coming off a 10+ point win: neither team.
+- MIA at MEM (game 401910125): P(home) sim 0.505 / Elo 0.557; mean score 116.3-116.0 (total 232.3); margin 50% [-9.1, 10.0], 80% [-19.3, 19.0]; total 80% [207.6, 257.4]; P(OT) 0.046; projected final MEM 116 - MIA 116 (the average outcome, not a single exact score).
+  - betting line: MEM margin -1.5, total 229.5; our simulator +0.3 (differs by +1.8); line-centred P(home) 0.479.
+  - injury-adjusted: P(home) sim 0.473, margin shift -1.9 pts; rotation players listed out: Ty Jerome (home).
+  - with rest and injuries: P(home) sim 0.473, margin shift -1.9 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.473, margin shift -1.9 pts; coming off a 10+ point win: neither team.
+- NYK at NOP (game 401910126): P(home) sim 0.357 / Elo 0.340; mean score 107.0-112.6 (total 219.6); margin 50% [-15.0, 4.1], 80% [-24.0, 13.2]; total 80% [195.7, 243.4]; P(OT) 0.043; projected final NYK 113 - NOP 107 (the average outcome, not a single exact score).
+  - betting line: NOP margin -6.5, total 224.5; our simulator -5.6 (differs by +0.9); line-centred P(home) 0.330.
+  - injury-adjusted: P(home) sim 0.353, margin shift -0.1 pts; rotation players listed out: Bennedict Mathurin (home), Karlo Matkovic (home), Jordan Clarkson (away), Mohamed Diawara (away), Miles McBride (away).
+  - with rest and injuries: P(home) sim 0.353, margin shift -0.1 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.353, margin shift -0.1 pts; coming off a 10+ point win: neither team.
+- SAC at OKC (game 401910127): P(home) sim 0.883 / Elo 0.891; mean score 119.0-103.0 (total 222.0); margin 50% [5.9, 26.1], 80% [-3.2, 35.2]; total 80% [197.6, 246.4]; P(OT) 0.030; projected final OKC 119 - SAC 103 (the average outcome, not a single exact score).
+  - betting line: OKC margin +14.5, total 227.5; our simulator +16.0 (differs by +1.5); line-centred P(home) 0.859.
+  - injury-adjusted: P(home) sim 0.883, margin shift -0.0 pts; rotation players listed out: none.
+  - with rest and injuries: P(home) sim 0.883, margin shift +0.0 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.883, margin shift +0.0 pts; coming off a 10+ point win: neither team.
+- MIL at HOU (game 401910128): P(home) sim 0.857 / Elo 0.902; mean score 118.6-104.0 (total 222.5); margin 50% [4.9, 24.0], 80% [-4.2, 33.0]; total 80% [198.7, 247.4]; P(OT) 0.036; projected final HOU 119 - MIL 104 (the average outcome, not a single exact score).
+  - betting line: HOU margin +14.5, total 228.5; our simulator +14.6 (differs by +0.1); line-centred P(home) 0.856.
+  - injury-adjusted: P(home) sim 0.881, margin shift +1.4 pts; rotation players listed out: Jaime Jaquez Jr. (away), Myles Turner (away).
+  - with rest and injuries: P(home) sim 0.881, margin shift +1.4 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.881, margin shift +1.4 pts; coming off a 10+ point win: neither team.
+- LAL at MIN (game 401910129): P(home) sim 0.578 / Elo 0.628; mean score 113.2-109.9 (total 223.1); margin 50% [-7.3, 13.0], 80% [-15.2, 22.0]; total 80% [199.7, 247.4]; P(OT) 0.042; projected final MIN 113 - LAL 110 (the average outcome, not a single exact score).
+  - betting line: MIN margin +2.5, total 225.5; our simulator +3.2 (differs by +0.7); line-centred P(home) 0.578.
+  - injury-adjusted: P(home) sim 0.578, margin shift -0.0 pts; rotation players listed out: none.
+  - with rest and injuries: P(home) sim 0.578, margin shift +0.0 pts; second night of a back-to-back: neither team.
+  - with back-to-back, form and injuries: P(home) sim 0.578, margin shift +0.0 pts; coming off a 10+ point win: neither team.
+
+monitor: last 200 completed forecasted games - log loss blend_v2=0.6645, elo=0.6355, elo_all=0.6405, elo_full=0.6489, elo_inj=0.6431, elo_rest=0.6427, elo_sit=0.6415, elo_v2=0.6659, final_v2=0.6719, home_const=0.6976, sim_mc=0.6310, sim_mc_all=0.6306, sim_mc_av=0.6340, sim_mc_avsit=0.6353, sim_mc_full=0.6351, sim_mc_inj=0.6319, sim_mc_mkt=0.6140, sim_mc_raw=0.6299, sim_mc_rest=0.6326, sim_mc_sit=0.6319
+
+Known gaps: injuries come only from ESPN's unofficial list; no confirmed lineups, no travel distance; rest/injury-adjusted lines are separate and experimental (rest effect fitted on 2023-2026 projections, see artifacts/rest_fit.json).

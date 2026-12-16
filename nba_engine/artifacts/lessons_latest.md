@@ -1,9 +1,9 @@
-- **Us versus the book (all 253 games with a line):** margin miss 11.0 vs 10.6; total miss 15.3 vs 14.4. The book is closer on totals, so our totals should be pulled toward the line. The book is closer on margins.
-- **Live scoreboard (log-loss, lower is better, 156 finished games with every version):** blend_v2 0.663, elo_v2 0.663, sim_mc 0.665, final_v2 0.670, sim_mc_all 0.671. Small sample, so treat gaps under about 0.03 as noise.
-- **Margin bias:** +0.1 ± 0.9 over 255 games, so there is no bias to correct.
-- **Total bias:** +2.1 ± 1.2 over 255 games, so there is no bias to correct.
+- **Us versus the book (all 254 games with a line):** margin miss 11.0 vs 10.6; total miss 15.2 vs 14.3. The book is closer on totals, so our totals should be pulled toward the line. The book is closer on margins.
+- **Live scoreboard (log-loss, lower is better, 157 finished games with every version):** blend_v2 0.661, elo_v2 0.661, sim_mc 0.664, final_v2 0.669, sim_mc_all 0.670. Small sample, so treat gaps under about 0.03 as noise.
+- **Margin bias:** +0.1 ± 0.9 over 256 games, so there is no bias to correct.
+- **Total bias:** +2.0 ± 1.2 over 256 games, so there is no bias to correct.
 - **How much of today was luck:** 0% of today's games missed by 15+ points (season 29%); pure noise at our error size predicts about 29%. Today was no worse than normal variance.
-- **Teams that surprised us:** SAC fell short of our projection by 9; NOP beat our projection by 9. Elo and the team profiles absorb these results automatically tomorrow; a single result moves a rating only a few points.
+- **Teams that surprised us:** CLE beat our projection by 1; SAS fell short of our projection by 1. Elo and the team profiles absorb these results automatically tomorrow; a single result moves a rating only a few points.
 
 **What changes next:**
 
