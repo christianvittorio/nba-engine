@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-16
-Data refresh: last successful run 2026-12-16T19:19:55Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-16T22:01:58Z UTC. Model nbaengine-0.1.0.
 
 - WAS at BOS (game 401910117): P(home) sim 0.874 / Elo 0.922; mean score 115.1-99.3 (total 214.5); margin 50% [5.9, 26.1], 80% [-3.2, 35.2]; total 80% [190.7, 238.4]; P(OT) 0.030; projected final BOS 115 - WAS 99 (the average outcome, not a single exact score).
   - betting line: BOS margin +11.5, total 218.5; our simulator +15.8 (differs by +4.3); line-centred P(home) 0.817.
