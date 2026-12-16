@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-15
-Data refresh: last successful run 2026-12-15T11:09:42Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-16T04:10:17Z UTC. Model nbaengine-0.1.0.
 
 - SAS at CLE (game 401910115): P(home) sim 0.376 / Elo 0.287; mean score 110.6-115.5 (total 226.1); margin 50% [-15.1, 5.1], 80% [-24.2, 14.2]; total 80% [201.6, 251.4]; P(OT) 0.044; projected final SAS 116 - CLE 111 (the average outcome, not a single exact score).
   - betting line: CLE margin -4.5, total 225.5; our simulator -4.9 (differs by -0.4); line-centred P(home) 0.381.
