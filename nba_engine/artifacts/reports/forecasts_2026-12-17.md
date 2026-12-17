@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-17
-Data refresh: last successful run 2026-12-17T15:40:08Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-17T18:49:55Z UTC. Model nbaengine-0.1.0.
 
 - POR at IND (game 401910130): P(home) sim 0.503 / Elo 0.525; mean score 112.7-112.7 (total 225.4); margin 50% [-10.3, 10.0], 80% [-19.3, 19.0]; total 80% [201.7, 250.4]; P(OT) 0.049; projected final IND 113 - POR 113 (the average outcome, not a single exact score).
   - betting line: IND margin -2.5, total 227.5; our simulator +0.1 (differs by +2.6); line-centred P(home) 0.450.
