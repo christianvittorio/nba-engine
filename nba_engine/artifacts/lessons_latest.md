@@ -1,9 +1,9 @@
-- **Us versus the book (all 255 games with a line):** margin miss 11.0 vs 10.6; total miss 15.2 vs 14.3. The book is closer on totals, so our totals should be pulled toward the line. The book is closer on margins.
-- **Live scoreboard (log-loss, lower is better, 158 finished games with every version):** blend_v2 0.661, elo_v2 0.662, sim_mc 0.664, final_v2 0.668, sim_mc_all 0.669. Small sample, so treat gaps under about 0.03 as noise.
-- **Margin bias:** +0.1 ± 0.9 over 257 games, so there is no bias to correct.
-- **Total bias:** +2.0 ± 1.2 over 257 games, so there is no bias to correct.
-- **How much of today was luck:** 0% of today's games missed by 15+ points (season 28%); pure noise at our error size predicts about 29%. Today was no worse than normal variance.
-- **Teams that surprised us:** POR fell short of our projection by 9; DEN beat our projection by 9; CLE beat our projection by 1. Elo and the team profiles absorb these results automatically tomorrow; a single result moves a rating only a few points.
+- **Us versus the book (all 268 games with a line):** margin miss 11.1 vs 10.6; total miss 15.1 vs 14.2. The book is closer on totals, so our totals should be pulled toward the line. The book is closer on margins.
+- **Live scoreboard (log-loss, lower is better, 171 finished games with every version):** blend_v2 0.653, elo_v2 0.654, sim_mc 0.657, final_v2 0.660, sim_mc_all 0.661. Small sample, so treat gaps under about 0.03 as noise.
+- **Margin bias:** +0.1 ± 0.9 over 270 games, so there is no bias to correct.
+- **Total bias:** +1.7 ± 1.2 over 270 games, so there is no bias to correct.
+- **How much of today was luck:** 38% of today's games missed by 15+ points (season 29%); pure noise at our error size predicts about 29%. Today was no worse than normal variance.
+- **Teams that surprised us:** CHI beat our projection by 32; UTA fell short of our projection by 32; IND beat our projection by 23. Elo and the team profiles absorb these results automatically tomorrow; a single result moves a rating only a few points.
 
 **What changes next:**
 
