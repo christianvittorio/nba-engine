@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-18
-Data refresh: last successful run 2026-12-18T15:38:38Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-18T18:38:08Z UTC. Model nbaengine-0.1.0.
 
 - OKC at CHA (game 401910133): P(home) sim 0.428 / Elo 0.456; mean score 105.0-107.9 (total 212.9); margin 50% [-13.1, 7.1], 80% [-22.2, 16.2]; total 80% [188.7, 237.4]; P(OT) 0.048; projected final OKC 108 - CHA 105 (the average outcome, not a single exact score).
   - betting line: CHA margin -4.5, total 212.5; our simulator -2.9 (differs by +1.6); line-centred P(home) 0.394.
