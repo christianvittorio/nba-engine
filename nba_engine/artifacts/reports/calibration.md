@@ -1,6 +1,6 @@
 # Calibration report
 
-Generated 2026-12-18T18:38:20Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
+Generated 2026-12-19T14:54:47Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
 
 ## 1. Team layer on past games
 
@@ -53,38 +53,38 @@ Margin slope 1.33 +/- 0.09 and total slope 1.17 +/- 0.11 over the last 600 games
 
 ## 3. Team layer on the live season
 
-273 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
+285 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
 
 | metric | value |
 |---|---|
-| n | 273.000 |
-| sim_log_loss | 0.627 |
-| elo_log_loss | 0.631 |
-| sim_brier | 0.219 |
-| margin_bias | -0.113 |
-| margin_mae | 11.017 |
-| total_bias | -1.754 |
-| total_bias_se | 1.139 |
-| total_mae | 15.004 |
-| margin_cov80 | 0.773 |
-| total_cov80 | 0.795 |
+| n | 285.000 |
+| sim_log_loss | 0.631 |
+| elo_log_loss | 0.636 |
+| sim_brier | 0.221 |
+| margin_bias | -0.244 |
+| margin_mae | 10.946 |
+| total_bias | -1.334 |
+| total_bias_se | 1.119 |
+| total_mae | 14.966 |
+| margin_cov80 | 0.772 |
+| total_cov80 | 0.800 |
 | ot_pred | 0.022 |
-| ot_actual | 0.037 |
+| ot_actual | 0.035 |
 | home_win_pred | 0.539 |
-| home_win_actual | 0.513 |
+| home_win_actual | 0.512 |
 
-**Total score:** live games are totalling -1.8 points versus the projection (standard error 1.1). Part of this is that the scoring-level correction learned at the end of 2025-26 (about +6 points) was carried into the new season while scoring dropped. From 2026-11-04 the level restarts at 0 each season and tracks faster for the first 60 games (walk-forward history shows no loss from this: total MAE 14.773 vs 14.774 for all games; forecasts already stored are not touched).
+**Total score:** live games are totalling -1.3 points versus the projection (standard error 1.1). Part of this is that the scoring-level correction learned at the end of 2025-26 (about +6 points) was carried into the new season while scoring dropped. From 2026-11-04 the level restarts at 0 each season and tracks faster for the first 60 games (walk-forward history shows no loss from this: total MAE 14.773 vs 14.774 for all games; forecasts already stored are not touched).
 
 Variants on the same live games (each only for games that had that variant stored):
 
 | model | n | log_loss | margin_mae |
 |---|---|---|---|
-| sim_mc | 273.0 | 0.6270 | 11.02 |
-| sim_mc_rest | 252.0 | 0.6258 | 10.88 |
-| sim_mc_sit | 237.0 | 0.6242 | 10.90 |
-| sim_mc_inj | 252.0 | 0.6268 | 11.02 |
-| sim_mc_full | 252.0 | 0.6295 | 11.06 |
-| sim_mc_all | 237.0 | 0.6238 | 10.98 |
+| sim_mc | 285.0 | 0.6312 | 10.95 |
+| sim_mc_rest | 264.0 | 0.6304 | 10.81 |
+| sim_mc_sit | 249.0 | 0.6287 | 10.83 |
+| sim_mc_inj | 264.0 | 0.6313 | 10.94 |
+| sim_mc_full | 264.0 | 0.6338 | 10.98 |
+| sim_mc_all | 249.0 | 0.6285 | 10.91 |
 
 ## 4. Player layer
 
