@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-20
-Data refresh: last successful run 2026-12-20T15:05:59Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-20T18:08:36Z UTC. Model nbaengine-0.1.0.
 
 - WAS at BKN (game 401910149): P(home) sim 0.553 / Elo 0.657; mean score 111.7-109.5 (total 221.2); margin 50% [-8.1, 12.1], 80% [-17.2, 21.2]; total 80% [197.7, 246.4]; P(OT) 0.044; projected final BKN 112 - WAS 110 (the average outcome, not a single exact score).
   - betting line: BKN margin +3.5, total 224.5; our simulator +2.2 (differs by -1.3); line-centred P(home) 0.581.

@@ -54,7 +54,7 @@ Each line is a situation that describes tonight's game for that team, the team's
 
 ## SAS at NOP
 - **SAS**: has won 15 straight when proj_total=225-230 and streak=no streak and density=normal (24-18 in 42 such games; chance of run 0.022%).
-- **SAS**: has seen the game total stay under the projection 10 straight when prev_result=lost close and next_day_game=no game tomorrow and density=normal (19-29 in 48 such games; chance of run 0.109%).
+- **SAS**: has seen the game total stay under the projection 10 straight when prev_result=lost close and density=normal (22-34 in 56 such games; chance of run 0.109%).
 - **SAS**: has scored over its projection 8 straight when venue=away and opp_record=middling opp and next_day_game=no game tomorrow (31-24 in 55 such games; chance of run 0.400%).
 - **NOP**: has lost 21 straight when rest=1d and favorite=dog and density=normal (1-33 in 34 such games; chance of run 0.088%).
 - **NOP**: has fallen short of the model's margin 8 straight when prev_result=lost by 10+ and streak=lost 3+ straight (18-29 in 47 such games; chance of run 0.385%).
@@ -79,7 +79,7 @@ Each line is a situation that describes tonight's game for that team, the team's
 ## IND at LAC
 - **IND**: has scored under its projection 11 straight when opp_rest=1d and favorite=pick'em and prev_result=lost close (8-20 in 28 such games; chance of run 0.053%).
 - **IND**: has won 9 straight when rest_edge=more rest and record=middling (21-11 in 32 such games; chance of run 0.327%).
-- **IND**: has seen the game total go over the projection 7 straight when venue=away and opp_record=middling opp (31-33 in 64 such games; chance of run 0.723%).
+- **IND**: has seen the game total go over the projection 7 straight when venue=away and rest_edge=more rest and next_day_game=no game tomorrow (23-6 in 29 such games; chance of run 0.723%).
 - **LAC**: has lost 9 straight when opp_rest=2d and opp_record=middling opp (2-10 in 12 such games; chance of run 0.043%).
 - **LAC**: has seen the game total stay under the projection 11 straight when venue=home and rest=1d and prev_result=lost by 10+ (4-22 in 26 such games; chance of run 0.055%).
 - **LAC**: has scored under its projection 9 straight when venue=home and rest=1d and prev_result=lost by 10+ (5-21 in 26 such games; chance of run 0.225%).
