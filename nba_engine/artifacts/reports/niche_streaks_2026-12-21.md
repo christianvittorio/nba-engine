@@ -10,7 +10,7 @@ Each line is a situation that describes tonight's game for that team, the team's
 - **PHI**: has scored under its projection 7 straight when proj_total=<220 and opp_record=middling opp and next_day_game=no game tomorrow (6-13 in 19 such games; chance of run 0.829%).
 - **CHA**: has lost 12 straight when proj_total=<220 and prev_result=lost by 10+ (5-25 in 30 such games; chance of run 0.267%).
 - **CHA**: has fallen short of the model's margin 8 straight when proj_total=<220 and prev_result=lost by 10+ and streak=no streak (6-12 in 18 such games; chance of run 0.386%).
-- **CHA**: has seen the game total go over the projection 7 straight when opp_record=middling opp (66-75 in 141 such games; chance of run 0.720%).
+- **CHA**: has seen the game total go over the projection 7 straight when venue=home and opp_record=middling opp (33-36 in 69 such games; chance of run 0.720%).
 
 ## NYK at CLE
 - **NYK**: has seen the game total stay under the projection 8 straight when rest=2d (18-29 in 47 such games; chance of run 0.429%).
@@ -33,13 +33,13 @@ Each line is a situation that describes tonight's game for that team, the team's
 - **POR**: has seen the game total stay under the projection 12 straight when streak=no streak and opp_record=middling opp and density=normal (25-41 in 66 such games; chance of run 0.028%).
 - **POR**: has scored under its projection 11 straight when opp_rest=B2B and opp_record=middling opp and record=middling (3-11 in 14 such games; chance of run 0.054%).
 - **BKN**: has lost 11 straight when venue=home and streak=no streak and record=middling (17-15 in 32 such games; chance of run 0.030%).
-- **BKN**: has fallen short of the model's margin 8 straight when venue=home and opp_rest=1d and record=middling (16-17 in 33 such games; chance of run 0.374%).
+- **BKN**: has fallen short of the model's margin 8 straight when venue=home and streak=no streak and record=middling (16-16 in 32 such games; chance of run 0.374%).
 - **BKN**: has scored under its projection 8 straight when proj_total=<220 and prev_result=won close (3-9 in 12 such games; chance of run 0.421%).
 
 ## CHI at MIA
 - **CHI**: has lost 14 straight when next_day_game=no game tomorrow and density=3-in-4 and record=middling (21-37 in 58 such games; chance of run 0.042%).
 - **CHI**: has scored over its projection 10 straight when rest_edge=more rest and favorite=dog and streak=no streak (13-3 in 16 such games; chance of run 0.095%).
-- **CHI**: has beaten the model's margin 7 straight when rest_edge=more rest and favorite=dog and streak=no streak (13-3 in 16 such games; chance of run 0.768%).
+- **CHI**: has beaten the model's margin 7 straight when opp_rest=B2B and rest_edge=more rest and favorite=dog (10-4 in 14 such games; chance of run 0.768%).
 - **MIA**: has scored over its projection 10 straight when venue=home and next_day_game=no game tomorrow (81-68 in 149 such games; chance of run 0.082%).
 - **MIA**: has won 11 straight when venue=home (103-70 in 173 such games; chance of run 0.405%).
 - **MIA**: has seen the game total stay under the projection 8 straight when opp_rest=1d and favorite=fav and density=3-in-4 (4-8 in 12 such games; chance of run 0.429%).
