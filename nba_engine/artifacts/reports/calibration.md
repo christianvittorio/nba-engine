@@ -1,6 +1,6 @@
 # Calibration report
 
-Generated 2026-12-20T18:08:49Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
+Generated 2026-12-21T18:41:43Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
 
 ## 1. Team layer on past games
 
@@ -53,23 +53,23 @@ Margin slope 1.33 +/- 0.09 and total slope 1.17 +/- 0.11 over the last 600 games
 
 ## 3. Team layer on the live season
 
-289 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
+299 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
 
 | metric | value |
 |---|---|
-| n | 289.000 |
-| sim_log_loss | 0.631 |
-| elo_log_loss | 0.635 |
-| sim_brier | 0.221 |
-| margin_bias | -0.229 |
-| margin_mae | 10.941 |
-| total_bias | -1.406 |
-| total_bias_se | 1.110 |
-| total_mae | 14.958 |
-| margin_cov80 | 0.775 |
-| total_cov80 | 0.799 |
+| n | 299.000 |
+| sim_log_loss | 0.629 |
+| elo_log_loss | 0.632 |
+| sim_brier | 0.220 |
+| margin_bias | -0.361 |
+| margin_mae | 10.761 |
+| total_bias | -1.407 |
+| total_bias_se | 1.088 |
+| total_mae | 14.928 |
+| margin_cov80 | 0.783 |
+| total_cov80 | 0.803 |
 | ot_pred | 0.022 |
-| ot_actual | 0.038 |
+| ot_actual | 0.037 |
 | home_win_pred | 0.539 |
 | home_win_actual | 0.512 |
 
@@ -79,12 +79,12 @@ Variants on the same live games (each only for games that had that variant store
 
 | model | n | log_loss | margin_mae |
 |---|---|---|---|
-| sim_mc | 289.0 | 0.6313 | 10.94 |
-| sim_mc_rest | 268.0 | 0.6297 | 10.79 |
-| sim_mc_sit | 253.0 | 0.6280 | 10.80 |
-| sim_mc_inj | 268.0 | 0.6318 | 10.95 |
-| sim_mc_full | 268.0 | 0.6335 | 10.97 |
-| sim_mc_all | 253.0 | 0.6280 | 10.90 |
+| sim_mc | 299.0 | 0.6286 | 10.76 |
+| sim_mc_rest | 278.0 | 0.6264 | 10.59 |
+| sim_mc_sit | 263.0 | 0.6248 | 10.60 |
+| sim_mc_inj | 278.0 | 0.6298 | 10.78 |
+| sim_mc_full | 278.0 | 0.6310 | 10.79 |
+| sim_mc_all | 263.0 | 0.6259 | 10.72 |
 
 ## 4. Player layer
 
