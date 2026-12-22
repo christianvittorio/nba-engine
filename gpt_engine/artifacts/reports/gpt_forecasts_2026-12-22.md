@@ -9,28 +9,28 @@ Found 3 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 
 | Game | GPT predicted score | GPT win probability | GPT total | Claude predicted score | Claude win probability |
 |---|---:|---:|---:|---:|---:|
-| TOR @ WAS | 114-111 | 38.1% home | 224.1 | — | — home |
-| DET @ OKC | 111-112 | 52.8% home | 223.4 | — | — home |
-| DAL @ GSW | 113-114 | 53.7% home | 226.1 | — | — home |
+| TOR @ WAS | 114-111 | 38.1% home | 224.1 | 113-108 | 36.5% home |
+| DET @ OKC | 111-112 | 52.8% home | 223.4 | 107-110 | 56.8% home |
+| DAL @ GSW | 113-114 | 53.7% home | 226.1 | 112-113 | 53.4% home |
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 189
-- Win Brier score: 0.2385
-- Win log-loss: 0.6708
-- Winner accuracy: 61.9%
-- Margin MAE: 10.34 points
-- Total MAE: 14.29 points
+- Graded games: 199
+- Win Brier score: 0.2360
+- Win log-loss: 0.6651
+- Winner accuracy: 62.3%
+- Margin MAE: 10.45 points
+- Total MAE: 14.39 points
 
 ## Fair head-to-head on matched completed games
 
-Matched games (both forecasts pre-tip): 134
+Matched games (both forecasts pre-tip): 144
 
 | Metric | GPT challenger | Claude existing |
 |---|---:|---:|
-| Win log-loss (lower better) | 0.6518 | 0.6649 |
-| Winner accuracy | 62.7% | 61.2% |
-| Margin MAE (lower better) | 9.67 | 9.90 |
-| Total MAE (lower better) | 14.64 | 14.61 |
+| Win log-loss (lower better) | 0.6452 | 0.6592 |
+| Winner accuracy | 63.2% | 61.8% |
+| Margin MAE (lower better) | 9.88 | 10.10 |
+| Total MAE (lower better) | 14.76 | 14.59 |
 
 For a fair head-to-head, compare the same completed games, forecast lead times, and consistent pregame injury/lineup information. This report is informational, not a betting recommendation.
