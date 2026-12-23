@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-23
-Data refresh: last successful run 2026-12-23T16:21:31Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-23T19:47:55Z UTC. Model nbaengine-0.1.0.
 
 - DET at ATL (game 401910172): P(home) sim 0.459 / Elo 0.562; mean score 109.2-110.8 (total 220.0); margin 50% [-11.0, 8.1], 80% [-20.0, 17.2]; total 80% [196.7, 243.3]; P(OT) 0.046; projected final DET 111 - ATL 109 (the average outcome, not a single exact score).
   - betting line: ATL margin +2.5, total 219.5; our simulator -1.6 (differs by -4.1); line-centred P(home) 0.539.
