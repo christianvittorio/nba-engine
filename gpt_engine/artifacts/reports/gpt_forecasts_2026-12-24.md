@@ -11,22 +11,22 @@ Found 0 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 202
-- Win Brier score: 0.2372
-- Win log-loss: 0.6675
-- Winner accuracy: 61.4%
-- Margin MAE: 10.45 points
-- Total MAE: 14.44 points
+- Graded games: 217
+- Win Brier score: 0.2382
+- Win log-loss: 0.6696
+- Winner accuracy: 61.3%
+- Margin MAE: 10.90 points
+- Total MAE: 14.64 points
 
 ## Fair head-to-head on matched completed games
 
-Matched games (both forecasts pre-tip): 147
+Matched games (both forecasts pre-tip): 162
 
 | Metric | GPT challenger | Claude existing |
 |---|---:|---:|
-| Win log-loss (lower better) | 0.6490 | 0.6635 |
-| Winner accuracy | 61.9% | 60.5% |
-| Margin MAE (lower better) | 9.89 | 10.14 |
-| Total MAE (lower better) | 14.82 | 14.69 |
+| Win log-loss (lower better) | 0.6534 | 0.6630 |
+| Winner accuracy | 61.7% | 59.9% |
+| Margin MAE (lower better) | 10.54 | 10.78 |
+| Total MAE (lower better) | 15.05 | 14.80 |
 
 For a fair head-to-head, compare the same completed games, forecast lead times, and consistent pregame injury/lineup information. This report is informational, not a betting recommendation.
