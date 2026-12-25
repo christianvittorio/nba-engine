@@ -5,15 +5,15 @@ Source: completed games in the shared SQLite archives; upcoming schedule from ES
 Each new forecast is saved only before its game starts and is never replaced.
 No player predictions or betting edges are claimed by this first release.
 
-Found 5 scheduled games; skipped 0 already tipped-off games; GPT pregame forecasts for this date: 5.
+Found 4 scheduled games; skipped 0 already tipped-off games; GPT pregame forecasts for this date: 5.
 
 | Game | GPT predicted score | GPT win probability | GPT total | Claude predicted score | Claude win probability |
 |---|---:|---:|---:|---:|---:|
-| SAS @ NYK | 112-108 | 36.5% home | 220.4 | — | — home |
-| MIA @ BOS | 110-116 | 71.0% home | 226.1 | — | — home |
-| PHI @ LAL | 110-116 | 70.6% home | 225.9 | — | — home |
-| OKC @ MIN | 111-114 | 59.3% home | 224.7 | — | — home |
-| DEN @ GSW | 115-113 | 44.6% home | 228.1 | — | — home |
+| SAS @ NYK | 112-108 | 36.5% home | 220.4 | 108-106 | 45.1% home |
+| MIA @ BOS | 110-116 | 71.0% home | 226.1 | 108-116 | 71.1% home |
+| PHI @ LAL | 110-116 | 70.6% home | 225.9 | 108-115 | 66.3% home |
+| OKC @ MIN | 111-114 | 59.3% home | 224.7 | 110-112 | 54.8% home |
+| DEN @ GSW | 115-113 | 44.6% home | 228.1 | 116-113 | 44.1% home |
 
 ## GPT performance on completed, timestamp-validated forecasts
 
