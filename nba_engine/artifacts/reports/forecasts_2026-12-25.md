@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-25
-Data refresh: last successful run 2026-12-25T16:18:10Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-25T19:33:52Z UTC. Model nbaengine-0.1.0.
 
 - SAS at NYK (game 401909097): P(home) sim 0.451 / Elo 0.371; mean score 105.7-107.6 (total 213.3); margin 50% [-12.1, 8.1], 80% [-20.2, 17.2]; total 80% [189.7, 237.4]; P(OT) 0.046; projected final SAS 108 - NYK 106 (the average outcome, not a single exact score).
   - betting line: NYK margin -4.5, total 211.5; our simulator -1.9 (differs by +2.6); line-centred P(home) 0.394.
