@@ -1,15 +1,17 @@
-# Daily report readiness — 2026-12-25 PHT
+# Daily report readiness — 2026-12-26 PHT
 
-**NO_GAMES**
+**NOT_PUBLISHED**
 
-Checked UTC: 2026-12-25T14:50:12.200867+00:00
+Checked UTC: 2026-12-25T20:28:54.482133+00:00
 
-Production job result: success; gate: NO_GAMES
+Production job result: success; gate: AFTER_FIRST_TIP
 
 This verifies committed archives and documented evidence, not prediction accuracy.
 
 ## Reports
 
 ## Missing evidence / integrity issues
+
+- No archived daily manifest
 
 ## Per-game coverage
