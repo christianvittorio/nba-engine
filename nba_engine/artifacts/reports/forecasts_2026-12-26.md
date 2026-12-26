@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-26
-Data refresh: last successful run 2026-12-26T15:34:10Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-26T18:38:32Z UTC. Model nbaengine-0.1.0.
 
 - POR at WAS (game 401910187): P(home) sim 0.353 / Elo 0.364; mean score 107.9-113.7 (total 221.6); margin 50% [-16.1, 4.1], 80% [-25.2, 13.2]; total 80% [197.7, 246.4]; P(OT) 0.044; projected final POR 114 - WAS 108 (the average outcome, not a single exact score).
   - betting line: WAS margin -6.5, total 222.5; our simulator -5.7 (differs by +0.8); line-centred P(home) 0.330.
