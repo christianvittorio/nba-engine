@@ -9,33 +9,33 @@ Found 8 scheduled games; skipped 0 already tipped-off games; GPT pregame forecas
 
 | Game | GPT predicted score | GPT win probability | GPT total | Claude predicted score | Claude win probability |
 |---|---:|---:|---:|---:|---:|
-| POR @ WAS | 114-110 | 35.9% home | 223.4 | — | — home |
-| CHA @ ATL | 109-113 | 65.4% home | 221.9 | — | — home |
-| IND @ UTA | 115-113 | 43.0% home | 227.3 | — | — home |
-| NOP @ BKN | 111-114 | 62.7% home | 225.1 | — | — home |
-| TOR @ ORL | 110-113 | 61.9% home | 222.7 | — | — home |
-| DET @ CHI | 114-112 | 40.2% home | 226.4 | — | — home |
-| PHX @ DAL | 111-114 | 58.6% home | 225.3 | — | — home |
-| MEM @ LAC | 114-110 | 37.8% home | 223.8 | — | — home |
+| POR @ WAS | 114-110 | 35.9% home | 223.4 | 114-108 | 35.3% home |
+| CHA @ ATL | 109-113 | 65.4% home | 221.9 | 106-110 | 60.1% home |
+| IND @ UTA | 115-113 | 43.0% home | 227.3 | 118-114 | 40.6% home |
+| NOP @ BKN | 111-114 | 62.7% home | 225.1 | 110-110 | 49.4% home |
+| TOR @ ORL | 110-113 | 61.9% home | 222.7 | 106-110 | 58.3% home |
+| DET @ CHI | 114-112 | 40.2% home | 226.4 | 115-111 | 41.5% home |
+| PHX @ DAL | 111-114 | 58.6% home | 225.3 | 110-112 | 54.9% home |
+| MEM @ LAC | 114-110 | 37.8% home | 223.8 | 111-110 | 45.8% home |
 
 ## GPT performance on completed, timestamp-validated forecasts
 
-- Graded games: 217
-- Win Brier score: 0.2382
-- Win log-loss: 0.6696
+- Graded games: 222
+- Win Brier score: 0.2385
+- Win log-loss: 0.6703
 - Winner accuracy: 61.3%
-- Margin MAE: 10.90 points
-- Total MAE: 14.64 points
+- Margin MAE: 11.04 points
+- Total MAE: 14.57 points
 
 ## Fair head-to-head on matched completed games
 
-Matched games (both forecasts pre-tip): 162
+Matched games (both forecasts pre-tip): 167
 
 | Metric | GPT challenger | Claude existing |
 |---|---:|---:|
-| Win log-loss (lower better) | 0.6534 | 0.6630 |
+| Win log-loss (lower better) | 0.6549 | 0.6635 |
 | Winner accuracy | 61.7% | 59.9% |
-| Margin MAE (lower better) | 10.54 | 10.78 |
-| Total MAE (lower better) | 15.05 | 14.80 |
+| Margin MAE (lower better) | 10.73 | 10.94 |
+| Total MAE (lower better) | 14.95 | 14.65 |
 
 For a fair head-to-head, compare the same completed games, forecast lead times, and consistent pregame injury/lineup information. This report is informational, not a betting recommendation.
