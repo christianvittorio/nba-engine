@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-27
-Data refresh: last successful run 2026-12-27T15:55:00Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-27T18:42:56Z UTC. Model nbaengine-0.1.0.
 
 - OKC at HOU (game 401910195): P(home) sim 0.591 / Elo 0.718; mean score 112.0-108.4 (total 220.5); margin 50% [-6.1, 13.0], 80% [-15.2, 22.0]; total 80% [195.6, 245.4]; P(OT) 0.048; projected final HOU 112 - OKC 108 (the average outcome, not a single exact score).
   - betting line: HOU margin +16.5, total 219.5; our simulator +3.6 (differs by -12.9); line-centred P(home) 0.868.
