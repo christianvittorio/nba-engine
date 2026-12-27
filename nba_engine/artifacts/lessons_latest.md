@@ -1,9 +1,9 @@
-- **Us versus the book (all 330 games with a line):** margin miss 11.2 vs 10.9; total miss 14.9 vs 14.3. The book is closer on totals, so our totals should be pulled toward the line. The book is closer on margins.
-- **Live scoreboard (log-loss, lower is better, 233 finished games with every version):** blend_v2 0.652, elo_v2 0.652, final_v2 0.656, sim_mc 0.656, sim_mc_all 0.658. Small sample, so treat gaps under about 0.03 as noise.
-- **Margin bias:** +0.7 ± 0.8 over 332 games, so there is no bias to correct.
-- **Total bias:** +1.4 ± 1.0 over 332 games, so there is no bias to correct.
-- **How much of today was luck:** 40% of today's games missed by 15+ points (season 29%); pure noise at our error size predicts about 29%. Today was no worse than normal variance.
-- **Teams that surprised us:** BOS beat our projection by 38; MIA fell short of our projection by 38; LAL fell short of our projection by 28. Elo and the team profiles absorb these results automatically tomorrow; a single result moves a rating only a few points.
+- **Us versus the book (all 338 games with a line):** margin miss 11.1 vs 10.8; total miss 14.8 vs 14.1. The book is closer on totals, so our totals should be pulled toward the line. The book is closer on margins.
+- **Live scoreboard (log-loss, lower is better, 241 finished games with every version):** elo_v2 0.652, blend_v2 0.652, final_v2 0.656, sim_mc 0.657, sim_mc_all 0.659. Small sample, so treat gaps under about 0.03 as noise.
+- **Margin bias:** +0.7 ± 0.8 over 340 games, so there is no bias to correct.
+- **Total bias:** +1.4 ± 1.0 over 340 games, so there is no bias to correct.
+- **How much of today was luck:** 25% of today's games missed by 15+ points (season 29%); pure noise at our error size predicts about 29%. Today was no worse than normal variance.
+- **Teams that surprised us:** LAC fell short of our projection by 20; MEM beat our projection by 20; WAS beat our projection by 16. Elo and the team profiles absorb these results automatically tomorrow; a single result moves a rating only a few points.
 
 **What changes next:**
 
