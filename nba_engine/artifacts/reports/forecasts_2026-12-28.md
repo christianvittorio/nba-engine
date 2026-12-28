@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-28
-Data refresh: last successful run 2026-12-28T19:49:56Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-28T23:38:37Z UTC. Model nbaengine-0.1.0.
 
 - NOP at TOR (game 401910207): P(home) sim 0.636 / Elo 0.765; mean score 113.5-108.3 (total 221.8); margin 50% [-5.1, 15.1], 80% [-13.0, 24.2]; total 80% [198.8, 246.4]; P(OT) 0.051; projected final TOR 114 - NOP 108 (the average outcome, not a single exact score).
   - betting line: TOR margin +4.5, total 222.5; our simulator +5.2 (differs by +0.7); line-centred P(home) 0.627.
