@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-29
-Data refresh: last successful run 2026-12-29T16:59:39Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-29T21:03:37Z UTC. Model nbaengine-0.1.0.
 
 - CHI at ATL (game 401910211): P(home) sim 0.632 / Elo 0.738; mean score 118.0-112.8 (total 230.7); margin 50% [-5.1, 15.1], 80% [-14.2, 24.2]; total 80% [206.7, 255.4]; P(OT) 0.043; projected final ATL 118 - CHI 113 (the average outcome, not a single exact score).
   - betting line: ATL margin +5.5, total 233.5; our simulator +5.2 (differs by -0.3); line-centred P(home) 0.637.
