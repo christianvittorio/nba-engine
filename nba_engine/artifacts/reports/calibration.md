@@ -1,6 +1,6 @@
 # Calibration report
 
-Generated 2026-12-28T23:38:43Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
+Generated 2026-12-29T16:59:46Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
 
 ## 1. Team layer on past games
 
@@ -53,25 +53,25 @@ Margin slope 1.33 +/- 0.09 and total slope 1.17 +/- 0.11 over the last 600 games
 
 ## 3. Team layer on the live season
 
-352 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
+356 live games with stored pre-game forecasts and results (small sample: treat as a smoke test, not a verdict).
 
 | metric | value |
 |---|---|
-| n | 352.000 |
-| sim_log_loss | 0.630 |
-| elo_log_loss | 0.635 |
+| n | 356.000 |
+| sim_log_loss | 0.629 |
+| elo_log_loss | 0.633 |
 | sim_brier | 0.220 |
-| margin_bias | -0.506 |
-| margin_mae | 11.080 |
-| total_bias | -1.304 |
-| total_bias_se | 0.986 |
-| total_mae | 14.658 |
-| margin_cov80 | 0.770 |
-| total_cov80 | 0.804 |
+| margin_bias | -0.499 |
+| margin_mae | 11.030 |
+| total_bias | -1.295 |
+| total_bias_se | 0.982 |
+| total_mae | 14.689 |
+| margin_cov80 | 0.772 |
+| total_cov80 | 0.803 |
 | ot_pred | 0.022 |
 | ot_actual | 0.034 |
 | home_win_pred | 0.539 |
-| home_win_actual | 0.506 |
+| home_win_actual | 0.508 |
 
 **Total score:** live games are totalling -1.3 points versus the projection (standard error 1.0). Part of this is that the scoring-level correction learned at the end of 2025-26 (about +6 points) was carried into the new season while scoring dropped. From 2026-11-04 the level restarts at 0 each season and tracks faster for the first 60 games (walk-forward history shows no loss from this: total MAE 14.773 vs 14.774 for all games; forecasts already stored are not touched).
 
@@ -79,12 +79,12 @@ Variants on the same live games (each only for games that had that variant store
 
 | model | n | log_loss | margin_mae |
 |---|---|---|---|
-| sim_mc | 352.0 | 0.6298 | 11.08 |
-| sim_mc_rest | 331.0 | 0.6274 | 10.96 |
-| sim_mc_sit | 316.0 | 0.6261 | 10.98 |
-| sim_mc_inj | 331.0 | 0.6318 | 11.16 |
-| sim_mc_full | 331.0 | 0.6327 | 11.15 |
-| sim_mc_all | 316.0 | 0.6284 | 11.10 |
+| sim_mc | 356.0 | 0.6286 | 11.03 |
+| sim_mc_rest | 335.0 | 0.6256 | 10.90 |
+| sim_mc_sit | 320.0 | 0.6244 | 10.93 |
+| sim_mc_inj | 335.0 | 0.6306 | 11.12 |
+| sim_mc_full | 335.0 | 0.6309 | 11.12 |
+| sim_mc_all | 320.0 | 0.6269 | 11.07 |
 
 ## 4. Player layer
 
