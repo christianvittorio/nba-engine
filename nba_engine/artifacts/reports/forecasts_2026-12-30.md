@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-30
-Data refresh: last successful run 2026-12-30T16:52:29Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-30T20:33:14Z UTC. Model nbaengine-0.1.0.
 
 - NOP at DET (game 401910220): P(home) sim 0.759 / Elo 0.886; mean score 114.8-105.0 (total 219.8); margin 50% [-0.1, 19.0], 80% [-9.2, 28.0]; total 80% [195.6, 243.3]; P(OT) 0.039; projected final DET 115 - NOP 105 (the average outcome, not a single exact score).
   - betting line: DET margin +8.5, total 219.5; our simulator +9.8 (differs by +1.3); line-centred P(home) 0.732.
