@@ -1,6 +1,6 @@
 # Calibration report
 
-Generated 2026-12-31T17:01:23Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
+Generated 2026-12-31T20:48:06Z. Team layer: 4920 walk-forward games (2022-23 to 2025-26, each projected only from earlier games) plus the live season. Player layer: 2025-26 frozen-parameter evaluation plus live games as they accumulate.
 
 ## 1. Team layer on past games
 
@@ -108,9 +108,23 @@ Variants on the same live games (each only for games that had that variant store
 
 Per-player means are unbiased (bias is a few hundredths of a unit). Coverage of the discrete stats (steals, blocks, turnovers, threes) reads high because counts take whole values and a range edge on a whole number counts as inside; points, minutes and points+rebounds+assists are the informative rows, and they sit at or slightly above nominal. In the last fifth of the season points were under-projected by about 0.25 per player (+3%), a drift worth watching.
 
-### Live 2026-27
+### Live 2026-27 (1 games, 24 player rows)
 
-Live player projections are stored before tip-off from now on and compared with the box scores once the games finish. None have finished yet; this section fills in automatically.
+| stat | n | mean_forecast | mean_actual | bias | mae | cov50 | cov80 | cov90 |
+|---|---|---|---|---|---|---|---|---|
+| min | 24 | 11.33 | 19.92 | +8.586 | 11.58 | 54.2% | 87.5% | 91.7% |
+| pts | 24 | 6.05 | 8.67 | +2.616 | 5.12 | 70.8% | 95.8% | 100.0% |
+| reb | 24 | 2.15 | 3.25 | +1.102 | 1.98 | 70.8% | 95.8% | 100.0% |
+| ast | 24 | 1.36 | 2.08 | +0.723 | 1.37 | 75.0% | 95.8% | 95.8% |
+| stl | 24 | 0.32 | 0.50 | +0.177 | 0.55 | 79.2% | 87.5% | 100.0% |
+| blk | 24 | 0.24 | 0.42 | +0.178 | 0.44 | 83.3% | 87.5% | 95.8% |
+| tov | 24 | 0.57 | 0.88 | +0.304 | 0.71 | 79.2% | 95.8% | 100.0% |
+| tpm | 24 | 0.74 | 1.08 | +0.348 | 0.75 | 83.3% | 100.0% | 100.0% |
+| fgm | 24 | 2.20 | 3.04 | +0.840 | 1.79 | 79.2% | 100.0% | 100.0% |
+| fga | 24 | 4.78 | 6.58 | +1.799 | 3.33 | 87.5% | 100.0% | 100.0% |
+| ftm | 24 | 0.91 | 1.50 | +0.588 | 1.22 | 70.8% | 91.7% | 95.8% |
+| fta | 24 | 1.17 | 1.79 | +0.626 | 1.46 | 75.0% | 87.5% | 95.8% |
+| pra | 24 | 9.56 | 14.00 | +4.441 | 7.14 | 83.3% | 95.8% | 100.0% |
 
 ## 5. What this does not cover
 

@@ -1,5 +1,5 @@
 # NBA forecasts for 2026-12-31
-Data refresh: last successful run 2026-12-31T17:01:09Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2026-12-31T20:47:55Z UTC. Model nbaengine-0.1.0.
 
 - SAS at CHA (game 401910226): P(home) sim 0.402 / Elo 0.337; mean score 103.3-107.3 (total 210.5); margin 50% [-14.1, 6.1], 80% [-23.2, 14.0]; total 80% [186.7, 234.4]; P(OT) 0.053; projected final SAS 107 - CHA 103 (the average outcome, not a single exact score).
   - betting line: CHA margin -8.5, total 205.5; our simulator -4.0 (differs by +4.5); line-centred P(home) 0.284.
