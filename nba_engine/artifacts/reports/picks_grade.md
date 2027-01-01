@@ -1,19 +1,18 @@
 # Graded over/under leans
-10897 graded legs from 82 run(s); pushes and did-not-play legs excluded.
+162 graded legs from 1 run(s); pushes and did-not-play legs excluded.
 
 Model said / actual hit rate:
 
 | side | n | model_p | hit |
 |---|---|---|---|
-| OVER | 4209 | 0.583 | 0.583 |
-| UNDER | 6688 | 0.594 | 0.616 |
+| OVER | 56 | 0.583 | 0.607 |
+| UNDER | 106 | 0.593 | 0.575 |
 
 | band | n | model_p | hit |
 |---|---|---|---|
-| (0.5, 0.6] | 7362 | 0.568 | 0.586 |
-| (0.6, 0.7] | 3356 | 0.631 | 0.636 |
-| (0.7, 0.76] | 172 | 0.725 | 0.727 |
+| (0.5, 0.6] | 112 | 0.572 | 0.616 |
+| (0.6, 0.7] | 50 | 0.628 | 0.52 |
 
-Picks with a real book price: 8962; flat 1-unit staking returned -268.13 units (model expected -565.67); hit 61.0% vs model 58.9%.
+Picks with a real book price: 162; flat 1-unit staking returned -10.77 units (model expected -10.20); hit 58.6% vs model 59.0%.
 
-Legs that were in a suggested parlay: 1570, hit 65.5% (model 63.7%).
+Legs that were in a suggested parlay: 24, hit 54.2% (model 64.2%).
