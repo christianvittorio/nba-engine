@@ -15,7 +15,7 @@ Each line is a situation that describes tonight's game for that team, the team's
 ## ORL at DET
 - **ORL**: has won 7 straight when rest=B2B and proj_total=<220 (12-9 in 21 such games; chance of run 0.422%).
 - **ORL**: has seen the game total stay under the projection 7 straight when venue=away and next_day_game=no game tomorrow and record=middling (39-46 in 85 such games; chance of run 0.852%).
-- **ORL**: has scored over its projection 6 straight when rest=B2B and opp_rest=1d and prev_result=won by 10+ (7-1 in 8 such games; chance of run 1.570%).
+- **ORL**: has scored over its projection 6 straight when venue=away and rest_edge=less rest and opp_record=middling opp (14-9 in 23 such games; chance of run 1.570%).
 - **DET**: has scored over its projection 12 straight when opp_rest=B2B and rest_edge=more rest and record=middling (12-0 in 12 such games; chance of run 0.022%).
 - **DET**: has lost 6 straight when rest=1d and streak=won 3+ straight (12-12 in 24 such games; chance of run 0.236%).
 - **DET**: has seen the game total stay under the projection 8 straight when venue=home and prev_result=won by 10+ (13-23 in 36 such games; chance of run 0.431%).
@@ -23,7 +23,7 @@ Each line is a situation that describes tonight's game for that team, the team's
 ## LAC at TOR
 - **LAC**: has lost 13 straight when venue=away (86-90 in 176 such games; chance of run 0.338%).
 - **LAC**: has fallen short of the model's margin 8 straight when venue=away and prev_result=lost by 10+ (18-24 in 42 such games; chance of run 0.406%).
-- **LAC**: has seen the game total stay under the projection 7 straight when opp_record=middling opp and record=middling (39-44 in 83 such games; chance of run 0.852%).
+- **LAC**: has seen the game total stay under the projection 7 straight when venue=away and rest=B2B and favorite=dog (4-9 in 13 such games; chance of run 0.852%).
 - **TOR**: has beaten the model's margin 9 straight when venue=home and rest=1d and record=middling (28-16 in 44 such games; chance of run 0.204%).
 - **TOR**: has scored over its projection 8 straight when opp_rest=B2B and prev_result=won by 10+ and density=normal (10-3 in 13 such games; chance of run 0.378%).
 - **TOR**: has won 9 straight when venue=home and rest=1d and record=middling (29-15 in 44 such games; chance of run 0.679%).
@@ -32,7 +32,7 @@ Each line is a situation that describes tonight's game for that team, the team's
 - **PHI**: has lost 6 straight when favorite=fav and opp_record=middling opp (14-13 in 27 such games; chance of run 0.161%).
 - **PHI**: has seen the game total stay under the projection 9 straight when opp_rest=B2B and streak=no streak and opp_record=middling opp (3-11 in 14 such games; chance of run 0.218%).
 - **PHI**: has beaten the model's margin 8 straight when rest_edge=more rest and prev_result=lost close and next_day_game=no game tomorrow (9-2 in 11 such games; chance of run 0.398%).
-- **MIL**: has seen the game total go over the projection 10 straight when rest_edge=less rest and next_day_game=no game tomorrow (42-34 in 76 such games; chance of run 0.086%).
+- **MIL**: has seen the game total go over the projection 10 straight when rest_edge=less rest and streak=lost 3+ straight and next_day_game=no game tomorrow (10-2 in 12 such games; chance of run 0.086%).
 - **MIL**: has lost 20 straight when opp_rest=1d (104-112 in 216 such games; chance of run 0.142%).
 - **MIL**: has scored under its projection 9 straight when favorite=dog and prev_result=lost by 10+ and density=3-in-4 (0-9 in 9 such games; chance of run 0.202%).
 

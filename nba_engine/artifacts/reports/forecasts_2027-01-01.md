@@ -1,5 +1,5 @@
 # NBA forecasts for 2027-01-01
-Data refresh: last successful run 2027-01-01T17:09:52Z UTC. Model nbaengine-0.1.0.
+Data refresh: last successful run 2027-01-01T21:09:45Z UTC. Model nbaengine-0.1.0.
 
 - SAS at WAS (game 401910235): P(home) sim 0.183 / Elo 0.146; mean score 104.0-116.5 (total 220.4); margin 50% [-22.0, -2.9], 80% [-31.0, 6.2]; total 80% [196.7, 244.4]; P(OT) 0.036; projected final SAS 116 - WAS 104 (the average outcome, not a single exact score).
   - betting line: WAS margin -12.5, total 217.5; our simulator -12.5 (differs by -0.0); line-centred P(home) 0.183.
